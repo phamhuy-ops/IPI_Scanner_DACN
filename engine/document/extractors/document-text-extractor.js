@@ -7,9 +7,32 @@ const fs = require('fs/promises');
 const path = require('path');
 const { inspectHtmlSource } = require('./html-source');
 
+async function extractDocxText(filePath) {
+  // Dùng cùng bộ đọc văn bản thô của Mammoth để giữ nguyên cách đọc thân tài liệu.
+  const { openZip } = require('mammoth/lib/unzip');
+  const { read } = require('mammoth/lib/docx/docx-reader');
+  const { convertElementToRawText } = require('mammoth/lib/raw-text');
+  const input = { path: filePath };
+  const { value: document } = await read(await openZip(input), input, { externalFileAccess: false });
+  const footnotes = new Map();
+
+  function collectFootnotes(element) {
+    if (element.type === 'noteReference' && element.noteType === 'footnote' && !footnotes.has(element.noteId)) {
+      const note = document.notes.resolve(element);
+      if (note) footnotes.set(element.noteId, note.body.map(convertElementToRawText).join(''));
+    }
+    for (const child of element.children || []) collectFootnotes(child);
+  }
+
+  collectFootnotes(document);
+  const body = convertElementToRawText(document);
+  const notes = [...footnotes.values()].filter(note => note.trim()).join('');
+  return notes ? `${body.trimEnd()}\n\n${notes}` : body;
+}
+
 /**
  * @param {string} filePath - Absolute path to the file
- * @returns {Promise<{ok: boolean, text?: string, ext?: string, error?: string, views?: Array<{id: string, text: string, lineBasis: string}>, extraction?: ReturnType<typeof inspectHtmlSource>['extraction']}>}
+ * @returns {Promise<{ok: boolean, text?: string, ext?: string, error?: string, pdfPagesWithoutText?: number[], views?: Array<{id: string, text: string, lineBasis: string}>, extraction?: ReturnType<typeof inspectHtmlSource>['extraction']}>}
  */
 async function extractDocumentText(filePath) {
   const ext = path.extname(filePath).toLowerCase();
@@ -66,9 +89,14 @@ async function extractDocumentText(filePath) {
           extractedText = data.text || '';
         } else if (pdfModule && pdfModule.PDFParse) {
           const parser = new pdfModule.PDFParse({ data: buffer });
-          const res = await parser.getText();
-          if (typeof parser.destroy === 'function') await parser.destroy();
-          extractedText = res.text || '';
+          try {
+            const res = await parser.getText();
+            const pdfPagesWithoutText = res.pages.filter(page => !page.text.trim()).map(page => page.num);
+            return { ok: true, text: res.text || '', ext,
+              ...(pdfPagesWithoutText.length ? { pdfPagesWithoutText } : {}) };
+          } finally {
+            await parser.destroy();
+          }
         } else {
           return { ok: false, error: 'Could not initialize PDF reader.' };
         }
@@ -83,6 +111,7 @@ async function extractDocumentText(filePath) {
         } catch {
           return { ok: false, error: 'Missing mammoth. Run: npm install mammoth' };
         }
+        if (ext === '.docx') return { ok: true, text: await extractDocxText(filePath), ext };
         const result = await mammoth.extractRawText({ path: filePath });
         return { ok: true, text: result.value || '', ext };
       }

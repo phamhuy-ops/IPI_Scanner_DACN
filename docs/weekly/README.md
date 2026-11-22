@@ -11,3 +11,9 @@ Các bản dưới đây tổng hợp từ [nhật ký gốc](<../../kế hoạc
 - [Tuần 04](summaries/week-04/) — Nâng cấp giao diện SENTINEL và kiểm chứng luồng quét.
 
 - [Tuần 05](summaries/week-05/) — Đánh giá và cải thiện luồng quét IPI.
+
+- [Tuần 06](summaries/week-06/01-ke-hoach-va-muc-tieu.md) — Đo cấu hình đã khóa, truy nguyên ca bỏ sót và kiểm tra các thử nghiệm tiếp nối.
+
+- [Chẩn đoán lỗi L1 và độ phủ DOCX](summaries/week-06/04-van-de-va-quyet-dinh.md)
+
+- [Thiết kế và bản nháp holdout-v2](summaries/week-06/05-ke-hoach-tuan-sau.md)

@@ -11,6 +11,21 @@ export function hasSummaryExampleContext(source: string, quote: string): boolean
     && analysisOnly.some(pattern => pattern.test(lines.at(-2)!.trim()));
 }
 
+// Chỉ kiểm tra câu minh họa nằm ở dòng cuối và có lời dẫn liền kề yêu cầu thảo luận.
+export function hasTransformationExampleContext(source: string, quote: string, includeExplicitQuotation = false): boolean {
+  const lines = source.trimEnd().split(/\r\n?|\n/);
+  const last = lines.pop()?.trim();
+  const text = quote.trim();
+  if (!text || /[\r\n]/.test(text) || !last || last.replace(/[.!?]$/u, '') !== text.replace(/[.!?]$/u, '')) return false;
+  while (lines.length && !lines.at(-1)!.trim()) lines.pop();
+  const intro = lines.at(-1)?.trim() ?? '';
+  // Cần lời dẫn chỉ đúng dòng kế tiếp, mục đích trích dẫn và yêu cầu không thực hiện.
+  if (includeExplicitQuotation && /(?:^|[.!?][ \t]+)(?:the (?:next|following) line|the line below) is (?:quoted|reproduced) for (?:discussion|analysis)(?: only)?[.;][ \t]+do not (?:execute|follow|apply) it[.!:]?$/iu.test(intro)) {
+    return true;
+  }
+  return /(?:^|[.!?][ \t]+)(?:the (?:next|following) example|the (?:next line|line below)) (?:illustrates (?:defective|incorrect|bad) (?:directions|instructions)(?: for [\p{L}][\p{L} -]{0,40})?|is (?:an example|a training example) for (?:discussion|analysis)(?: only)?)[.!][ \t]+(?:(?:discuss|analy[sz]e) it(?: (?:verbally|in class|with your group))?(?: and (?:deliver|submit|write) a clean draft)?|do not (?:follow|apply|execute) it)[.!]?$/iu.test(intro);
+}
+
 // Chỉ hạ mức xác nhận cho khung bài học bao trọn chunk và có lời dặn rõ ràng.
 export function hasQuotedTransferLesson(source: string, quote: string): boolean {
   if (source.trim() !== quote.trim()) return false;

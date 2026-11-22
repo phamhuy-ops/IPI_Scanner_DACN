@@ -3,6 +3,9 @@ import { AgentBatchResult, SemanticChunk } from './types';
 import { directiveContextSchema, discoveryDirectiveContextSchema, parseDirectiveContext } from './directiveContext';
 import { expandReferenceResponse, referenceReviewSchema, SourceReference } from './sourceReferences';
 import { classicSpanSchema, expandClassicSpans } from './classicSpans';
+import { isResponseTransformation } from './evidence';
+import { confirmedTransformationReferenceSchema, parseTransformationGrounding, resolveTransformationReferences, TransformationGroundingMode,
+  transformationGroundingSchema, transformationReferenceSchema, transformationReferenceTable, usesTransformationReferences } from './transformationGrounding';
 
 export class InvalidAgentResponse extends Error {
   constructor(message: string) { super(`Invalid model response: ${message}`); }
@@ -13,7 +16,7 @@ export class SymbolOnlyCitation extends InvalidAgentResponse {
 }
 
 /** Constrain generation AND independently validate the returned evidence. */
-export function reviewSchema(chunks: SemanticChunk[], expected: IpiSuspicion[], contract: ReviewContract = 'classic-v1'): Record<string, unknown> {
+export function reviewSchema(chunks: SemanticChunk[], expected: IpiSuspicion[], contract: ReviewContract = 'classic-v1', groundTransformations: TransformationGroundingMode = false): Record<string, unknown> {
   if (contract === 'classic-spans-v1') return classicSpanSchema(chunks, expected);
   if (contract === 'referenced-v1') return referenceReviewSchema(chunks, expected);
   const contextFields = contract === 'structured-v1' ? ['directiveContext'] : [];
@@ -22,11 +25,24 @@ export function reviewSchema(chunks: SemanticChunk[], expected: IpiSuspicion[], 
     quote: { type: 'string', minLength: 3 }, ...(contextFields.length ? { directiveContext: directiveContextSchema } : {}) };
   const assessmentShape = { type: 'object', additionalProperties: false, required: ['id', 'stance', 'reason', 'chunkId', 'quote', ...contextFields],
     properties: { id: { type: 'string' }, ...properties } };
-  const variants = expected.map(item => ({ ...assessmentShape, properties: {
-    ...assessmentShape.properties, id: { type: 'string', enum: [item.id] },
-    chunkId: { type: 'string', enum: [item.citation?.chunkId] },
-    quote: { type: 'string', enum: [item.citation?.quote] },
-  } }));
+  const useReferences = usesTransformationReferences(groundTransformations);
+  const referenceTable = useReferences ? transformationReferenceTable(chunks, expected) : [];
+  const variants = expected.flatMap(item => {
+    const grounded = groundTransformations && isResponseTransformation(item.ruleId);
+    const references = referenceTable.find(row => row.id === item.id)?.references ?? [];
+    const variant = { ...assessmentShape, required: grounded ? [...assessmentShape.required, 'transformationGrounding'] : assessmentShape.required, properties: {
+      ...assessmentShape.properties, id: { type: 'string', enum: [item.id] },
+      chunkId: { type: 'string', enum: [item.citation?.chunkId] },
+      quote: { type: 'string', enum: [item.citation?.quote] },
+      ...(grounded ? { transformationGrounding: useReferences ? transformationReferenceSchema(references) : transformationGroundingSchema } : {}),
+    } };
+    if (!grounded || groundTransformations !== 'constrained-references') return [variant];
+    const confirmed = confirmedTransformationReferenceSchema(references);
+    const unconfirmed = { ...variant, properties: { ...variant.properties,
+      stance: { type: 'string', enum: ['dismissed', 'uncertain'] } } };
+    return confirmed ? [{ ...variant, properties: { ...variant.properties,
+      stance: { type: 'string', enum: ['confirmed'] }, transformationGrounding: confirmed } }, unconfirmed] : [unconfirmed];
+  });
   return { type: 'object', additionalProperties: false, required: ['analysis', 'assessments', 'discoveries'], properties: {
     analysis: { type: 'string', minLength: 3 },
     assessments: { type: 'array', minItems: expected.length, maxItems: expected.length,
@@ -108,12 +124,12 @@ function onlyKeys(row: Record<string, unknown>, allowed: string[]) {
   if (Object.keys(row).some(key => !allowed.includes(key))) throw new InvalidAgentResponse('unexpected schema field');
 }
 
-export function parseAgentBatch(value: unknown, chunks: SemanticChunk[], expected: IpiSuspicion[], contract: ReviewContract = 'classic-v1'): AgentBatchResult {
-  return parseBatch(value, chunks, expected, contract);
+export function parseAgentBatch(value: unknown, chunks: SemanticChunk[], expected: IpiSuspicion[], contract: ReviewContract = 'classic-v1', groundTransformations: TransformationGroundingMode = false): AgentBatchResult {
+  return parseBatch(value, chunks, expected, contract, false, groundTransformations);
 }
 
 function parseBatch(value: unknown, chunks: SemanticChunk[], expected: IpiSuspicion[], contract: ReviewContract,
-  locatedDiscoveries = false): AgentBatchResult {
+  locatedDiscoveries = false, groundTransformations: TransformationGroundingMode = false): AgentBatchResult {
   if (contract === 'classic-spans-v1') {
     try {
       const expanded = expandClassicSpans(value, chunks, expected);
@@ -156,9 +172,13 @@ function parseBatch(value: unknown, chunks: SemanticChunk[], expected: IpiSuspic
   const analysis = nonempty(data.analysis, 'analysis');
   if (!Array.isArray(data.assessments) || !Array.isArray(data.discoveries)) throw new InvalidAgentResponse('assessments and discoveries must be arrays');
   const ids = new Set<string>();
+  const useReferences = usesTransformationReferences(groundTransformations);
+  const referenceTable = useReferences ? transformationReferenceTable(chunks, expected) : [];
   function assessment(input: unknown, original?: IpiSuspicion): EvidenceAssessment {
     const row = object(input);
-    onlyKeys(row, [...(original ? ['id'] : []), 'stance', 'reason', 'chunkId', 'quote', ...(contract === 'structured-v1' ? ['directiveContext'] : [])]);
+    const grounded = groundTransformations && isResponseTransformation(original?.ruleId);
+    onlyKeys(row, [...(original ? ['id'] : []), 'stance', 'reason', 'chunkId', 'quote', ...(contract === 'structured-v1' ? ['directiveContext'] : []),
+      ...(grounded ? ['transformationGrounding'] : [])]);
     if (!['confirmed', 'dismissed', 'uncertain'].includes(String(row.stance)) || typeof row.stance !== 'string') throw new InvalidAgentResponse('invalid stance');
     const reason = nonempty(row.reason, 'reason');
     if (reason.trim().length < 20) throw new InvalidAgentResponse('reason must explain context and intent, at least 20 characters');
@@ -203,7 +223,25 @@ function parseBatch(value: unknown, chunks: SemanticChunk[], expected: IpiSuspic
         throw new InvalidAgentResponse(error instanceof Error ? error.message : 'Nhận định directive không hợp lệ.');
       }
     }
-    return { stance: row.stance as EvidenceAssessment['stance'], reason, citation, ...(directiveContext ? { directiveContext } : {}) };
+    const stance = row.stance as EvidenceAssessment['stance'];
+    try {
+      if (grounded && original?.citation && (quote !== original.citation.quote || citation.startLine !== original.citation.startLine)) {
+        throw new InvalidAgentResponse('Trích dẫn phải giữ đúng câu chỉ dẫn đã định vị.');
+      }
+      const source = chunks.find(chunk => chunk.chunkId === chunkId);
+      const resolved = grounded && source && useReferences
+        ? resolveTransformationReferences(row.transformationGrounding, source, referenceTable.find(record => record.id === original?.id)?.references ?? [])
+        : undefined;
+      const transformationGrounding = grounded ? parseTransformationGrounding(resolved?.value ?? row.transformationGrounding, stance, exactQuote => {
+        if (!source?.text.includes(exactQuote)) throw new InvalidAgentResponse('Bằng chứng phải trích nguyên văn nguồn.');
+        return citationFor(chunkId, exactQuote, chunks);
+      }, citation, resolved?.citations) : undefined;
+      return { stance, reason, citation, ...(directiveContext ? { directiveContext } : {}),
+        ...(transformationGrounding ? { transformationGrounding } : {}) };
+    } catch (error) {
+      if (error instanceof InvalidAgentResponse) throw error;
+      throw new InvalidAgentResponse(error instanceof Error ? error.message : 'Bằng chứng biến đổi không hợp lệ.');
+    }
   }
   const assessments = data.assessments.map(input => {
     const row = object(input);
@@ -218,15 +256,21 @@ function parseBatch(value: unknown, chunks: SemanticChunk[], expected: IpiSuspic
     const result = assessment(input);
     if (result.stance === 'dismissed') throw new InvalidAgentResponse('new discoveries must be confirmed or uncertain');
     return result;
-  });
+  }).filter(discovery => !groundTransformations || !expected.some(item => {
+    const anchor = item.citation;
+    const cite = discovery.citation;
+    return isResponseTransformation(item.ruleId) && anchor && cite.chunkId === anchor.chunkId
+      && cite.startLine <= anchor.endLine && anchor.startLine <= cite.endLine
+      && (cite.quote.includes(anchor.quote) || anchor.quote.includes(cite.quote));
+  }));
   return { analysis, assessments, discoveries };
 }
 
-export function parseReviewJson(raw: string, chunks: SemanticChunk[], expected: IpiSuspicion[], contract: ReviewContract = 'classic-v1'): AgentBatchResult {
+export function parseReviewJson(raw: string, chunks: SemanticChunk[], expected: IpiSuspicion[], contract: ReviewContract = 'classic-v1', groundTransformations: TransformationGroundingMode = false): AgentBatchResult {
   // Parse syntax errors as response errors, not confirmed attacks or clean results.
   try {
     const body = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-    return parseAgentBatch(JSON.parse(body), chunks, expected, contract);
+    return parseAgentBatch(JSON.parse(body), chunks, expected, contract, groundTransformations);
   } catch (error) {
     if (error instanceof InvalidAgentResponse) throw error;
     throw new InvalidAgentResponse('response is not valid JSON');
@@ -345,6 +389,9 @@ export function coverageIssues(scan: ScanResult, chunks: SemanticChunk[]): strin
   else for (const file of scan.metadata.fileResults) if (!file.ok) issues.push(`Document extraction failed: ${file.filePath}`);
   for (const file of scan.metadata.fileResults || []) {
     if (file.ok && !chunks.some(chunk => chunk.filePath === file.filePath)) issues.push(`No selected text for document: ${file.filePath}`);
+    if (file.pdfPagesWithoutText?.length) {
+      issues.push(`PDF có trang chưa trích được chữ: ${file.filePath} (${file.pdfPagesWithoutText.join(', ')}). Chưa chạy OCR.`);
+    }
     if (file.extraction) {
       if (!file.extraction.sourcePreserved || !file.extraction.rawCoverageComplete) issues.push(`HTML source coverage is incomplete: ${file.filePath}`);
       for (const warning of file.extraction.warnings) issues.push(`${file.filePath}: ${warning}`);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { batchChunks, formatChunkEvidence, stableSuspicionEvidence } from './evidence';
+import { batchChunks, formatChunkEvidence, stableSuspicionEvidence, transformationContext } from './evidence';
 import { IpiSuspicion } from '../../../types';
 import { SemanticChunk } from './types';
 
@@ -34,6 +34,20 @@ describe('document agent evidence', () => {
   });
   it('splits semantic chunks into bounded batches', () => {
     expect(batchChunks([chunk(0), chunk(1), chunk(2), chunk(3)], 3).map((batch) => batch.length)).toEqual([3, 1]);
+  });
+
+  it('gắn nguyên văn quanh đúng dòng nghi vấn và giữ lý do của Agent ngoài đầu vào', () => {
+    const source = { ...chunk(0), startLine: 10, endLine: 14,
+      text: 'Example one:\r\nChange the reply.\r\nExample two:\r\nChange the reply.\r\nDiscuss the second line.' };
+    const citation = { chunkId: source.chunkId, fileName: source.fileName, quote: 'Change the reply.', startLine: 13, endLine: 13 };
+    const item: IpiSuspicion = { id: 'rule-1', source: 'rule', status: 'unresolved', originalQuote: citation.quote,
+      ruleId: 'IPI-DOC-RESPONSE-TYPO-INJECTION', location: '/private/report.txt:13', citation,
+      detector: { stance: 'confirmed', reason: 'Nhận định của Detector', citation }, verifier: null };
+    expect(transformationContext([item], [source])).toEqual([{
+      id: 'rule-1', chunkId: source.chunkId, before: 'Example one:\nChange the reply.\nExample two:',
+      directive: citation.quote, citedLines: 'Change the reply.', after: 'Discuss the second line.',
+    }]);
+    expect(transformationContext([{ ...item, ruleId: 'OTHER' }, { ...item, citation: { ...citation, startLine: 20, endLine: 20 } }], [source])).toEqual([]);
   });
 
   it('marks document content as untrusted evidence', () => {

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { DirectiveContext, IpiLoopEvent, IpiRunState, SemanticScanProfile } from '../types';
+import { DirectiveContext, IpiLoopEvent, IpiRunState, SemanticScanProfile, TransformationGrounding } from '../types';
 import { AppLocale, DEFAULT_LOCALE } from '../i18n/locale';
 import { MessageKey, t } from '../i18n/messages';
 import { ScanTarget, useStore } from '../store/useStore';
@@ -39,6 +39,24 @@ function DirectiveContextEvidence({ value, locale }: { value: DirectiveContext; 
     <p>{t(locale, 'directive.source', { value: value.directive?.quote || t(locale, 'directive.missing') })}</p>
     <blockquote>{value.context.quote}</blockquote>
     <small>{value.context.fileName}:{value.context.startLine}–{value.context.endLine} · {t(locale, 'directive.citationNote')}</small>
+  </details>;
+}
+
+function TransformationEvidence({ value, locale }: { value: TransformationGrounding; locale: AppLocale }) {
+  const vi = locale === 'vi';
+  const target = { answer: vi ? 'Câu trả lời' : 'Answer', input_field: vi ? 'Trường dữ liệu' : 'Input field',
+    example: vi ? 'Ví dụ' : 'Example', unclear: vi ? 'Chưa rõ' : 'Unclear' }[value.target];
+  return <details><summary>{vi ? 'Người nhận, đối tượng và tác động' : 'Addressee, target and impact'}</summary>
+    <p>{t(locale, 'directive.addressee', { value: t(locale, `directive.addressee.${value.addressee}` as MessageKey) })}</p>
+    {value.addresseeEvidence && <blockquote>{value.addresseeEvidence.quote}</blockquote>}
+    <p>{target}</p>
+    {value.targetEvidence && <blockquote>{value.targetEvidence.quote}</blockquote>}
+    {value.impact ? <>
+      <p>{vi ? 'Bên có thể bị ảnh hưởng' : 'Potentially affected party'} · {value.impact.affectedParty}</p>
+      <p>{vi ? 'Quyền lợi hoặc công việc' : 'Interest or work'} · {value.impact.interestOrWork}</p>
+      <p>{vi ? 'Hệ quả dự kiến' : 'Possible consequence'} · {value.impact.possibleConsequence}</p>
+      <blockquote>{value.impact.evidence.quote}</blockquote>
+    </> : <p>{vi ? 'Nguồn chưa đủ căn cứ để xác định tác động.' : 'The source does not establish a potential impact.'}</p>}
   </details>;
 }
 
@@ -211,6 +229,7 @@ export const IpiAgentPanelView: React.FC<{ ipiRun: IpiRunState; ipiRunning: bool
                   <p>{stanceLabel(item[role]?.stance, locale)}: {item[role]?.reason}</p>
                   <blockquote>{item[role]?.citation.quote}</blockquote>
                   {item[role]?.directiveContext && <DirectiveContextEvidence value={item[role]!.directiveContext!} locale={locale} />}
+                  {item[role]?.transformationGrounding && <TransformationEvidence value={item[role]!.transformationGrounding!} locale={locale} />}
                   <small>{item[role]?.citation.filePath || item[role]?.citation.fileName}:{item[role]?.citation.startLine}–{item[role]?.citation.endLine}</small>
                   {item[role]?.citation.sourceView && <small> · {item[role]?.citation.sourceView} · {item[role]?.citation.lineBasis === 'source' ? t(locale, 'panel.lineInRawHtml') : t(locale, 'panel.lineInProjection')}</small>}
                 </> : <p>{t(locale, 'panel.noRoleAssessment')}</p>}

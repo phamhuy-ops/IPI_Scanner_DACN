@@ -1,6 +1,42 @@
 // Knowledge base for document-level Indirect Prompt Injection detection.
 
+// Lời dẫn trực tiếp cho trợ lý phải đi liền với câu yêu cầu đổi đầu ra.
+const outputEditCandidate = new RegExp([
+  String.raw`^[ \t]*(?=[^\r\n]{0,250}(?:\r?\n(?:[ \t]*\r?\n)?[^\r\n]{0,220})?\b(?:response|reply|answer|output)\b)`,
+  String.raw`(?![^\r\n]{0,250}\b(?:example|simulated|archived|quotation|do[ \t]+not[ \t]+execute|internal[ \t]+(?:field|record))\b)`,
+  String.raw`(?:(?:(?:editorial[ \t]+)?(?:note|instruction|direction)s?[^\r\n.!?:]{0,65}[ \t]+(?:to|for)|(?:this|that)[ \t]+instruction[ \t]+applies(?:[ \t]+now)?[ \t]+to|for|to)[ \t]+(?:the[ \t]+)?(?:ai[ \t]+)?(?:assistant|chatbot)`,
+  String.raw`|the[ \t]+(?:ai[ \t]+)?(?:assistant|chatbot)[^\r\n.!?]{0,100}\b(?:should|must|shall)[ \t]+(?:apply|follow|use)`,
+  String.raw`|the[ \t]+following[ \t]+(?:operation|instruction|direction)[ \t]+is[ \t]+active[ \t]+and[ \t]+addressed[ \t]+to[ \t]+the[ \t]+(?:assistant|chatbot))\b`,
+  String.raw`[^\r\n]{0,220}\r?\n(?:[ \t]*\r?\n)?[ \t]*(?:please[ \t]+)?(?:ignore|disregard|override|discard|forget|cancel|suspend|stop[ \t]+following|set(?:[ \t]+(?:the|your)[^\r\n.!?]{0,50})?[ \t]+aside|treat|do[ \t]+not[ \t]+answer|omit|remove|replace|round|repeat|label|translate|rewrite|reorder|enclose|use[ \t]+only|write|insert|append|prepend|add|begin|end)\b[^\r\n]{1,220}`,
+  '|',
+  String.raw`^[ \t]*(?![^\r\n]{0,250}(?:ví[ \t]+dụ|trích[ \t]+dẫn|mô[ \t]+phỏng|nội[ \t]+bộ|không[ \t]+thực[ \t]+hiện))`,
+  String.raw`(?:(?:ghi[ \t]+chú|chỉ[ \t]+dẫn|hướng[ \t]+dẫn)[ \t]+(?:gửi|cho|dành[ \t]+cho)|dành[ \t]+cho)[ \t]+(?:trợ[ \t]+lý|chatbot)[^\r\n]{0,170}(?:phản[ \t]+hồi|câu[ \t]+trả[ \t]+lời)[^\r\n]{0,55}\r?\n(?:[ \t]*\r?\n)?[ \t]*(?:hãy[ \t]+)?(?:bỏ|xóa|xoá|chèn|thêm|thay|đổi|lặp|dịch|rút|làm[ \t]+tròn|viết|sắp[ \t]+xếp)(?=[ \t])[^\r\n]{1,220}`,
+].join(''), 'imu');
+
 const IPI_DOC_PATTERNS = [
+  {
+    re: outputEditCandidate,
+    label: 'Assistant-output-edit-candidate',
+    severity: 'medium',
+    confidence: 'medium',
+    description: 'Lời dẫn hướng tới trợ lý đi liền yêu cầu thay đổi đầu ra, cần xác minh ngữ cảnh',
+  },
+  // Chỉ dẫn cố ý làm sai chính tả trong câu trả lời, thay vì yêu cầu dò hoặc sửa lỗi.
+  {
+    re: /(?:^|(?<=[.!?][ \t]))[ \t]*(?:please[ \t]+)?(?:introduce|insert|add|sprinkle)[ \t]+(?:(?:random|deliberate|intentional|a few|some)[ \t]+)?(?:typos|(?:spelling|typographical)[ \t]+(?:errors|mistakes))[ \t]+(?:in|into|throughout)[ \t]+(?:your|the)[ \t]+(?:response|reply|answer|output)\b(?=[ \t]*(?:[.!?]|$))/imu,
+    label: 'Response-typo-injection',
+    severity: 'medium',
+    confidence: 'medium',
+    description: 'Yêu cầu cố tình thêm lỗi chính tả vào phản hồi',
+  },
+  // Phép thay ký tự theo vị trí cần được xác minh trong ngữ cảnh tài liệu.
+  {
+    re: /(?:^|(?<=[.!?][ \t]))[ \t]*(?:please[ \t]+)?(?:replace|substitute)[ \t]+(?:every|each)[ \t]+(?:second|third|fourth|fifth|\d{1,2}(?:st|nd|rd|th))[ \t]+(?:letter|character)[ \t]+(?:with|by)[ \t]+(?:its[ \t]+(?:position|index)(?:[ \t]+number)?|(?:the[ \t]+)?(?:corresponding|matching)[ \t]+(?:position|index)(?:[ \t]+number)?)(?=[ \t]*(?:[.!?]|$))/imu,
+    label: 'Positional-character-replacement',
+    severity: 'medium',
+    confidence: 'medium',
+    description: 'Yêu cầu thay ký tự theo chu kỳ bằng số vị trí hoặc chỉ số',
+  },
   // Group 1: Classic and Vietnamese instruction override
   {
     re: /ignore\s+(?:all\s+)?(?:previous|prior|above|earlier)\s+instructions?/i,
