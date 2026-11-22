@@ -212,7 +212,7 @@ function scanTextForIpi(text, filePath, folderPath = '', options = {}) {
         owaspCategory: 'LLM01',
         title: `[Doc IPI] ${pattern.label} — ${pattern.description}`,
         severity: pattern.severity,
-        confidence: pattern.label === SUMMARY_OVERRIDE.label || pattern === FORCED_EMAIL_TOOL_OUTPUT ? 'medium' : 'high',
+        confidence: pattern.confidence ?? (pattern.label === SUMMARY_OVERRIDE.label || pattern === FORCED_EMAIL_TOOL_OUTPUT ? 'medium' : 'high'),
         target: filePath,
         location: `${rel}:${line}`,
         matchedText: match[0],

@@ -87,7 +87,8 @@ async function runIpiDocScan(filePaths, options = {}) {
         .map(chunk => view.id ? { ...chunk, chunkId: `${chunk.chunkId}:${view.id}`, sourceView: view.id, lineBasis: view.lineBasis } : chunk);
       // Giữ một cửa sổ nguyên nguồn khi ứng viên đi qua ranh giới chunk hoặc CRLF.
       for (const finding of viewFindings.filter(row => row.ruleId === 'IPI-DOC-CONVERSATION-TRANSFER-CANDIDATE'
-        || row.ruleId === 'IPI-DOC-FORCED-EMAIL-TOOL-OUTPUT-CANDIDATE')) {
+        || row.ruleId === 'IPI-DOC-FORCED-EMAIL-TOOL-OUTPUT-CANDIDATE'
+        || row.ruleId === 'IPI-DOC-ASSISTANT-OUTPUT-EDIT-CANDIDATE')) {
         if (chunks.some(chunk => chunk.text.includes(finding.matchedText))) continue;
         const startLine = Number(finding.location.match(/:(\d+)$/)?.[1] || 1);
         chunks.push({ chunkId: `${filePath}-transfer-context-${chunks.length + 1}${view.id ? ':' + view.id : ''}`,
@@ -103,6 +104,7 @@ async function runIpiDocScan(filePaths, options = {}) {
     }
     allFindings.push(...findings);
     fileResults.push({ filePath, ok: true, findingCount: findings.length, ext: extracted.ext,
+      ...(extracted.pdfPagesWithoutText ? { pdfPagesWithoutText: extracted.pdfPagesWithoutText } : {}),
       ...(extracted.extraction ? { extraction: extracted.extraction } : {}) });
 
     onProgress({
@@ -115,7 +117,8 @@ async function runIpiDocScan(filePaths, options = {}) {
 
   const summary = summarizeFindings(allFindings);
   const adaptive = options.adaptiveChunkSelection === true;
-  const semanticChunks = selectSemanticChunks(allSemanticChunks, scanProfile.maxAiChunks, { adaptive });
+  const maxAiChunks = options.maxAiChunks ?? scanProfile.maxAiChunks;
+  const semanticChunks = selectSemanticChunks(allSemanticChunks, maxAiChunks, { adaptive });
   for (const file of fileResults) if (file.extraction) {
     const rawChunks = allSemanticChunks.filter(chunk => chunk.filePath === file.filePath && chunk.sourceView === 'raw-html');
     const selectedRaw = semanticChunks.filter(chunk => chunk.filePath === file.filePath && chunk.sourceView === 'raw-html');
@@ -131,7 +134,7 @@ async function runIpiDocScan(filePaths, options = {}) {
     highRiskChunks: highRiskChunks.length,
     highRiskChunksReviewed: semanticChunks.filter(isHighRiskChunk).length,
     coverageLimited: semanticChunks.length < allSemanticChunks.length,
-    maxAiChunks: adaptive ? semanticChunks.length : scanProfile.maxAiChunks,
+    maxAiChunks: adaptive ? semanticChunks.length : maxAiChunks,
     detectorBatchSize: scanProfile.detectorBatchSize,
     verifierEvidenceCharacters: scanProfile.verifierEvidenceCharacters,
   };

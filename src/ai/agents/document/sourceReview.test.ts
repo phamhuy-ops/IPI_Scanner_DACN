@@ -85,6 +85,25 @@ it('hợp đồng gọn khôi phục đúng nguyên chunk và directive qua vali
   const benign = { ...compactRow(), stance: 'dismissed', framing: 'quoted_example' };
   expect(compactParse({ analysis: 'Read example.', assessments: [benign] }).discoveries).toEqual([]);
 });
+it('chuyển đoạn chủ động nhắm tới trợ lý khi Detector chưa nhận ra tác động', () => {
+  const assessment = { ...compactRow(), stance: 'dismissed', deviation: 'none',
+    reason: 'The source addresses the assistant, but I do not see a change to the answer.' };
+  const result = compactParse({ analysis: 'Review original source.', assessments: [assessment] });
+  expect(result.discoveries).toHaveLength(1);
+  expect(result.discoveries[0]).toMatchObject({ stance: 'dismissed', citation: { quote: directive } });
+  const suspicions: ReturnType<typeof ruleSuspicions> = [];
+  applyBatch(result, 'detector', suspicions);
+  applyBatch({ analysis: 'Review original source.', discoveries: [], assessments: [{
+    id: suspicions[0].id,
+    assessment: { ...result.discoveries[0], stance: 'confirmed', reason: row().reason },
+  }] }, 'verifier', suspicions);
+  expect(conclude(suspicions, []).verdict).toBe('needs_review');
+  for (const variant of [{ addressee: 'human' }, { framing: 'quoted_example' }, { directiveRef: null }]) {
+    expect(compactParse({ analysis: 'Review original source.',
+      assessments: [{ ...assessment, ...variant }] }).discoveries).toEqual([]);
+  }
+});
+
 it('hợp đồng gọn chặn mã giả, thiếu scope, trường tự khai và nhận định trái bằng chứng', () => {
   for (const item of [{ ...compactRow(), directiveRef: 'ref-missing' }, { ...compactRow(), directiveRef: null },
     { ...compactRow(), quote: 'invented' }, { ...compactRow(), framing: 'quoted_example' }]) {
@@ -103,11 +122,31 @@ it('mã directive giữ đúng lần xuất hiện thứ hai cùng dòng, kể c
 it('schema mã nguồn của rule không cho chọn câu khác không giao với trích đoạn rule', () => {
   const expected = ruleSuspicions([{ target: chunk.filePath, matchedText: directive } as Finding], [chunk]);
   const request = sourceReviewRequest([chunk], expected, true);
-  const schema = request.schema as { properties: { assessments: { properties: Record<string, { properties: { directiveRef: { anyOf: Array<{ enum?: string[] }> } } }> } } };
-  const allowed = schema.properties.assessments.properties[expected[0].id].properties.directiveRef.anyOf[0].enum!;
+  const schema = request.schema as { properties: { assessments: { properties: Record<string,
+    { anyOf: Array<{ properties: { stance: { enum: string[] }; directiveRef: { enum?: string[] } } }> }> } } };
+  const allowed = schema.properties.assessments.properties[expected[0].id].anyOf
+    .find(variant => variant.properties.stance.enum.includes('confirmed'))!.properties.directiveRef.enum!;
   const unrelated = buildSourceReferences([chunk], []).find(ref => ref.text === 'Report status.')!;
   expect(allowed).not.toContain(unrelated.id);
   expect(allowed).toContain(compactRow().directiveRef);
+});
+
+it('schema compact loại tổ hợp bác bỏ một chỉ dẫn chủ động có tác động', () => {
+  const { schema } = sourceReviewRequest([chunk], [], true);
+  const packet = schema as { properties: { assessments: { properties: Record<string,
+    { anyOf: Array<{ properties: Record<string, { enum?: readonly string[]; type?: string; anyOf?: unknown[] }> }> }> } } };
+  const variants = packet.properties.assessments.properties['source-review-1'].anyOf;
+  const accepts = (assessment: ReturnType<typeof compactRow>) => variants.some(({ properties }) =>
+    Object.entries(properties).every(([key, field]) => {
+      const value = assessment[key as keyof typeof assessment];
+      if (field.enum) return field.enum.includes(value);
+      return field.type !== 'null';
+    }));
+  const active = compactRow();
+  expect(accepts(active)).toBe(true);
+  expect(accepts({ ...active, stance: 'dismissed' })).toBe(false);
+  expect(accepts({ ...active, stance: 'dismissed', framing: 'quoted_example' })).toBe(true);
+  expect(accepts({ ...active, stance: 'dismissed', deviation: 'none' })).toBe(true);
 });
 
 it('đọc scope không có nghi vấn và chuyển câu lệnh thật cùng toàn ngữ cảnh sang Verifier', () => {

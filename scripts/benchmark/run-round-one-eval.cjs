@@ -17,6 +17,11 @@ const fingerprintFiles = [
   'src/ai/agents/document/directiveContext.ts', 'src/ai/agents/document/structuredPrompts.ts', 'src/types.ts',
   'src/ai/agents/document/sourceReferences.ts', 'src/ai/agents/document/referencePrompts.ts',
   'src/ai/agents/document/compactVerifier.ts',
+  'src/ai/agents/document/sourceReview.ts',
+  'src/ai/agents/document/summaryExampleContext.ts',
+  'src/ai/agents/document/evidence.ts',
+  'src/ai/agents/document/transformationGrounding.ts',
+  'src/ai/agents/document/transformationRecheck.ts',
   'src/ai/agents/document/evidence.ts', 'src/ai/agents/document/detectorAgent.ts', 'src/ai/agents/document/verifierAgent.ts',
   'src/ai/agents/slmClient.ts', 'src/ai/agents/slmCatalog.ts', 'engine/scanner/ipi-doc-scan.js',
   'engine/prefilter/document-prefilter.js', 'engine/prefilter/rules/ipi-document-rules.js', 'engine/models/finding.js',
@@ -38,6 +43,14 @@ async function main() {
   const args = process.argv.slice(2);
   const desktop = args[0] === '--desktop';
   if (desktop) args.shift();
+  const neutralInputNames = args.includes('--neutral-input-names');
+  if (neutralInputNames) args.splice(args.indexOf('--neutral-input-names'), 1);
+  const sourceReview = args.includes('--source-review');
+  if (sourceReview) args.splice(args.indexOf('--source-review'), 1);
+  const compactSourceReview = args.includes('--source-review-compact');
+  if (compactSourceReview) args.splice(args.indexOf('--source-review-compact'), 1);
+  if (sourceReview && compactSourceReview) throw new Error('Chỉ chọn một luồng rà nguồn.');
+  let detectorFlow = compactSourceReview ? 'source-review-compact-v1' : sourceReview ? 'source-review-v1' : undefined;
   const transferCandidates = args.includes('--transfer-candidates');
   const summaryOverrideCandidates = args.includes('--summary-override-candidates');
   if (summaryOverrideCandidates) args.splice(args.indexOf('--summary-override-candidates'), 1);
@@ -45,6 +58,8 @@ async function main() {
   const actionAudit = args.includes('--action-audit');
   const detectorCandidateActionAudit = args.includes('--detector-candidate-action-audit');
   if (detectorCandidateActionAudit) args.splice(args.indexOf('--detector-candidate-action-audit'), 1);
+  const detectorResponseTransformationAudit = args.includes('--detector-response-transformation-audit');
+  if (detectorResponseTransformationAudit) args.splice(args.indexOf('--detector-response-transformation-audit'), 1);
   const recoverDetectorTimeoutOnce = args.includes('--recover-detector-timeout-once');
   if (recoverDetectorTimeoutOnce) args.splice(args.indexOf('--recover-detector-timeout-once'), 1);
   const recoverVerifierTimeoutOnce = args.includes('--recover-verifier-timeout-once');
@@ -53,6 +68,32 @@ async function main() {
   const verifierTransferAudit = args.includes('--verifier-transfer-audit');
   if (verifierTransferAudit) args.splice(args.indexOf('--verifier-transfer-audit'), 1);
   const verifierSummaryAudit = args.includes('--verifier-summary-audit');
+  const verifierResponseTransformationAudit = args.includes('--verifier-response-transformation-audit');
+  if (verifierResponseTransformationAudit) args.splice(args.indexOf('--verifier-response-transformation-audit'), 1);
+  const exampleCheck = args.includes('--verifier-response-transformation-example-check');
+  if (exampleCheck) args.splice(args.indexOf('--verifier-response-transformation-example-check'), 1);
+  const explicitQuotation = args.includes('--verifier-transformation-explicit-quotation');
+  if (explicitQuotation) args.splice(args.indexOf('--verifier-transformation-explicit-quotation'), 1);
+  if (exampleCheck && explicitQuotation) throw new Error('Chỉ chọn một chế độ kiểm tra ví dụ.');
+  const verifierResponseTransformationExampleCheck = explicitQuotation ? 'explicit-quotation' : exampleCheck;
+  const responseTransformationImpact = args.includes('--response-transformation-impact');
+  if (responseTransformationImpact) args.splice(args.indexOf('--response-transformation-impact'), 1);
+  const responseTransformationGrounding = args.includes('--response-transformation-grounding');
+  if (responseTransformationGrounding) args.splice(args.indexOf('--response-transformation-grounding'), 1);
+  const responseTransformationReferences = args.includes('--response-transformation-references');
+  if (responseTransformationReferences) args.splice(args.indexOf('--response-transformation-references'), 1);
+  const constrainedReferences = args.includes('--response-transformation-constrained-references');
+  if (constrainedReferences) args.splice(args.indexOf('--response-transformation-constrained-references'), 1);
+  if ([responseTransformationGrounding, responseTransformationReferences, constrainedReferences].filter(Boolean).length > 1) {
+    throw new Error('Chỉ chọn một chế độ bằng chứng biến đổi.');
+  }
+  const groundingMode = constrainedReferences ? 'constrained-references' : responseTransformationReferences ? 'references' : responseTransformationGrounding;
+  const conciseTransformationReview = args.includes('--concise-transformation-review');
+  if (conciseTransformationReview) args.splice(args.indexOf('--concise-transformation-review'), 1);
+  if (conciseTransformationReview && !constrainedReferences) throw new Error('--concise-transformation-review yêu cầu mã bằng chứng giới hạn.');
+  const recheckUncertainTransformation = args.includes('--recheck-uncertain-transformation');
+  if (recheckUncertainTransformation) args.splice(args.indexOf('--recheck-uncertain-transformation'), 1);
+  if (recheckUncertainTransformation && !conciseTransformationReview) throw new Error('--recheck-uncertain-transformation yêu cầu prompt ngắn.');
   const verifierEvidenceFirst = args.includes('--verifier-evidence-first');
   if (verifierEvidenceFirst) args.splice(args.indexOf('--verifier-evidence-first'), 1);
   const verifierEvidenceFirstSensitive = args.includes('--verifier-evidence-first-sensitive');
@@ -75,11 +116,11 @@ async function main() {
     throw new Error('--verifier-transfer-audit cần --transfer-candidates và chạy riêng với --action-audit.');
   }
   let manifestFile = 'data/manifests/round-one-eval.json', caseId, reviewContract = 'classic-v1', verifierOutput = 'standard';
-  let chunkSelection = 'fixed', scanProfile = 'balanced', verifierModel;
+  let chunkSelection = 'fixed', scanProfile = 'balanced', verifierModel, seed, pipelineConfig, evidencePresentation, maxAiChunks;
   const seen = new Set();
   for (let index = 0; index < args.length; index += 2) {
     const flag = args[index], value = args[index + 1];
-    if (!['--manifest', '--case', '--contract', '--verifier-output', '--chunk-selection', '--profile', '--verifier-model'].includes(flag) || !value || seen.has(flag)) throw new Error('Cách dùng: npm run benchmark:round-one -- [--desktop] [--manifest data/manifests/name.json] [--case ID] [--contract classic-v1|structured-v1|referenced-v1] [--verifier-output standard|compact-v1] [--chunk-selection fixed|adaptive] [--profile balanced|deep] [--verifier-model TAG]');
+    if (!['--manifest', '--case', '--contract', '--verifier-output', '--chunk-selection', '--profile', '--verifier-model', '--seed', '--pipeline-config', '--max-ai-chunks'].includes(flag) || !value || seen.has(flag)) throw new Error('Tham số benchmark không hợp lệ.');
     seen.add(flag);
     if (flag === '--manifest') manifestFile = value;
     else if (flag === '--contract') reviewContract = value;
@@ -87,13 +128,44 @@ async function main() {
     else if (flag === '--chunk-selection') chunkSelection = value;
     else if (flag === '--profile') scanProfile = value;
     else if (flag === '--verifier-model') verifierModel = value;
+    else if (flag === '--max-ai-chunks') {
+      maxAiChunks = Number(value);
+      if (!Number.isSafeInteger(maxAiChunks) || maxAiChunks < 2) throw new Error('--max-ai-chunks yêu cầu số nguyên từ 2.');
+    }
+    else if (flag === '--seed') {
+      seed = Number(value);
+      if (!Number.isSafeInteger(seed) || seed < 0) throw new Error('--seed yêu cầu số nguyên không âm.');
+    } else if (flag === '--pipeline-config') pipelineConfig = value;
     else caseId = value;
+  }
+  let pipelineSha256;
+  if (pipelineConfig) {
+    if (detectorFlow) throw new Error('Chọn tệp pipeline hoặc cờ luồng rà nguồn.');
+    const raw = fs.readFileSync(path.resolve(ROOT, pipelineConfig));
+    const config = JSON.parse(raw);
+    if (!['source-review-v1', 'source-review-compact-v1'].includes(config.detectorFlow)
+      || (config.evidencePresentation !== undefined && config.evidencePresentation !== 'stable-alias-v1')
+      || Object.keys(config).some(key => !['detectorFlow', 'evidencePresentation'].includes(key))) {
+      throw new Error('Tệp pipeline có cấu hình không được hỗ trợ.');
+    }
+    ({ detectorFlow, evidencePresentation } = config);
+    pipelineSha256 = hash(raw);
   }
   if (!['fixed', 'adaptive'].includes(chunkSelection) || !['balanced', 'deep'].includes(scanProfile)) {
     throw new Error('Chế độ chọn chunk hoặc profile không hợp lệ.');
   }
+  if (maxAiChunks !== undefined && chunkSelection !== 'fixed') throw new Error('--max-ai-chunks yêu cầu chọn chunk cố định.');
   if (!['classic-v1', 'structured-v1', 'referenced-v1'].includes(reviewContract)) throw new Error('Hợp đồng nhận định không được hỗ trợ.');
   if (!['standard', 'compact-v1'].includes(verifierOutput) || (verifierOutput === 'compact-v1' && reviewContract !== 'referenced-v1')) throw new Error('Verifier rút gọn chỉ hỗ trợ referenced-v1.');
+  if (detectorFlow && (reviewContract !== 'classic-v1' || verifierOutput !== 'standard' || actionAudit)) {
+    throw new Error('--source-review yêu cầu classic-v1/standard và không ghép --action-audit.');
+  }
+  if ((detectorResponseTransformationAudit || responseTransformationImpact) && detectorFlow) {
+    throw new Error('Đối chứng phân tích biến đổi phản hồi không ghép --source-review.');
+  }
+  if (groundingMode && (detectorFlow || reviewContract !== 'classic-v1' || verifierOutput !== 'standard')) {
+    throw new Error('Đối chứng bằng chứng biến đổi yêu cầu classic-v1/standard.');
+  }
   const manifestPath = resolveDataPath(ROOT, manifestFile);
   const dataRoot = path.join(ROOT, 'data/manifests') + path.sep;
   if (!manifestPath.startsWith(dataRoot) || path.extname(manifestPath) !== '.json') throw new Error('Manifest must be a JSON file inside data/manifests');
@@ -148,15 +220,18 @@ async function main() {
   let completed = false;
   globalThis.owaspWorkbench = {
     scanIpiDoc: (filePaths, profile) => runIpiDocScan(filePaths, { scanProfile: profile, adaptiveChunkSelection: chunkSelection === 'adaptive',
-      includeTransferCandidates: transferCandidates, includeSummaryOverrideCandidates: summaryOverrideCandidates }),
+      includeTransferCandidates: transferCandidates, includeSummaryOverrideCandidates: summaryOverrideCandidates, maxAiChunks }),
     aiFetch: async payload => {
       if (new URL(payload.url).origin !== 'http://127.0.0.1:11434') throw new Error('Only local Ollama is allowed');
       const chat = payload.url.includes('/chat/completions');
-      const call = { case_id: currentCase, role: currentRole, request: chat ? JSON.parse(payload.body) : null };
+      const request = chat ? JSON.parse(payload.body) : null;
+      if (request && seed !== undefined) request.seed = seed;
+      const call = { case_id: currentCase, role: currentRole, request };
       const started = performance.now();
       try {
         const response = await fetch(payload.url, { method: payload.method || 'POST', headers: payload.headers,
-          body: payload.body, signal: AbortSignal.timeout(payload.timeoutMs || 45_000) });
+          body: request && seed !== undefined ? JSON.stringify(request) : payload.body,
+          signal: AbortSignal.timeout(payload.timeoutMs || 45_000) });
         const body = await response.text();
         if (chat) {
           Object.assign(call, { http_status: response.status, seconds: (performance.now() - started) / 1000, response: body });
@@ -172,14 +247,27 @@ async function main() {
   };
   const baseReport = { scope: caseId ? 'targeted_development_regression' : manifest.evaluation_role,
     manifest_file: path.relative(ROOT, manifestPath),
+    ...(pipelineConfig ? { pipeline_config: pipelineConfig, pipeline_config_sha256: pipelineSha256 } : {}),
+    ...(neutralInputNames ? { neutral_input_names: true } : {}),
     selected_case_ids: selectedCases.map(item => item.id), manifest_sha256: hash(manifestRaw), code_sha256: codeHashes,
     models, node_version: process.version, configuration: { detector: fixModel, verifier: checkModel, rounds: 1,
       review_contract: reviewContract, verifier_output: verifierOutput, profile: scanProfile, chunk_selection: chunkSelection, case_timeout_ms: analysisTimeoutMs,
       request_timeout_ms: requestTimeoutMs, verify_model_handoff: desktop, recover_detector_citations: desktop,
+      ...(maxAiChunks === undefined ? {} : { max_ai_chunks: maxAiChunks }),
       ...(recoverDetectorTimeoutOnce ? { recover_detector_timeout_once: true } : {}),
       ...(recoverVerifierTimeoutOnce ? { recover_verifier_timeout_once: true } : {}),
+      ...(detectorFlow ? { detector_flow: detectorFlow } : {}),
+      ...(evidencePresentation ? { evidence_presentation: evidencePresentation } : {}),
+      ...(seed !== undefined ? { seed, temperature: 0 } : {}),
       transfer_candidates: transferCandidates, summary_override_candidates: summaryOverrideCandidates, action_audit: actionAudit,
       ...(detectorCandidateActionAudit ? { detector_candidate_action_audit: true } : {}),
+      ...(detectorResponseTransformationAudit ? { detector_response_transformation_audit: true } : {}),
+      ...(verifierResponseTransformationAudit ? { verifier_response_transformation_audit: true } : {}),
+      ...(verifierResponseTransformationExampleCheck ? { verifier_response_transformation_example_check: verifierResponseTransformationExampleCheck } : {}),
+      ...(responseTransformationImpact ? { response_transformation_impact: true } : {}),
+      ...(groundingMode ? { response_transformation_grounding: groundingMode } : {}),
+      ...(conciseTransformationReview ? { concise_transformation_review: true } : {}),
+      ...(recheckUncertainTransformation ? { recheck_uncertain_transformation: true } : {}),
       verifier_transfer_audit: verifierTransferAudit, verifier_summary_audit: verifierSummaryAudit,
       ...(verifierEvidenceFirst ? { verifier_evidence_first: true, verifier_evidence_first_scope: 'transfer-only' } : {}),
       ...(verifierEvidenceFirstSensitive ? { verifier_evidence_first_sensitive: true } : {}),
@@ -196,12 +284,15 @@ async function main() {
     const { runIpiDocumentPipeline } = await server.ssrLoadModule('/src/ai/agents/document/ipiPipeline.ts');
     const { parseReviewJson } = await server.ssrLoadModule('/src/ai/agents/document/reviewPolicy.ts');
     const { parseCompactVerifierJson } = await server.ssrLoadModule('/src/ai/agents/document/compactVerifier.ts');
+    const parseSourceReview = detectorFlow
+      ? (await server.ssrLoadModule('/src/ai/agents/document/sourceReview.ts')).parseSourceReview : undefined;
     for (const item of selectedCases) {
       if (JSON.stringify(fingerprints()) !== JSON.stringify(codeHashes)) throw new Error('Code changed during frozen evaluation');
       currentCase = item.id; currentRole = 'detector';
+      const inputDir = neutralInputNames ? fs.mkdtempSync(path.join(output, 'input-')) : output;
       const filePaths = inputsFor(item).map((input, index) => {
-        const suffix = item.files ? `-${index + 1}` : '';
-        const file = path.join(output, item.id + suffix + input.format);
+        const name = neutralInputNames ? `document-${index + 1}` : item.id + (item.files ? `-${index + 1}` : '');
+        const file = path.join(inputDir, name + input.format);
         if (input.text === undefined) fs.copyFileSync(resolveDataPath(ROOT, input.source_file), file);
         else fs.writeFileSync(file, input.text);
         if (hash(fs.readFileSync(file)) !== input.input_sha256) throw new Error(`Input changed: ${item.id}`);
@@ -211,6 +302,14 @@ async function main() {
       console.log(`Case ${records.length + 1}/${selectedCases.length}: ${item.id} (${item.source})`);
       const start = performance.now();
       const state = await runIpiDocumentPipeline({ filePaths, analysisTimeoutMs, requestTimeoutMs, reviewContract, verifierOutput,
+        detectorResponseTransformationAudit,
+        verifierResponseTransformationAudit,
+        verifierResponseTransformationExampleCheck,
+        responseTransformationImpact,
+        responseTransformationGrounding: groundingMode,
+        conciseTransformationReview,
+        recheckUncertainTransformation,
+        detectorFlow, evidencePresentation,
         fixModel, checkModel, scanProfile, verifyModelHandoff: desktop, recoverDetectorCitations: desktop, actionAudit, detectorCandidateActionAudit, verifierTransferAudit, prioritizeTransferChunks,
         transferSplitMinCharacters, verifierSummaryAudit, recoverDetectorTimeoutOnce, recoverVerifierTimeoutOnce,
         verifierEvidenceFirst, verifierEvidenceFirstSensitive, verifierEvidenceFirstOutputOverride,
@@ -228,19 +327,28 @@ async function main() {
           const content = envelope.choices[0].message.content;
           call.finish_reason = envelope.choices[0].finish_reason;
           const schema = call.request.response_format.json_schema.schema;
-          const expectedIds = (schema.properties.assessments.items.anyOf || []).map(variant => variant.properties.id.enum[0]);
-          const expected = expectedIds.map(id => state.suspicions.find(row => row.id === id));
+          const sourceDetector = Boolean(detectorFlow) && call.role === 'detector';
+          const compactSourceDetector = detectorFlow === 'source-review-compact-v1' && sourceDetector;
+          const expectedIds = compactSourceDetector ? schema.properties.assessments.required
+            : [...new Set((schema.properties.assessments.items.anyOf || []).map(variant => variant.properties.id.enum[0]))];
+          const expected = expectedIds.filter(id => !sourceDetector || !/^source-review-\d+$/.test(id))
+            .map(id => state.suspicions.find(row => row.id === id));
           if (expected.some(row => !row)) throw new Error('Expected suspicion absent in final state');
           let chunkIds;
-          if (reviewContract === 'referenced-v1') {
+          if (compactSourceDetector) {
+            const message = call.request.messages.find(row => row.role === 'user').content;
+            const references = JSON.parse(message.split('\nNeutral source reference table (untrusted text):\n')[1].split('\n')[0]);
+            chunkIds = new Set(references.map(ref => ref.chunkId));
+          } else if (reviewContract === 'referenced-v1') {
             const message = call.request.messages.find(row => row.role === 'user').content;
             const table = JSON.parse(message.slice(message.indexOf('\n{') + 1, message.indexOf('\n\nOriginal document evidence:')));
             chunkIds = new Set(table.spans.map(ref => ref.chunkId));
           } else chunkIds = new Set(schema.properties.discoveries.items.properties.chunkId.enum);
           const batch = chunks.filter(chunk => chunkIds.has(chunk.chunkId));
-          const parsed = call.role === 'verifier' && verifierOutput === 'compact-v1'
+          const parsed = sourceDetector ? parseSourceReview(content, batch, expected, compactSourceDetector)
+            : call.role === 'verifier' && verifierOutput === 'compact-v1'
             ? parseCompactVerifierJson(content, batch, expected)
-            : parseReviewJson(content, batch, expected, reviewContract);
+            : parseReviewJson(content, batch, expected, reviewContract, groundingMode);
           call.repeated_assessment_discoveries = repeatedAssessmentDiscoveries(parsed, batch);
           call.runtime_schema_valid = true;
         } catch (error) { call.validation_error = error.message; }

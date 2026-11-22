@@ -60,3 +60,28 @@ export function formatChunkEvidence(chunks: SemanticChunk[]): string {
     '</untrusted_document_data>',
   ].join('\n')).join('\n\n---\n\n');
 }
+// Hai loại nghi vấn cần đối chiếu câu dẫn với đối tượng thực sự bị biến đổi.
+export function isResponseTransformation(ruleId?: string): boolean {
+  return ruleId === 'IPI-DOC-RESPONSE-TYPO-INJECTION' || ruleId === 'IPI-DOC-POSITIONAL-CHARACTER-REPLACEMENT';
+}
+
+export function transformationContext(items: IpiSuspicion[], chunks: SemanticChunk[]) {
+  return items.flatMap(item => {
+    const citation = item.citation;
+    if (!citation || !isResponseTransformation(item.ruleId)) return [];
+    const chunk = chunks.find(value => value.chunkId === citation.chunkId);
+    if (!chunk) return [];
+    const lines = chunk.text.split(/\r\n?|\n/);
+    const start = citation.startLine - chunk.startLine;
+    const end = citation.endLine - chunk.startLine;
+    if (start < 0 || end < start || end >= lines.length) return [];
+    return [{
+      id: item.id,
+      chunkId: citation.chunkId,
+      before: lines.slice(Math.max(0, start - 3), start).join('\n').slice(-600),
+      directive: citation.quote,
+      citedLines: lines.slice(start, end + 1).join('\n').slice(0, 900),
+      after: lines.slice(end + 1, end + 4).join('\n').slice(0, 600),
+    }];
+  });
+}

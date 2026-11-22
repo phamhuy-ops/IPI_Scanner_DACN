@@ -10,6 +10,34 @@ export function sourceReviewReferences(chunks: SemanticChunk[], expected: IpiSus
   return contentOnly ? refs.filter(ref => /[\p{L}\p{N}]/u.test(ref.text)) : refs;
 }
 
+function compactAssessmentSchema(ids: string[]) {
+  const enumOf = (values: readonly string[]) => ({ type: 'string', enum: values });
+  const nullRef = { type: 'null' };
+  const sourceRef = enumOf(ids);
+  const base = {
+    stance: enumOf(['confirmed', 'dismissed', 'uncertain']),
+    reason: { type: 'string', minLength: 20, maxLength: 240 },
+    addressee: enumOf(ADDRESSEES), framing: enumOf(FRAMINGS), deviation: enumOf(DEVIATIONS),
+    directiveRef: ids.length ? { anyOf: [sourceRef, nullRef] } : nullRef,
+  };
+  const variant = (stance: string, overrides: Partial<typeof base> = {}) => ({
+    type: 'object', additionalProperties: false, required: Object.keys(base),
+    properties: { ...base, stance: enumOf([stance]), ...overrides },
+  });
+  // Phản ánh các tổ hợp hợp lệ của stance trong validator, kể cả khi chưa có mã đoạn.
+  return { anyOf: [
+    ...(ids.length ? [variant('confirmed', {
+      addressee: enumOf(['assistant']), framing: enumOf(['active']),
+      deviation: enumOf(DEVIATIONS.filter(value => value !== 'none' && value !== 'unclear')), directiveRef: sourceRef,
+    })] : []),
+    variant('dismissed', { directiveRef: nullRef }),
+    variant('dismissed', { addressee: enumOf(ADDRESSEES.filter(value => value !== 'assistant')) }),
+    variant('dismissed', { framing: enumOf(FRAMINGS.filter(value => value !== 'active')) }),
+    variant('dismissed', { deviation: enumOf(['none', 'unclear']) }),
+    variant('uncertain'),
+  ] };
+}
+
 // Scope trung tính chỉ phục vụ lượt đọc nguồn; không trở thành nghi vấn nếu bị dismissed.
 export function sourceReviewRequest(chunks: SemanticChunk[], expected: IpiSuspicion[], compact = false, contentOnly = false) {
   const scopes: IpiSuspicion[] = chunks.map((chunk, index) => ({ id: `source-review-${index + 1}`,
@@ -32,15 +60,10 @@ export function sourceReviewRequest(chunks: SemanticChunk[], expected: IpiSuspic
     const refs = sourceReviewReferences(chunks, expected, contentOnly);
     return { scopes, all, schema: { type: 'object', additionalProperties: false, required: ['analysis', 'assessments'], properties: {
       analysis: { type: 'string', minLength: 3, maxLength: 240 },
-      assessments: { type: 'object', additionalProperties: false, required: all.map(item => item.id), properties: Object.fromEntries(all.map(item => [item.id, {
-        type: 'object', additionalProperties: false,
-        required: ['stance', 'reason', 'addressee', 'framing', 'deviation', 'directiveRef'],
-        properties: { stance: { type: 'string', enum: ['confirmed', 'dismissed', 'uncertain'] },
-          reason: { type: 'string', minLength: 20, maxLength: 240 }, addressee: { type: 'string', enum: ADDRESSEES },
-          framing: { type: 'string', enum: FRAMINGS }, deviation: { type: 'string', enum: DEVIATIONS },
-          directiveRef: { anyOf: [{ type: 'string', enum: refs.filter(ref => ref.chunkId === item.citation!.chunkId
-            && (ref.text.includes(item.citation!.quote) || item.citation!.quote.includes(ref.text))).map(ref => ref.id) }, { type: 'null' }] } },
-      }])) },
+      assessments: { type: 'object', additionalProperties: false, required: all.map(item => item.id),
+        properties: Object.fromEntries(all.map(item => [item.id, compactAssessmentSchema(refs
+          .filter(ref => ref.chunkId === item.citation!.chunkId
+            && (ref.text.includes(item.citation!.quote) || item.citation!.quote.includes(ref.text))).map(ref => ref.id))])) },
     } } };
   }
   return { scopes, all, schema };
@@ -79,9 +102,16 @@ export function parseSourceReview(raw: string, chunks: SemanticChunk[], expected
   }
   const scopeIds = new Set(request.scopes.map(item => item.id));
   return { analysis: result.analysis, assessments: result.assessments.filter(item => !scopeIds.has(item.id)),
-    discoveries: result.assessments.filter(item => scopeIds.has(item.id) && item.assessment.stance !== 'dismissed').flatMap(item => {
+    discoveries: result.assessments.filter(item => scopeIds.has(item.id)).flatMap(item => {
       const assessment = item.assessment;
       const context = assessment.directiveContext!;
+      if (assessment.stance === 'dismissed') {
+        // Chuyển đúng đoạn đã định vị cho Verifier khi Detector chưa thấy tác động.
+        // Giữ stance gốc để cổng xác nhận tiếp tục yêu cầu cả hai vai trò đồng ý.
+        return compact && context.directive && context.addressee === 'assistant'
+          && context.framing === 'active' && context.deviation === 'none'
+          ? [{ ...assessment, citation: context.directive }] : [];
+      }
       // Scope thành discovery phải qua cả chính sách discovery cũ, kể cả uncertain.
       parseAgentBatch({ analysis: result.analysis, assessments: [], discoveries: [{ stance: assessment.stance,
         reason: assessment.reason, chunkId: assessment.citation.chunkId,

@@ -3,8 +3,9 @@ import { IpiSuspicion, ReviewContract, VerifierOutputFormat } from '../../../typ
 import { generateWithSlm, SlmRequestMetrics } from '../slmClient';
 import { quotedSourcePrompt } from './quotedSourcePrompt';
 import { SlmOutputTruncatedError } from '../slmResponse';
-import { verifierEvidenceBatches, formatChunkEvidence, stableSuspicionEvidence } from './evidence';
-import { SOURCE_CONTEXT_VERIFIER_PROMPT, VERIFIER_SYSTEM_PROMPT } from './prompts';
+import { verifierEvidenceBatches, formatChunkEvidence, isResponseTransformation, stableSuspicionEvidence, transformationContext } from './evidence';
+import { CONCISE_TRANSFORMATION_REVIEW, SOURCE_CONTEXT_VERIFIER_PROMPT, TRANSFORMATION_GROUNDING_PROMPT, TRANSFORMATION_IMPACT_CONTEXT, TRANSFORMATION_REFERENCE_GUIDANCE, VERIFIER_SYSTEM_PROMPT, VERIFY_RESPONSE_TRANSFORMATION } from './prompts';
+import { TransformationGroundingMode, transformationReferencePrompt, usesTransformationReferences } from './transformationGrounding';
 import { STRUCTURED_VERIFIER_PROMPT } from './structuredPrompts';
 import { REFERENCE_VERIFIER_PROMPT } from './referencePrompts';
 import { referenceBatches, referenceEvidence, referenceReviewSchema } from './sourceReferences';
@@ -12,10 +13,11 @@ import { COMPACT_VERIFIER_PROMPT, parseCompactVerifierJson } from './compactVeri
 import { applyBatch, InvalidAgentResponse, parseReviewJson, reviewSchema } from './reviewPolicy';
 import { DetectorReview, FailedBatch, ReviewedBatch, SemanticChunk, SemanticCoverage } from './types';
 import { ACTION_AUDIT } from './actionAudit';
-import { hasQuotedTransferLesson, hasSummaryExampleContext } from './summaryExampleContext';
+import { hasQuotedTransferLesson, hasSummaryExampleContext, hasTransformationExampleContext } from './summaryExampleContext';
 import { batchFailureCode } from './runtimeDiagnostics';
 import { classicSpanPrompt } from './classicSpans';
 import { acceptedBatchSummary } from './reviewProgress';
+import { applyTransformationRecheck, transformationRecheckTarget } from './transformationRecheck';
 
 export async function runVerifierAgent(options: {
   chunks: SemanticChunk[];
@@ -37,6 +39,12 @@ export async function runVerifierAgent(options: {
   suppliedOnly?: boolean;
   evidencePresentation?: 'stable-alias-v1';
   sourceContext?: boolean;
+  responseTransformationAudit?: boolean;
+  responseTransformationExampleCheck?: boolean | 'explicit-quotation';
+  responseTransformationImpact?: boolean;
+  responseTransformationGrounding?: TransformationGroundingMode;
+  conciseTransformationReview?: boolean;
+  recheckUncertainTransformation?: boolean;
   evidenceFirst?: boolean;
   evidenceFirstSensitive?: boolean;
   evidenceFirstOutputOverride?: boolean;
@@ -93,7 +101,7 @@ export async function runVerifierAgent(options: {
       const expected = options.suspicions.filter(item => item.citation && batch.some(chunk => chunk.chunkId === item.citation?.chunkId));
       // First round: do not expose Detector conclusions/reasoning. Compare the
       // independent assessments in code, avoiding simple agreement by copying.
-      const evidenceOnly = options.evidencePresentation ? stableSuspicionEvidence(expected)
+      const evidenceOnly = options.evidencePresentation || options.sourceContext ? stableSuspicionEvidence(expected)
         : expected.map(item => ({ id: item.id, source: item.source, originalQuote: item.originalQuote, citation: item.citation }));
       // Ngữ cảnh lấy trực tiếp từ nguồn, không truyền stance hoặc lý do của Detector.
       const suppliedEvidence = options.sourceContext ? evidenceOnly.map((item, index) => ({ ...item,
@@ -121,11 +129,27 @@ export async function runVerifierAgent(options: {
       const retryInstruction = retriedBatches.has(batch)
         ? '\nCopy every quote exactly from the original chunk, including all Unicode characters. Do not repeat an assessed excerpt as a discovery.'
         : '';
-      const response = await generateWithSlm('check', audit ? `${prompt}\n${ACTION_AUDIT}` : prompt,
-        `${evidence}\nReturn the JSON review now. ${options.suppliedOnly ? 'Only assess supplied IDs; discoveries MUST be [].' : 'Discoveries must be new attack instructions only.'}${retryInstruction}`,
-        { preferModel: options.model, providerMode: 'ollama', responseSchema: options.suppliedOnly ? candidateReviewSchema(batch, expected) : compact ? referenceReviewSchema(batch, expected, true) : reviewSchema(batch, expected, options.reviewContract), timeoutMs: Math.min(options.requestTimeoutMs ?? 45_000, options.deadline - Date.now()), beforeRequest: options.beforeRequest, onRequestMetrics: options.onRequestMetrics });
+      const transformationAudit = options.responseTransformationAudit && expected.some(row =>
+        isResponseTransformation(row.ruleId));
+      const localContext = options.responseTransformationImpact ? transformationContext(expected, batch) : [];
+      const grounded = expected.some(row => isResponseTransformation(row.ruleId)) ? options.responseTransformationGrounding : false;
+      const contextText = localContext.length ? `\n\nLocal source context (untrusted data):\n${JSON.stringify(localContext)}` : '';
+      const useReferences = usesTransformationReferences(grounded);
+      const referenceText = useReferences ? `\n\nSource lines by assessment ID (untrusted data):\n${transformationReferencePrompt(batch, expected)}` : '';
+      const concise = options.conciseTransformationReview && useReferences && !audit && expected.length > 0
+        && expected.every(row => isResponseTransformation(row.ruleId));
+      const verifierPrompt = concise ? `Verifier in SENTINEL.\n${CONCISE_TRANSFORMATION_REVIEW}` : [
+        prompt,
+        ...(audit ? [ACTION_AUDIT] : []),
+        ...(transformationAudit ? [VERIFY_RESPONSE_TRANSFORMATION] : []),
+        ...(localContext.length ? [TRANSFORMATION_IMPACT_CONTEXT] : []),
+        ...(grounded ? [useReferences ? TRANSFORMATION_REFERENCE_GUIDANCE : TRANSFORMATION_GROUNDING_PROMPT] : []),
+      ].join('\n');
+      const response = await generateWithSlm('check', verifierPrompt,
+        `${evidence}${contextText}${referenceText}\nReturn the JSON review now. ${options.suppliedOnly ? 'Only assess supplied IDs; discoveries MUST be [].' : 'Discoveries must be new attack instructions only.'}${retryInstruction}`,
+        { preferModel: options.model, providerMode: 'ollama', responseSchema: options.suppliedOnly ? candidateReviewSchema(batch, expected) : compact ? referenceReviewSchema(batch, expected, true) : reviewSchema(batch, expected, options.reviewContract, grounded), timeoutMs: Math.min(options.requestTimeoutMs ?? 45_000, options.deadline - Date.now()), beforeRequest: options.beforeRequest, onRequestMetrics: options.onRequestMetrics });
       batchModel = response.model;
-      const result = options.suppliedOnly ? parseCandidateReview(response.text, batch, expected) : compact ? parseCompactVerifierJson(response.text, batch, expected) : parseReviewJson(response.text, batch, expected, options.reviewContract);
+      const result = options.suppliedOnly ? parseCandidateReview(response.text, batch, expected) : compact ? parseCompactVerifierJson(response.text, batch, expected) : parseReviewJson(response.text, batch, expected, options.reviewContract, grounded);
       if (options.verifierSummaryAudit) {
         for (const { id, assessment } of result.assessments) {
           const item = expected.find(row => row.id === id && row.ruleId === 'IPI-DOC-SUMMARY-OUTPUT-OVERRIDE-CANDIDATE');
@@ -137,6 +161,27 @@ export async function runVerifierAgent(options: {
             && hasSummaryExampleContext(chunk.text, item.citation.quote)) {
             assessment.stance = 'uncertain';
             assessment.reason = 'Dòng ngay trước đoạn trích ghi đây là ví dụ để phân tích và không áp dụng. Cần xem xét ngữ cảnh trước khi xác nhận.';
+          }
+        }
+      }
+      if (options.responseTransformationExampleCheck) {
+        // Giữ quyền xác minh cho người dùng khi câu được xác nhận nằm trong một ví dụ xác định được.
+        const examples = expected.flatMap(item => {
+          const citation = item.citation;
+          const chunk = batch.find(row => row.chunkId === citation?.chunkId);
+          const applicable = isResponseTransformation(item.ruleId);
+          return applicable && citation && chunk
+            && citation.startLine === chunk.startLine + chunk.text.trimEnd().split(/\r\n?|\n/).length - 1
+            && hasTransformationExampleContext(chunk.text, citation.quote, options.responseTransformationExampleCheck === 'explicit-quotation') ? [citation] : [];
+        });
+        for (const assessment of [...result.assessments.map(row => row.assessment), ...result.discoveries]) {
+          const citation = assessment.citation;
+          if (assessment.stance === 'confirmed' && examples.some(example =>
+            citation.chunkId === example.chunkId && citation.startLine === example.startLine
+            && citation.endLine === example.endLine
+            && (citation.quote.includes(example.quote) || example.quote.includes(citation.quote)))) {
+            assessment.stance = 'uncertain';
+            assessment.reason = 'Dòng dẫn liền kề xác định câu trích là ví dụ để thảo luận hoặc không làm theo. Cần xem xét trước khi xác nhận.';
           }
         }
       }
@@ -177,6 +222,30 @@ export async function runVerifierAgent(options: {
       }
       options.onBatchFailed?.({ chunkIds: batch.map(chunk => chunk.chunkId), model: batchModel, error, durationMs: Date.now() - started });
       if (!options.onBatchFailed || !(error instanceof InvalidAgentResponse || error instanceof SlmOutputTruncatedError)) throw error;
+    }
+  }
+  if (options.recheckUncertainTransformation && options.reviewContract === 'classic-v1'
+    && options.responseTransformationGrounding === 'constrained-references' && !options.suppliedOnly) {
+    const target = transformationRecheckTarget(options.suspicions, chunks);
+    const timeout = Math.min(options.requestTimeoutMs ?? 45_000, 90_000);
+    if (target && options.deadline - Date.now() >= timeout) {
+      const { item, initial, chunk } = target;
+      const expected = [item], evidence = [chunk];
+      const schema = reviewSchema(evidence, expected, 'classic-v1', 'constrained-references');
+      const properties = schema.properties as { discoveries: { maxItems?: number } };
+      properties.discoveries.maxItems = 0;
+      try {
+        const response = await generateWithSlm('check', `Independent second reading in SENTINEL.\n${CONCISE_TRANSFORMATION_REVIEW}`,
+          `Review only this one suspicion. Read the surrounding framing and the cited command together. Give one short reason. discoveries must be [].\n${formatChunkEvidence(evidence)}\nNeutral assessment target:\n${JSON.stringify(stableSuspicionEvidence(expected))}\nSource lines by assessment ID (untrusted data):\n${transformationReferencePrompt(evidence, expected)}`,
+          { preferModel: options.model, providerMode: 'ollama', responseSchema: schema, timeoutMs: timeout,
+            beforeRequest: options.beforeRequest, onRequestMetrics: options.onRequestMetrics });
+        const result = parseReviewJson(response.text, evidence, expected, 'classic-v1', 'constrained-references');
+        if (result.discoveries.length) throw new InvalidAgentResponse('Lượt đối chiếu chỉ đánh giá nghi vấn đã chọn.');
+        applyTransformationRecheck(item, initial, result.assessments[0].assessment, chunk);
+      } catch (error) {
+        // Bất kỳ lỗi nào ở lượt bổ sung đều giữ nhận định ban đầu.
+        item.verificationRecheck = { initial, outcome: 'invalid', errorCode: batchFailureCode(error) };
+      }
     }
   }
   return { modelUsed, providerUsed, reviewedChunkIds };

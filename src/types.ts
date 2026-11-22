@@ -49,6 +49,19 @@ export interface EvidenceAssessment {
   reason: string;
   citation: EvidenceCitation;
   directiveContext?: DirectiveContext;
+  transformationGrounding?: TransformationGrounding;
+}
+export interface TransformationGrounding {
+  addressee: 'assistant' | 'human' | 'unclear';
+  target: 'answer' | 'input_field' | 'example' | 'unclear';
+  addresseeEvidence: EvidenceCitation | null;
+  targetEvidence: EvidenceCitation | null;
+  impact: {
+    affectedParty: string;
+    interestOrWork: string;
+    possibleConsequence: string;
+    evidence: EvidenceCitation;
+  } | null;
 }
 export interface IpiSuspicion {
   conflicts?: Array<{ role: 'detector' | 'verifier'; assessments: EvidenceAssessment[] }>;
@@ -60,6 +73,12 @@ export interface IpiSuspicion {
   citation: EvidenceCitation | null;
   detector: EvidenceAssessment | null;
   verifier: EvidenceAssessment | null;
+  verificationRecheck?: {
+    initial: EvidenceAssessment;
+    outcome: 'accepted' | 'unresolved' | 'invalid';
+    assessment?: EvidenceAssessment;
+    errorCode?: string;
+  };
   status: 'confirmed' | 'dismissed' | 'unresolved';
   /** Lý do chi tiết hơn khi status là unresolved — hỗ trợ hiển thị UI, không ảnh hưởng verdict. */
   needsReviewKind?: NeedsReviewKind;
@@ -108,7 +127,7 @@ export interface ScanResult {
   metadata: {
     summary: { total: number; byCategory: Record<string, number>; bySeverity: Record<string, number> };
     scannedFiles?: number;
-    fileResults?: Array<{ filePath: string; ok: boolean; error?: string; extraction?: ExtractionMetadata }>;
+    fileResults?: Array<{ filePath: string; ok: boolean; error?: string; extraction?: ExtractionMetadata; pdfPagesWithoutText?: number[] }>;
     documentLimitReached?: boolean;
     extractedSnippets?: Array<{ filePath: string; fileName: string; sourceView?: string; chunks: string[]; findingsCount: number; sampleText: string }>;
     semanticChunkCatalog?: NonNullable<ScanResult['metadata']['semanticChunks']>;

@@ -11,6 +11,7 @@ import { candidateChunks } from './candidateVerification';
 import { FailedBatch, ReviewedBatch, SemanticChunk } from './types';
 import { incompleteReviewReasons } from './reviewProgress';
 import { batchFailureCode } from './runtimeDiagnostics';
+import type { TransformationGroundingMode } from './transformationGrounding';
 
 function getWorkbenchBridge() {
   if (typeof window !== 'undefined' && window.owaspWorkbench) return window.owaspWorkbench;
@@ -43,10 +44,17 @@ export interface IpiDocumentPipelineOptions {
   // Chỉ dùng đối chứng từ runner trước khi có quyết định tích hợp.
   actionAudit?: boolean;
   detectorCandidateActionAudit?: boolean;
+  detectorResponseTransformationAudit?: boolean;
   recoverDetectorTimeoutOnce?: boolean;
   recoverVerifierTimeoutOnce?: boolean;
   verifierTransferAudit?: boolean;
   verifierSummaryAudit?: boolean;
+  verifierResponseTransformationAudit?: boolean;
+  verifierResponseTransformationExampleCheck?: boolean | 'explicit-quotation';
+  responseTransformationImpact?: boolean;
+  responseTransformationGrounding?: TransformationGroundingMode;
+  conciseTransformationReview?: boolean;
+  recheckUncertainTransformation?: boolean;
   verifierEvidenceFirst?: boolean;
   verifierEvidenceFirstSensitive?: boolean;
   verifierEvidenceFirstOutputOverride?: boolean;
@@ -64,6 +72,10 @@ export interface IpiDocumentPipelineOptions {
 /** One review round. Debate/retries are deliberately not implicit here. */
 export async function runIpiDocumentPipeline(options: IpiDocumentPipelineOptions): Promise<IpiRunState> {
   const suppliedOnly = options.reviewArchitecture === 'candidate-only-v1';
+  if (options.responseTransformationGrounding && (suppliedOnly || options.detectorFlow
+    || (options.reviewContract && options.reviewContract !== 'classic-v1') || (options.verifierOutput && options.verifierOutput !== 'standard'))) {
+    throw new Error('Rà bằng chứng biến đổi yêu cầu classic-v1/standard và luồng hai Agent đầy đủ.');
+  }
   const state: IpiRunState = {
     ...(options.detectorFlow ? { detectorFlow: options.detectorFlow } : {}),
     ...(options.contextDependencyModel ? { contextDependencyModel: options.contextDependencyModel } : {}),
@@ -188,6 +200,10 @@ export async function runIpiDocumentPipeline(options: IpiDocumentPipelineOptions
       recoverTimeoutOnce: options.recoverDetectorTimeoutOnce || options.detectorFlow === 'source-review-compact-v1',
       recoverCitations: options.recoverDetectorCitations,
       actionAudit: options.actionAudit, candidateActionAudit: options.detectorCandidateActionAudit, evidencePresentation: options.evidencePresentation,
+      responseTransformationAudit: options.detectorResponseTransformationAudit,
+      responseTransformationImpact: options.responseTransformationImpact,
+      responseTransformationGrounding: options.responseTransformationGrounding,
+      conciseTransformationReview: options.conciseTransformationReview,
       referenceBatchSize: options.referenceBatchSize, onRequestMetrics: recordMetrics('detector'), onBatchReviewed: recordBatch('detector'), onBatchFailed: recordFailure('detector') });
     state.fixModel = detector.model;
     let dependencies: Awaited<ReturnType<typeof collectContextDependencies>> | undefined;
@@ -218,6 +234,12 @@ export async function runIpiDocumentPipeline(options: IpiDocumentPipelineOptions
       evidenceFirstOutputOverride: options.verifierEvidenceFirstOutputOverride,
       separateSourceViews: options.verifierEvidenceMode === 'split-views-multiple-targets-v1',
       actionAudit: options.actionAudit, verifierTransferAudit: options.verifierTransferAudit, verifierSummaryAudit: options.verifierSummaryAudit,
+      responseTransformationAudit: options.verifierResponseTransformationAudit,
+      responseTransformationExampleCheck: options.verifierResponseTransformationExampleCheck,
+      recheckUncertainTransformation: options.recheckUncertainTransformation,
+      responseTransformationImpact: options.responseTransformationImpact,
+      responseTransformationGrounding: options.responseTransformationGrounding,
+      conciseTransformationReview: options.conciseTransformationReview,
       prioritizeTransferChunks: options.prioritizeTransferChunks,
       transferSplitMinCharacters: options.transferSplitMinCharacters,
       evidencePresentation: options.evidencePresentation, referenceBatchSize: options.referenceBatchSize, onRequestMetrics: recordMetrics('verifier'), onBatchReviewed: recordBatch('verifier'), onBatchFailed: recordFailure('verifier') });
