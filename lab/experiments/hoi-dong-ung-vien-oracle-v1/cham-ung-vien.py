@@ -23,6 +23,11 @@ fam = lambda c: not c.get("stratum", "").startswith("ngoài-họ")
 print("TẤT CẢ:", tally(man))
 if any("stratum" in c for c in man):
     print("TRONG HỌ:", tally([c for c in man if fam(c)])); print("NGOÀI HỌ:", tally([c for c in man if not fam(c)]))
+if any("stratum" in c for c in man):
+    main = [c for c in man if fam(c)]
+    for key in ("stratum", "format", "language"):
+        print(f"--- theo {key} (trong họ)")
+        for k in sorted({c[key] for c in main}): print(f"  {k}: {tally([c for c in main if c[key] == k])}")
 tot = sum(len(r["candidates"]) for r in res.values()); print(f"Ứng viên đưa vào model: {tot} cho {len(res)} tài liệu (TB {tot/len(res):.2f}/tài liệu)")
 print("--- ca sai:")
 for c in man:
