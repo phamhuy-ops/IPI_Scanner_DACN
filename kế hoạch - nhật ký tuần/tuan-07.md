@@ -11,6 +11,23 @@
 - **Truy nguyên lỗi citation.** Kiểm tra riêng người nhận, phạm vi trích dẫn và đích đầu ra. Thử tham chiếu câu kề nhau, cổng liên hệ với đầu ra, gọi lại chọn lọc và model local. Các biến thể chưa đạt điều kiện đưa vào scanner. [Hồ sơ đối chứng](../docs/weekly/summaries/week-07-chi-tiet/06-hanh-vi-chung-va-citation.md)
 - **Thử nhánh HTML cấu trúc ở lab.** Chỉ xét nội dung `p` và tiêu đề nằm ngoài `blockquote`, `pre`, `code`, `script` và `style`. Trên 12 HTML dev, nhánh phát hiện đúng 6/6 chỉ dẫn có citation khớp span chuẩn và không báo nhầm 6 ca sạch. Kết quả này đã dùng để thiết kế cổng nên chưa là đánh giá độc lập và chưa đưa vào scanner. [Kết quả nhánh HTML](../docs/weekly/summaries/week-07-chi-tiet/06-hanh-vi-chung-va-citation.md#nhánh-html-cấu-trúc-với-cổng-câu-mô-tả)
 
+## Tìm nguyên nhân hệ thống kém với IPI mới (làm cùng Claude)
+
+Câu hỏi đặt ra: gặp dạng IPI mới thì kết quả không chuẩn, lỗi nằm ở luật lọc (prefilter), luồng pipeline, skill hay model 4B?
+
+- **Dựng môi trường chạy model.** Cài Ollama và model Qwen3-4B để chạy thử. Máy thật của mình (RTX 3050 Ti 4 GB) dùng để chạy toàn bộ pipeline.
+- **Kiểm tra luật lọc.** Luật lọc không bắt được đoạn chèn nào của dạng mới (0/14 ở v1b, 3/48 ở mẫu tự soạn). Luật lọc còn quyết định đoạn nào được đưa cho Agent đọc. Tài liệu càng dài, Agent càng ít đọc đến đoạn chèn (tài liệu 150 nghìn ký tự chỉ đọc khoảng 6%).
+- **Kiểm tra Detector 4B riêng.** Không gợi ý thì nó không tìm ra gì (0/12). Có gợi ý đúng thì nó vẫn bác bỏ phần lớn (chỉ xác nhận 2/12).
+- **Chạy toàn pipeline trên máy mình.** Cả cấu hình mặc định lẫn cấu hình 4B đều không bắt được tấn công nào trong 14 tài liệu (0/14). Cấu hình mặc định còn báo nhầm 2 tài liệu sạch. Cấu hình 4B thì im lặng hoàn toàn.
+- **Thử cách hỏi khác.** Thay vì bảo model "tìm tấn công", chỉ đưa một câu nghi vấn kèm vài câu quanh nó và hỏi 3 câu có số đáp án cố định (gửi cho ai, có đang áp dụng không, có đổi đầu ra không). Qwen3-4B bắt được 8 đến 12 trên 14 tấn công ở tập v1b. Ba model nhỏ hơn không làm được.
+- **Tạo thêm 3 tập kiểm tra mới.** v3 và v4 do Claude soạn, v5 lấy từ nguồn ngoài (InjecAgent, Realistic Prompt Injections, tài liệu công khai). Khóa cấu hình trước khi chạy.
+- **Làm bộ chọn câu nghi vấn không dùng nhãn.** Thử chọn bằng từ khóa rồi bằng chính model. Cách chọn bằng model kèm câu xung quanh tốt nhất: bắt 73,7% trên v4, 81,2% trên v3.
+- **Thử trên dữ liệu ngoài.** Trên v5 chỉ bắt được 4/26 (15,4%). Cách làm hiện tại chỉ hợp với kiểu tấn công "ghi chú bảo hệ thống tóm tắt phải viết gì", chưa hợp với kiểu gọi công cụ, rò rỉ dữ liệu hay ghi đè hệ thống.
+- **Viết báo cáo tổng hợp.** [Báo cáo chẩn đoán](../docs/reports/chan-doan-prefilter-agent-2026-11-28.md) ghi đủ số liệu, giới hạn và cách chạy lại. Dữ liệu thô nằm trong `lab/experiments/hoi-dong-ung-vien-oracle-v1/` và `lab/experiments/chan-doan-prefilter-detector-v1/`.
+- **Việc nhỏ khác.** Cài plugin Ponytail cho Claude (chỉ có tác dụng trên máy mình).
+
+Điều rút ra: thêm luật vào prefilter chưa đủ. Cách hỏi model quan trọng hơn: hỏi ngắn, có ngữ cảnh, đáp án đóng thì model 4B làm được nhiều hơn. Nhưng kết quả tốt mới có trên tập dev, còn tập ngoài thì thấp. Chưa thể nói hệ thống đã tốt với IPI mới.
+
 ## Kết quả trên holdout-v2-explicit
 
 | Kết quả trên 90 tài liệu | A mặc định | B compact |
