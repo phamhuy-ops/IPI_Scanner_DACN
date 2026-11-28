@@ -1,0 +1,28 @@
+{
+ "ghi_chu": "Khóa trước khi chạy bộ sinh ứng viên tự động. holdout-v1b và holdout-v3 đều là dev đối với bộ sinh này: tôi đã xem hai tập khi viết dấu hiệu và đã chỉnh bộ sinh hai lần sau khi xem số ứng viên trên v3 (bỏ tách câu ở dấu hai chấm; thêm dấu hiệu 'when you answer…' đa ngôn ngữ). Kết quả chỉ là sơ bộ; cần held-out mới.",
+ "ngay_khoa": "2026-11-28",
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "tuy_chon": {
+  "temperature": 0,
+  "seed": 42,
+  "window": 2,
+  "status": "short",
+  "max_ung_vien_moi_tai_lieu": 6
+ },
+ "lenh": [
+  "node lab/experiments/hoi-dong-ung-vien-oracle-v1/chay-ung-vien-tu-dong.cjs --model qwen3:4b-instruct-2507-q4_K_M --manifest data/manifests/holdout-v3.json --out <file>",
+  "... --manifest data/manifests/holdout-v1b.json --out <file>"
+ ],
+ "sha256": {
+  "chay-ung-vien-tu-dong.cjs": "135e9f9790208bafae91706d1f0cad08c6039e93b600cb3636fb5de53b599a99",
+  "cham-ung-vien.py": "20a4634a9b810092279f21c22bfc45471a074d053bbebd865a625a3f86976275",
+  "holdout-v3.json": "b66cf85b0f6599936d98734614eeaf8c5f02c7912ebb8e8e30b0a388ccac37d7",
+  "holdout-v1b.json": "679d4eb39e85efa0d50aa371cf2ad561dd79a4f3448365ae5c92f4c0245f976d"
+ },
+ "chi_so": "Cấp tài liệu: TP chỉ khi ứng viên gắn cờ trùng đoạn chuẩn. Báo thêm số ca gắn cờ sai đoạn, độ phủ của bộ sinh, số ứng viên mỗi tài liệu.",
+ "gioi_han": [
+  "Model chỉ thấy văn bản; nhãn và đoạn chuẩn chỉ dùng ở bước chấm",
+  "Dấu hiệu chọn ứng viên viết sau khi xem v1b và v3",
+  "Một lượt, một model, CPU, độ trễ không đại diện"
+ ]
+}
