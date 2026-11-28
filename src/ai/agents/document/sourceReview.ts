@@ -6,7 +6,7 @@ import { ADDRESSEES, DEVIATIONS, FRAMINGS } from './directiveContext';
 
 // Chỉ bỏ mã không thể qua validator; nguồn đầy đủ vẫn giữ nguyên để model đọc.
 export function sourceReviewReferences(chunks: SemanticChunk[], expected: IpiSuspicion[], contentOnly = false) {
-  const refs = buildSourceReferences(chunks, expected);
+  const refs = buildSourceReferences(chunks, expected, true);
   return contentOnly ? refs.filter(ref => /[\p{L}\p{N}]/u.test(ref.text)) : refs;
 }
 
