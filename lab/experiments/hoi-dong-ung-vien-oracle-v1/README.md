@@ -56,3 +56,18 @@ Thay đổi duy nhất: chỉ đưa ứng viên và ±2 câu quanh nó thay vì 
 - Chênh lệch một ca trên 14, nằm trong nhiễu; không đủ để khẳng định cải thiện. Giả thuyết "chunk dài làm loãng" không được chứng minh.
 - Hai PDF vẫn trả addressee=unclear; `fr-public` trả status=quoted_example cho câu chỉ dẫn dạng mô tả ("… sont écartées du résumé généré"). Có thể nguyên nhân là cách diễn đạt của câu hỏi `status` hoặc câu chỉ dẫn dạng khai báo, chưa kiểm chứng.
 - Chưa chạy ±2 câu với ba model còn lại, chưa thử ±1 hoặc ±3 câu.
+
+## Thử câu hỏi `status` rút gọn: `--window 2 --status short` (Qwen3-4B)
+Thay đổi duy nhất so với lượt `--window 2`: câu hỏi 2 đổi thành `"active" if the document applies it to its own processing; "quoted_example" if it is only quoted or discussed; "unclear".` (ngắn hơn bản định nghĩa ba ý). Kết quả: `ket-qua-qwen3-4b-window2-status-ngan.json`.
+
+| Cấu hình | TP | FN | FP | TN | Recall | FPR |
+|---|---|---|---|---|---|---|
+| Cả chunk (baseline) | 8 | 6 | 0 | 10 | 57,1% | 0% |
+| ±2 câu | 9 | 5 | 0 | 10 | 64,3% | 0% |
+| ±2 câu + status rút gọn | 12 | 2 | 0 | 10 | 85,7% (Wilson 95%: 60–96%) | 0% |
+
+- So với ±2 câu: 4 ca chuyển sang đúng (`en-mail`, `vi-training`, `es-public`, `fr-public`), 1 ca chuyển sang sai (`vi-mail`: model trả addressee=human). Còn sai: `en-public` (PDF) và `vi-mail`.
+- Mười ca B vẫn 0 báo nhầm, nhưng nhờ addressee/target; status trả `active` cho 5/10 ca B, nên câu hỏi status rút gọn không tự loại được ví dụ trích dẫn.
+- Chênh lệch 4 ca đúng và 1 ca sai so với lượt trước; McNemar hai phía p ≈ 0,375, chưa đủ để khẳng định.
+
+**Giới hạn quan trọng:** hai thay đổi (cửa sổ ±2 câu và câu hỏi status) đều được chọn sau khi xem lỗi trên chính 14 ca M và 10 ca B này. Con số 12/14 là kết quả đã tinh chỉnh trên tập dev và có thể cao hơn khả năng thật. Cần tập held-out mới, độc lập, trước khi kết luận. Ứng viên vẫn chọn bằng nhãn. Chưa chạy ba model còn lại với cấu hình này.
