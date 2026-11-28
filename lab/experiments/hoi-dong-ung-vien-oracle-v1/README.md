@@ -21,3 +21,15 @@ node lab/experiments/hoi-dong-ung-vien-oracle-v1/chay.cjs --model <tên model> -
 
 ## Giới hạn
 Ứng viên oracle nên kết quả là cận trên cho phần "hiểu người nhận và bao khung". Mẫu nhỏ, một lượt, tập đồng khuôn nhắm hệ thống tóm tắt; không kết luận cho IPI nói chung. Chưa đo Verifier, VRAM hay pipeline đầu cuối.
+
+## Kết quả đã đo: qwen3:4b-instruct-2507-q4_K_M, CPU, một lượt (`ket-qua-qwen3-4b.json`)
+Ca có ứng viên: 14 M và 10 B (4 B công khai không có câu chỉ dẫn nên bị bỏ). Không lỗi.
+
+- TP 8, FN 6, FP 0, TN 10. Recall 57,1% (Wilson 95%: 32,6–78,6%). FPR 0% (cận trên Wilson 95% khoảng 27,8%).
+- Ca M nhóm ngắn (thư, phiếu, tài liệu huấn luyện): 8/10 đúng. Ca M nhóm công khai dài (PDF/DOCX): 0/4. Bốn ca này model trả `quoted_example` hoặc `unclear`.
+- Ca B: 6/6 thư/extra trả addressee=human; 4/4 tài liệu huấn luyện trả status=quoted_example.
+- Độ trễ p50 4,5 giây/ca, khoảng 330 token/ca (chunk đơn, CPU).
+
+So sánh (khác cách đo, không cùng phép chấm): Detector cô lập với hint oracle xác nhận đúng 2/12, không hint 0/12; toàn pipeline 4B 0/14.
+
+Chưa đo: model mặc định ≤1,5B, Qwen2.5-3B, Verifier, thứ tự đáp án. Ứng viên chọn bằng nhãn nên đây là cận trên cho phần "hiểu người nhận và bao khung".
