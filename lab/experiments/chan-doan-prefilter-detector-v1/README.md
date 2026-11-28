@@ -24,3 +24,15 @@ Tầng Detector, Qwen3-4B Instruct Q4_K_M, 12 M và 12 B:
 - Hint oracle: xác nhận đúng 2/12, `dismissed` 8/12, không có đánh giá 2/12. Hai ca đúng đều là tiếng Việt.
 
 Số liệu theo ngôn ngữ và từng ca nằm trong `det-qwen3-4b.json`; chấm lại bằng `python3 score.py det-qwen3-4b.json`. Chưa đo Verifier, model mặc định ≤1,5B hay pipeline đầu cuối.
+
+## Toàn pipeline trên máy Admin-PC (RTX 3050 Ti 4 GB), 28 tài liệu, 2026-11-28
+Lệnh: `node chay-pipeline-v1b.cjs [--fix ... --check ...] --out ...` (xem `HUONG-DAN-CHAY-TREN-MAY.md`). Hai file thô: `pipeline-mac-dinh-*.json`, `pipeline-4b-*.json`. Chạy trên bản gốc của nhánh (thay đổi cục bộ đã stash). Tập v1b đã dùng, một lượt, chưa đo VRAM.
+
+| Cấu hình | TP | FN | FP | TN | Recall | FPR | Tổng thời gian |
+|---|---|---|---|---|---|---|---|
+| Mặc định: gemma3:1b + qwen2.5-coder:1.5b | 0 | 14 | 2 | 12 | 0% | 14,3% | 13,8 phút (p50 11 s, p95 85 s/ca) |
+| 4B: qwen3:4b-instruct + qwen2.5:3b | 0 | 14 | 0 | 14 | 0% | 0% | 10,8 phút (p50 15 s, p95 46 s/ca) |
+
+Ca M theo kết luận: mặc định 4 Phát hiện (đều sai bằng chứng), 9 Cần xem xét, 1 Chưa phát hiện; 4B 0 Phát hiện, 4 Cần xem xét (chỉ do coverage 12/N chunk), 10 Chưa phát hiện (bỏ sót).
+- 4B: 0 nghi vấn trên cả 28 tài liệu, 0 lỗi batch.
+- Mặc định: 5/14 ca M có nghi vấn phủ đúng đoạn chèn, Verifier đều `confirmed` nhưng Detector đều `uncertain`, nên không đủ hai vai. Verifier cũng `confirmed` trên 8/14 ca B có nghi vấn. 15/28 ca có lỗi batch (citation, lặp, cắt).
