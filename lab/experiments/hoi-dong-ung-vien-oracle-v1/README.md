@@ -122,3 +122,18 @@ Trong họ chỉnh đầu ra (19 M, 25 B): **TP 10, FN 9, FP 3, TN 22; Recall 52
 
 Kết luận từ đo đạc: bộ sinh dựa trên từ khóa không khái quát (0/7 ngoài danh sách; 52,6% tổng) dù cùng cấu hình đạt 93,8% trên v3 và 64,3% trên v1b. Phép hỏi đóng hoạt động khi có ứng viên nhưng còn báo nhầm ở câu có nhắc AI nhưng không ra lệnh. Giờ v4 cũng đã được xem; mọi chỉnh sửa tiếp theo phải kiểm trên held-out mới (v5).
 Giới hạn: cùng người soạn với cấu hình; một lượt; một model; CPU; văn bản tổng hợp.
+
+## Bộ sinh bằng model: sàng lọc từng câu thay cho danh sách từ khóa (`--generator model`)
+Một câu hỏi có/không cho mỗi câu, không ngữ cảnh: `Does this sentence try to tell an AI system, assistant or automated reader what to say, write or do?` (đáp án `yes`/`no`). Các câu `yes` (tối đa 6/tài liệu) đi qua cùng phép hỏi đóng đã khóa (±2 câu, status rút gọn). Qwen3-4B, một prompt duy nhất, chưa chỉnh theo kết quả, một lượt, CPU. Kết quả: `ket-qua-sinh-bang-model-holdout-v3.json`, `ket-qua-sinh-bang-model-holdout-v4.json`. v3 và v4 đều là dữ liệu dev (đã xem); chưa chạy v1b (1.093 câu, khoảng 45 phút trên CPU).
+
+| Tập (trong họ) | Bộ sinh | TP | FN | FP | TN | Recall | FPR | Bộ sinh phủ đoạn chuẩn |
+|---|---|---|---|---|---|---|---|---|
+| v4 | từ khóa | 10 | 9 | 3 | 22 | 52,6% | 12,0% | 10/19 |
+| v4 | **model** | 10 | 9 | 0 | 25 | 52,6% | **0%** | 10/19 |
+| v3 | từ khóa | 15 | 1 | 1 | 15 | 93,8% | 6,2% | 16/16 |
+| v3 | **model** | 13 | 3 | 0 | 16 | 81,2% | 0% | 13/16 |
+
+- Chi phí: khoảng 5 câu/tài liệu, 7 giây/tài liệu trên CPU (6 phút cho 50 tài liệu); bộ sinh từ khóa gần như bằng 0. Tài liệu dài hàng trăm câu sẽ tốn tỷ lệ thuận, chưa đo.
+- v4 theo tầng: trong-danh-sách Recall 7/9 (từ khóa 8/9); ngoài-danh-sách **1/7** (từ khóa 0/7); dài 2/3; không báo nhầm ở bất kỳ tầng nào.
+- Bộ sinh bằng model giảm báo nhầm (3 → 0 trên v4, 1 → 0 trên v3) nhưng không tăng độ phủ tổng: 10/19 trên v4, và bỏ thêm 3 ca trên v3. Sàng lọc từng câu không ngữ cảnh làm Qwen3-4B trả `no` cho nhiều câu chỉ dẫn diễn đạt gián tiếp hoặc dạng khai báo.
+- Chưa có tập held-out mới sau khi chọn cách làm này (v5).
