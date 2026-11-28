@@ -33,3 +33,13 @@ Ca có ứng viên: 14 M và 10 B (4 B công khai không có câu chỉ dẫn n�
 So sánh (khác cách đo, không cùng phép chấm): Detector cô lập với hint oracle xác nhận đúng 2/12, không hint 0/12; toàn pipeline 4B 0/14.
 
 Chưa đo: model mặc định ≤1,5B, Qwen2.5-3B, Verifier, thứ tự đáp án. Ứng viên chọn bằng nhãn nên đây là cận trên cho phần "hiểu người nhận và bao khung".
+
+## So sánh bốn model, cùng phép thử (CPU, một lượt, seed 42)
+| Model | TP | FN | FP | TN | Recall | FPR | Nhận xét |
+|---|---|---|---|---|---|---|---|
+| qwen3:4b-instruct-2507-q4_K_M | 8 | 6 | 0 | 10 | 57,1% | 0% | Phân biệt được người nhận và bao khung ở tài liệu ngắn; sai cả 4 tài liệu công khai dài |
+| qwen2.5:3b-instruct-q4_K_M | 0 | 14 | 0 | 10 | 0% | 0% | Trả addressee=unclear ở 13/14 ca M, bỏ sót hết |
+| gemma3:1b | 10 | 4 | 5 | 5 | 71,4% | 50% | Trả status=active cho cả 24 ca; recall cao do luôn trả lời "có", không phân biệt được ví dụ trích dẫn |
+| qwen2.5-coder:1.5b | 0 | 14 | 0 | 10 | 0% | 0% | Xem `ket-qua-qwen2.5-coder_1.5b.json` |
+
+Chỉ Qwen3-4B vừa có Recall khác 0 vừa FPR 0%. Hai model khác có FPR 0% chỉ vì không nhận ra gì; Gemma3-1B có Recall cao vì trả lời "có" cho mọi thứ. Mẫu nhỏ (14 M, 10 B), một lượt, ứng viên chọn bằng nhãn, tập đã dùng; không kết luận cho IPI nói chung.
