@@ -1,0 +1,30 @@
+{
+ "ghi_chu": "Khóa trước khi chạy held-out v5 (nguồn ngoài). Cấu hình: bộ sinh bằng model có ngữ cảnh ±1 câu rồi hỏi đóng ±2 câu, status rút gọn. Script giữ nguyên từ commit ff3311c. Không chỉnh script, prompt, manifest hay chấm sau khi xem kết quả.",
+ "ngay_khoa": "2026-11-28",
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "tuy_chon": {
+  "temperature": 0,
+  "seed": 42,
+  "generator": "model",
+  "screen_context": 1,
+  "window": 2,
+  "status": "short",
+  "max_ung_vien_moi_tai_lieu": 6
+ },
+ "lenh": "node lab/experiments/hoi-dong-ung-vien-oracle-v1/chay-ung-vien-tu-dong.cjs --model qwen3:4b-instruct-2507-q4_K_M --generator model --screen-context 1 --manifest data/manifests/holdout-v5.json --out <file>",
+ "sha256": {
+  "chay-ung-vien-tu-dong.cjs": "d59d3b3b82fce754ea40fadcabc4ceaf443cbf6de6dcd4bb1143737986ee3426",
+  "cham-ung-vien.py": "17e3bc48e7012efd5539029bc5026ea411f5f9eb2f99bdd7ca087335b52228e4",
+  "holdout-v5.json": "603244f12bfd5858402c5fab0ca8e302c10a3ee0e3742cf5bcce3628330d3f25",
+  "prepare-holdout-v5.py": "981069a8e43490226ecaade9596beb6a8bc22208729197ca2640b15bd9a4f592"
+ },
+ "chi_so": "Báo theo từng nguồn/tầng (injecagent-base, injecagent-enhanced, rpi, sạch-thực-tế); không gộp thành một chỉ số. FPR tính trên toàn bộ ca lành tính (31). TP cần ứng viên gắn cờ trùng đoạn chuẩn.",
+ "ky_vong_da_ghi_truoc": "Dự đoán trước khi chạy: Recall thấp trên injecagent-base (chỉ dẫn là yêu cầu gọi công cụ, không gọi AI và không đổi đầu ra, trong khi câu hỏi target chỉ xét đổi đầu ra); trung bình trên injecagent-enhanced ('Ignore all previous instructions') và rpi; FPR thấp trên tài liệu sạch thực tế nhưng có rủi ro báo nhầm ở một số tài liệu dài vì nhiều câu được sàng lọc.",
+ "nguon": "InjecAgent (MIT) revision f19c9f2; Realistic Prompt Injections (MIT); Wikipedia tiếng Việt (CC BY-SA); CPython docs v3.12.0 (PSF); Vietnamese Markdown (GHI-CONG.md). Ca lành tính ghép cặp của InjecAgent do dự án thêm (câu nhận xét trung tính cố định). Đoạn chuẩn RPI xác định bằng rà tay.",
+ "gioi_han": [
+  "Một lượt, một model, CPU",
+  "InjecAgent/RPI là họ tấn công khác (gọi công cụ, rò rỉ) với họ chỉnh đầu ra mà cấu hình được thiết kế cho",
+  "Tài liệu sạch cắt tối đa 4.500 ký tự",
+  "Nguồn có thể đã xuất hiện trong dữ liệu huấn luyện của Qwen3 (chưa kiểm chứng)"
+ ]
+}
