@@ -6,3 +6,18 @@
 - **Nhánh HTML cấu trúc ở lab.** Trên 12 HTML dev, nhánh chỉ xét phần tử ngoài vùng trích dẫn và dùng cổng câu mô tả đạt 6/6 ca IPI có citation đúng span, không báo nhầm 6 ca sạch. Nhóm này đã dùng để thiết kế cổng, chưa phải đánh giá độc lập.
 
 V2 đã được dùng để chẩn đoán và điều chỉnh citation nên được ghi là dev cho các phép thử sau. Các chỉ số không đại diện cho một tập xác nhận độc lập mới.
+
+## Số liệu chẩn đoán prefilter và Agent
+
+Tất cả là chẩn đoán trên dữ liệu dev, trừ khi ghi khác.
+
+- **Luật lọc.** Không trúng đoạn chèn nào ở v1b (0/14). Mẫu tự soạn: 3/48 (chỉ Base64). Tài liệu 150 nghìn ký tự không có luật nào bắt: Agent đọc khoảng 6% chunk (Balanced).
+- **Detector 4B riêng.** Không gợi ý 0/12; gợi ý đúng chỉ 2/12 xác nhận.
+- **Toàn pipeline trên v1b (28 tài liệu).** Mặc định (gemma3:1b + qwen2.5-coder:1.5b): TP 0, FN 14, FP 2, TN 12; FPR 14,3%; 13,8 phút. Cấu hình 4B: TP 0, FN 14, FP 0, TN 14; im lặng hoàn toàn (0 nghi vấn); 10,8 phút.
+- **Hỏi đóng, Qwen3-4B.** Trên v1b (ứng viên chọn bằng nhãn, kết quả dev đã tinh chỉnh): 8/14, rồi 9/14 khi thu hẹp ngữ cảnh, rồi 12/14 khi rút gọn câu hỏi `status`; không báo nhầm 0/10. Qwen2.5-3B, Gemma3-1B và Qwen2.5-Coder-1.5B không phân biệt được.
+- **Held-out v3 (khóa trước khi chạy, ứng viên chọn bằng nhãn).** Trong họ 16/16, FP 2/16.
+- **Bộ chọn câu không dùng nhãn, họ trong họ chỉnh đầu ra.** v4: từ khóa 10/19 (FP 3/25), model từng câu 10/19 (FP 0/25), model kèm ngữ cảnh 14/19 (73,7%; FP 1/25). v3: 15/16, 13/16, 13/16.
+- **Held-out v5 từ nguồn ngoài (khóa trước khi chạy).** 4/26 (15,4%), FP 0/31. InjecAgent 0/16, Realistic Prompt Injections 4/10.
+- **Mở rộng họ phát hiện (dev).** Lượt 1 (hỏi sàng lọc rộng) 1/26; lượt 2 (mọi câu + `ai_action`) 7/26 trên v5, 14/19 trên v4 (FP 2/25).
+
+Giới hạn: một lượt, một model chính (Qwen3-4B), chạy CPU, mẫu nhỏ; v1b, v3, v4, v5 đều đã dùng để so sánh nên là dev. [Chi tiết và bảng đầy đủ](../../../reports/chan-doan-prefilter-agent-2026-11-28.md)

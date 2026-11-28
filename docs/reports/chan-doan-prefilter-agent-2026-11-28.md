@@ -111,3 +111,6 @@ node lab/experiments/hoi-dong-ung-vien-oracle-v1/chay-ung-vien-tu-dong.cjs --mod
 python lab/experiments/hoi-dong-ung-vien-oracle-v1/cham-ung-vien.py <file> data/manifests/holdout-v5.json
 ```
 Khóa cấu hình từng tập: `khoa-holdout-v3.json`, `khoa-holdout-v4.json`, `khoa-holdout-v5.json` (kèm sha256 script và manifest). Hồ sơ chi tiết và kết quả thô: hai thư mục `lab/experiments/` nêu đầu báo cáo.
+
+## 8. Bổ sung: mở rộng họ phát hiện (dev)
+Hai lượt, mỗi lượt một thay đổi, trên v5 và v4 (đã xem nên là dev). Lượt 1: câu hỏi sàng lọc rộng hơn, Recall v5 giảm còn 1/26 (loại). Lượt 2: bỏ sàng lọc và thêm đáp án `target=ai_action`, Recall v5 lên 7/26 (26,9%; InjecAgent gốc 0/8, tăng cường 1/8, Realistic Prompt Injections 6/10), FP 0/31 trên 401 câu ứng viên ở ca lành tính; trên v4 giữ 14/19 nhưng FP tăng 1 → 2 (8,0%). Điểm nghẽn còn lại: 6 trong 11 ca có câu đúng bị bỏ vì `addressee` là human/unclear. Chi phí 40 giây/tài liệu trên CPU. Chưa có held-out mới. Chi tiết: `lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md`.

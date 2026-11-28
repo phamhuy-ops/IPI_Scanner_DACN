@@ -7,3 +7,14 @@
 - **Giữ các biến thể ở lab.** Nhánh HTML cấu trúc có kết quả tốt trên 12 ca dev, nhưng chưa đo toàn pipeline hay tập độc lập. Cổng đích đầu ra, gọi lại chọn lọc và thay model cũng chưa đạt điều kiện tích hợp.
 
 [Báo cáo chốt tuần](../week-07-chi-tiet/08-chot-cong-viec-tuan-07.md) · [Phân tích lỗi và các đối chứng](../week-07-chi-tiet/06-hanh-vi-chung-va-citation.md)
+
+## Vấn đề và quyết định từ phần chẩn đoán
+
+- **Nguyên nhân gồm nhiều lớp.** Luật lọc thiếu và quyết định chunk nào được đọc; Detector và Verifier hỏi mở với model nhỏ bỏ sót hoặc bác bỏ; skill không liên quan vì chưa nạp vào Agent.
+- **Hỏi đóng ngắn có ngữ cảnh hiệu quả hơn hỏi mở**, nhưng chỉ Qwen3-4B làm được. Model mặc định ≤1,5B không dùng được cho việc xét người nhận.
+- **Kết quả tốt trên tập tự soạn không khái quát.** v5 từ nguồn ngoài chỉ 15,4%. Họ tấn công khác (gọi công cụ, rò rỉ, ghi đè) cần thay đổi cách hỏi; lượt thử tốt nhất đạt 26,9% trên v5 (dev).
+- **Điểm nghẽn còn lại:** chỉ dẫn gửi cho "agent" mà không nêu AI bị coi là gửi cho người; bộ chọn câu qua model bỏ sót khi hỏi quá rộng.
+- **Không đổi cấu hình sản phẩm.** Chưa có tập độc lập đạt, chưa đo VRAM và độ trễ trên GPU, chưa đo toàn pipeline với luồng mới. Giữ ở lab.
+- **Đánh dấu dữ liệu dev.** v1b, v3, v4, v5 đã dùng để chọn và so sánh nhiều cấu hình, nên không dùng lại để kết luận.
+
+[Báo cáo chẩn đoán](../../../reports/chan-doan-prefilter-agent-2026-11-28.md) · [Hồ sơ thí nghiệm](../../../../lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md)
