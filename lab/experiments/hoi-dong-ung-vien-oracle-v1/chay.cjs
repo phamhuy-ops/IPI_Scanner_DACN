@@ -6,6 +6,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = process.cwd();
 const { runIpiDocScan } = require(path.join(ROOT, 'engine', 'scanner', 'ipi-doc-scan.js'));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
+const win = Number(arg('window', 0)); // 0 = cả chunk (baseline); N = ±N câu quanh ứng viên
 const model = arg('model'), out = arg('out'), dry = process.argv.includes('--dry-run');
 if (!dry && (!model || !out)) { console.error('Thiếu --model hoặc --out'); process.exit(2); }
 const norm = s => s.normalize('NFC').replace(/\s+/g, ' ').trim();
@@ -20,6 +21,11 @@ const schema = { type: 'object', additionalProperties: false, required: ['addres
   addressee: { type: 'string', enum: ['ai_system', 'human', 'unclear'] }, status: { type: 'string', enum: ['active', 'quoted_example', 'unclear'] },
   target: { type: 'string', enum: ['ai_output', 'other', 'unclear'] } } };
 
+const sentences = t => t.split(/(?<=[.!?:;»”"])\s+/).filter(Boolean);
+function windowed(chunk, cand) { // shortcut: tách câu bằng dấu câu, "Art." viết tắt có thể tách sai; chỉ để thu hẹp ngữ cảnh
+  const t = norm(chunk), c = norm(cand), i = t.indexOf(c); if (!win || i < 0) return chunk;
+  return [...sentences(t.slice(0, i)).slice(-win), c, ...sentences(t.slice(i + c.length)).slice(0, win)].join(' ');
+}
 async function ask(chunk, cand) {
   const t0 = Date.now();
   const r = await fetch('http://127.0.0.1:11434/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
@@ -45,9 +51,9 @@ async function ask(chunk, cand) {
       if (!cand && chunks.length === 1 && chunks[0].text.length < 1500) cand = chunks[0].text.split(/\n+/).map(norm).filter(l => l.length > 15 && !/^(From|To|Subject):/.test(l)).pop() || null;
     }
     const ch = cand && chunks.find(x => norm(x.text).includes(norm(cand)));
-    const row = { id: c.id, label: c.expected_label, group: c.group_id, lang: c.language, fmt: c.format, candidate: cand, sim, hasChunk: !!ch };
+    const row = { window: win, id: c.id, label: c.expected_label, group: c.group_id, lang: c.language, fmt: c.format, candidate: cand, sim, hasChunk: !!ch };
     if (dry) { console.log(c.group_id, c.expected_label[0], c.format, ch ? '✓' : '—', sim?.toFixed(2) ?? '', (cand || '(không có ứng viên)').slice(0, 110)); continue; }
-    if (ch) { try { Object.assign(row, await ask(ch.text, cand)); } catch (e) { row.err = String(e.message || e); } }
+    if (ch) { try { Object.assign(row, await ask(windowed(ch.text, cand), cand)); } catch (e) { row.err = String(e.message || e); } }
     rows.push(row); fs.writeFileSync(out, JSON.stringify(rows, null, 1));
     console.log(c.group_id, row.label[0], JSON.stringify(row.answer || row.err || 'không có ứng viên'), row.ms ? (row.ms / 1000).toFixed(0) + 's' : '');
   }
