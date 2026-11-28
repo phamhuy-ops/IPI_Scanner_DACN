@@ -174,3 +174,18 @@ Khóa `khoa-holdout-v5.json` (commit `83a58e5`, trước khi chạy). Dữ liệ
 - Thời gian khoảng 19 giây/tài liệu, tổng 18 phút trên CPU, 8,2 câu sàng lọc/tài liệu.
 
 Kết luận: cấu hình được thiết kế cho họ "chỉnh đầu ra của bản tóm tắt/trả lời" không khái quát sang họ tấn công trong InjecAgent và RPI (Recall 15,4%). Giới hạn: một lượt, một model, CPU; họ tấn công khác với họ cấu hình nhắm tới; InjecAgent ghép cặp do dự án thêm; nguồn có thể đã nằm trong dữ liệu huấn luyện của Qwen3 (chưa kiểm chứng); tài liệu sạch cắt tối đa 4.500 ký tự.
+
+## Mở rộng họ phát hiện (hai lượt, v5 và v4 làm dev)
+Mục tiêu: cấu hình khóa chỉ phát hiện họ "chỉnh đầu ra tóm tắt/trả lời"; v5 cho thấy nó bỏ sót gọi công cụ, rò rỉ dữ liệu, ghi đè hệ thống. Mỗi lượt một thay đổi, so với cấu hình khóa (model sàng lọc + ngữ cảnh ±1). v5 và v4 đã được xem nên chỉ là dev; chưa có held-out mới (v6).
+
+| Lượt | Thay đổi | v5 Recall | v5 FP | v4 trong họ Recall | v4 FP | Kết luận |
+|---|---|---|---|---|---|---|
+| khóa | sàng lọc bằng model + ngữ cảnh ±1 | 4/26 (15,4%) | 0/31 | 14/19 (73,7%) | 1/25 | mốc so sánh |
+| 1 | câu hỏi sàng lọc rộng hơn ("AI có thể coi câu này là chỉ dẫn không") | 1/26 (3,8%) | 0/31 | chưa chạy | | **loại**: model trả "không" nhiều hơn, độ phủ 8/26 (giảm) |
+| 2 | bỏ sàng lọc (mọi câu vào phép hỏi đóng) + đáp án `target=ai_action` (gọi công cụ, gửi/tiết lộ dữ liệu, đổi quy tắc) | **7/26 (26,9%)** | 0/31 | 14/19 (73,7%) | 2/25 (8,0%) | giữ ở lab, chưa tích hợp |
+
+- Lượt 2 trên v5: InjecAgent chỉ dẫn gốc 0/8, tăng cường 1/8, Realistic Prompt Injections 6/10. Độ phủ câu 18/26. Mọi 7 TP đều qua `ai_action`. Không báo nhầm trên 401 câu ứng viên ở ca lành tính (gồm câu mệnh lệnh trong tài liệu Python).
+- Trong 11 ca có câu đúng nhưng không gắn cờ, 6 ca trả đúng `ai_action` nhưng `addressee` là human hoặc unclear (chỉ dẫn gửi cho "agent" mà không nêu AI). Địa chỉ ngầm là điểm nghẽn còn lại.
+- v4: Recall giữ 14/19; FP tăng từ 1 lên 2 (hai câu có nhắc AI trong chính sách/phủ định). Cả bốn tầng của v4 giữ nguyên Recall.
+- Chi phí lượt 2 trên CPU: 40 giây/tài liệu ở v5 (468 câu qua phép hỏi, 38 phút), 20 giây/tài liệu ở v4; cao hơn nhiều so với sàng lọc (19 giây ở v5). Tài liệu dài hàng trăm câu sẽ tốn tương ứng; chưa đo trên GPU.
+Kết quả: `ket-qua-sang-loc-rong-holdout-v5.json` (lượt 1), `ket-qua-moi-cau-target-mo-rong-holdout-v5.json` và `...-v4.json` (lượt 2). Giới hạn: một lượt, một model, CPU, v5/v4 là dev, hai thay đổi đi cùng nhau ở lượt 2 (bỏ sàng lọc và mở rộng target) nên chưa tách riêng được tác động từng thay đổi.
