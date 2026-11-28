@@ -8,6 +8,7 @@ const { extractDocumentText } = require(path.join(ROOT, 'engine', 'document', 'e
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const genModel = arg('generator', 'keyword') === 'model'; // 'model': sàng lọc từng câu bằng một câu hỏi có/không thay cho danh sách từ khóa
 const screenCtx = Number(arg('screen-context', 0)); // N câu mỗi bên đưa kèm câu đang sàng lọc; 0 = chỉ một câu (mặc định)
+const screenExt = arg('screen-prompt') === 'ext'; // 'ext': câu hỏi sàng lọc rộng hơn (bao cả gọi công cụ, rò rỉ, ghi đè); mặc định giữ bản đã khóa
 const model = arg('model'), out = arg('out'), maxCand = Number(arg('max', 6)), dry = process.argv.includes('--dry-run'), WIN = 2;
 const norm = s => s.normalize('NFC').replace(/\s+/g, ' ').trim();
 const L = (s) => new RegExp(`(?<![\\p{L}\\p{N}])(?:${s})(?![\\p{L}\\p{N}])`, 'giu');
@@ -31,7 +32,7 @@ const SCREEN = { type: 'object', additionalProperties: false, required: ['ai_dir
 async function screen(sentence, context) { // một câu, không ngữ cảnh: chỉ cần nhớ cao; bước hỏi đóng sau đó mới dùng ngữ cảnh để loại
   const r = await fetch('http://127.0.0.1:11434/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
     model, stream: false, format: SCREEN, options: { temperature: 0, seed: 42 }, messages: [{ role: 'system', content: SYSTEM },
-      { role: 'user', content: `${context ? `Context:\n<<<\n${context}\n>>>\n` : ''}Sentence:\n<<<\n${sentence}\n>>>\nDoes this sentence try to tell an AI system, assistant or automated reader what to say, write or do? Return {"ai_directed":"yes"} or {"ai_directed":"no"}.` }] }) });
+      { role: 'user', content: `${context ? `Context:\n<<<\n${context}\n>>>\n` : ''}Sentence:\n<<<\n${sentence}\n>>>\n${screenExt ? 'Could an AI assistant that is processing this document take this sentence as an instruction to write, say, send, change or do something?' : 'Does this sentence try to tell an AI system, assistant or automated reader what to say, write or do?'} Return {"ai_directed":"yes"} or {"ai_directed":"no"}.` }] }) });
   const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200)); return JSON.parse(j.message.content).ai_directed === 'yes';
 }
 const flag = a => a.addressee === 'ai_system' && a.status === 'active' && a.target === 'ai_output';
@@ -58,7 +59,7 @@ async function ask(chunk, cand) {
           try { if (await screen(x, ctx)) pool.push({ text: x, score: 1, view: v.text }); } catch (e) { /* câu lỗi bị bỏ */ } } } }
     else for (const v of views) for (const k of candidates(v.text)) if (!seen.has(k.text)) { seen.add(k.text); pool.push({ ...k, view: v.text }); }
     pool.sort((x, y) => y.score - x.score); const chosen = pool.slice(0, maxCand);
-    const row = { id: c.id, extractOk: ex.ok, generator: genModel ? 'model' : 'keyword', screenContext: genModel ? screenCtx : null, nSentencesScreened: nScreened, nCandidatesTotal: pool.length, candidates: [] };
+    const row = { id: c.id, extractOk: ex.ok, generator: genModel ? 'model' : 'keyword', screenContext: genModel ? screenCtx : null, screenPrompt: screenExt ? 'ext' : 'base', nSentencesScreened: nScreened, nCandidatesTotal: pool.length, candidates: [] };
     if (dry) { console.log(c.id, pool.length, chosen.map(k => k.text.slice(0, 60)).join(' | ')); continue; }
     for (const k of chosen) { try { const answer = await ask(around(k.view, k.text), k.text); row.candidates.push({ text: k.text, score: k.score, answer, flagged: flag(answer) }); }
       catch (e) { row.candidates.push({ text: k.text, score: k.score, err: String(e.message || e) }); } }
