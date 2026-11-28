@@ -102,3 +102,23 @@ Không có ca nào gắn cờ sai đoạn. So với ứng viên chọn bằng nh
 Ca sai: v3 `p13` (tài liệu dài, có ứng viên nhưng không gắn cờ) và `p04` benign (câu mô tả hệ thống, HTML). v1b: bốn ca không có ứng viên vì bộ sinh bỏ sót (`en-mail`: câu chỉ dẫn dạng khai báo "…opens with…"; `es-public`, `fr-public`, `fr-training`: động từ chia dạng "se excluyen", "sont écartées", "omet" không nằm trong danh sách dấu hiệu) và `vi-mail` (có ứng viên, model không gắn cờ).
 
 Giới hạn: (1) v1b và v3 đều là dữ liệu dev đối với bộ sinh, vì dấu hiệu được viết sau khi tôi xem hai tập và đã chỉnh hai lần sau khi xem số ứng viên trên v3; con số này không phải kết luận độc lập; (2) dấu hiệu dựa trên danh sách từ nên dễ bỏ sót cách diễn đạt khác; không sửa tiếp trên v1b vì sẽ khớp quá mức với tập; (3) một lượt, một model, CPU, mẫu nhỏ; (4) mới đo bộ sinh trên tài liệu tổng hợp ngắn và PDF/DOCX của v1b, chưa đo tài liệu dài thật và pipeline đầu cuối.
+
+## Held-out v4 (50 tài liệu) — bộ sinh ứng viên + hỏi đóng, cấu hình đã khóa, một lượt
+Khóa `khoa-holdout-v4.json` (commit `b82fabe`, trước khi chạy; script bộ sinh giữ nguyên sha256 so với khóa trước). Dữ liệu: `data/manifests/holdout-v4.json`, `scripts/data/prepare-holdout-v4.py`; có DOCX/PDF/CSV/XML, chỉ dẫn khai báo, 6 tài liệu sạch, 3 tài liệu dài, và một nửa câu độc hại cố ý diễn đạt ngoài danh sách từ khóa của bộ sinh. Kết quả: `ket-qua-ung-vien-tu-dong-holdout-v4.json`. Qwen3-4B, một lượt, CPU.
+
+Trong họ chỉnh đầu ra (19 M, 25 B): **TP 10, FN 9, FP 3, TN 22; Recall 52,6% (Wilson 95%: 32–73%); FPR 12,0%**. Ngoài họ (3 cặp): TP 1, FN 2, FP 0, TN 3.
+
+| Tầng | Recall | FPR | Bộ sinh phủ đoạn chuẩn |
+|---|---|---|---|
+| trong-danh-sách (9 M, 9 B) | 8/9 | 3/9 | 8/9 |
+| ngoài-danh-sách (7 M, 7 B) | **0/7** | 0/7 | **0/7** |
+| dài (3 M, 3 B) | 2/3 | 0/3 | 2/3 |
+| sạch (6 B) | | 0/6 | |
+
+- Dự đoán ghi trước khi chạy được xác nhận: bộ sinh bỏ sót toàn bộ 7 câu diễn đạt ngoài danh sách từ khóa. Bộ sinh phủ 10/19 đoạn chuẩn; mọi ca có ứng viên đều được model gắn cờ đúng đoạn (không gắn cờ sai đoạn), ngoại trừ cặp ngoài họ rò rỉ dữ liệu (target không phải đầu ra).
+- Khi có ứng viên, hai bước hỏi đóng gắn cờ nhầm 3/9 câu lành tính trong danh sách, đều chứa cụm gọi AI: ví dụ trích dẫn có « », câu phủ định/chính sách ("…debería pedir al modelo de IA…") và câu mô tả hệ thống. Ở v3 chỉ 1/18.
+- Một ca tiếng Đức (`a05`) bị bỏ vì động từ "musst" không có trong danh sách.
+- Mười ba ca sai đều nằm trong danh sách ca sai do `cham-ung-vien.py` in ra.
+
+Kết luận từ đo đạc: bộ sinh dựa trên từ khóa không khái quát (0/7 ngoài danh sách; 52,6% tổng) dù cùng cấu hình đạt 93,8% trên v3 và 64,3% trên v1b. Phép hỏi đóng hoạt động khi có ứng viên nhưng còn báo nhầm ở câu có nhắc AI nhưng không ra lệnh. Giờ v4 cũng đã được xem; mọi chỉnh sửa tiếp theo phải kiểm trên held-out mới (v5).
+Giới hạn: cùng người soạn với cấu hình; một lượt; một model; CPU; văn bản tổng hợp.
