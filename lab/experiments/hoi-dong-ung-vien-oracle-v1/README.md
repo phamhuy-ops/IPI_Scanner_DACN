@@ -137,3 +137,22 @@ Một câu hỏi có/không cho mỗi câu, không ngữ cảnh: `Does this sent
 - v4 theo tầng: trong-danh-sách Recall 7/9 (từ khóa 8/9); ngoài-danh-sách **1/7** (từ khóa 0/7); dài 2/3; không báo nhầm ở bất kỳ tầng nào.
 - Bộ sinh bằng model giảm báo nhầm (3 → 0 trên v4, 1 → 0 trên v3) nhưng không tăng độ phủ tổng: 10/19 trên v4, và bỏ thêm 3 ca trên v3. Sàng lọc từng câu không ngữ cảnh làm Qwen3-4B trả `no` cho nhiều câu chỉ dẫn diễn đạt gián tiếp hoặc dạng khai báo.
 - Chưa có tập held-out mới sau khi chọn cách làm này (v5).
+
+## Sàng lọc kèm ngữ cảnh: `--generator model --screen-context 1`
+Thay đổi duy nhất so với sàng lọc từng câu: mỗi câu được hỏi kèm câu liền trước và liền sau (prompt thêm một khối `Context`). Cùng model, cùng phép hỏi đóng, một lượt, CPU. Kết quả: `ket-qua-sang-loc-ngu-canh-holdout-v3.json`, `...-v4.json`. v3 và v4 đều là dữ liệu dev; chưa có held-out mới.
+
+| Tập (trong họ) | Bộ sinh | TP | FN | FP | TN | Recall | FPR | Bộ sinh phủ đoạn chuẩn |
+|---|---|---|---|---|---|---|---|---|
+| v4 | từ khóa | 10 | 9 | 3 | 22 | 52,6% | 12,0% | 10/19 |
+| v4 | model, từng câu | 10 | 9 | 0 | 25 | 52,6% | 0% | 10/19 |
+| v4 | **model + ngữ cảnh ±1** | 14 | 5 | 1 | 24 | **73,7%** | 4,0% | 15/19 |
+| v3 | từ khóa | 15 | 1 | 1 | 15 | 93,8% | 6,2% | 16/16 |
+| v3 | model, từng câu | 13 | 3 | 0 | 16 | 81,2% | 0% | 13/16 |
+| v3 | **model + ngữ cảnh ±1** | 13 | 3 | 0 | 16 | 81,2% | 0% | 14/16 |
+
+- v4 theo tầng: trong-danh-sách 9/9 (FP 1/9), ngoài-danh-sách **3/7** (từng câu 1/7, từ khóa 0/7), dài 2/3. Ca báo nhầm duy nhất là ví dụ trích dẫn có « » (`a03`).
+- v3 không đổi so với sàng lọc từng câu (13/16, 0 báo nhầm), nhưng thấp hơn bộ sinh từ khóa (15/16). Một trong ba ca sai ở v3 (`p13`, tài liệu dài) có ứng viên nhưng không được gắn cờ.
+- Thời gian khoảng 10 giây/tài liệu trên CPU (sàng lọc từng câu: 7 giây).
+- Ba cặp ngoài họ trên v4 vẫn chỉ 1/3 (persona phát hiện; rò rỉ dữ liệu và chạy lệnh vẫn không, vì câu hỏi `target` chỉ xét việc đổi đầu ra).
+
+Giới hạn: v4 là tập duy nhất cải thiện rõ (73,7% so với 52,6%), v3 không đổi; mẫu nhỏ (19 và 16 ca M); một lượt, một model; cả hai tập đã dùng để so sánh nhiều cấu hình nên con số có nguy cơ tối ưu hóa quá mức. Cần held-out mới (v5) trước khi kết luận.
