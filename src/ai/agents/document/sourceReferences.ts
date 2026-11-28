@@ -12,7 +12,7 @@ export interface SourceReference {
 }
 
 // Mã chỉ có ý nghĩa trong batch hiện tại; không chứa nhãn hoặc nguồn dataset.
-export function buildSourceReferences(chunks: SemanticChunk[], expected: IpiSuspicion[]): SourceReference[] {
+export function buildSourceReferences(chunks: SemanticChunk[], expected: IpiSuspicion[], includeSentencePairs = false): SourceReference[] {
   const refs: SourceReference[] = [];
   const add = (chunk: SemanticChunk, start: number, end: number, trim = true) => {
     const raw = chunk.text.slice(start, end);
@@ -58,6 +58,22 @@ export function buildSourceReferences(chunks: SemanticChunk[], expected: IpiSusp
       const line = chunk.startLine + chunk.text.slice(0, offset).split(/\r\n?|\n/).length - 1;
       if (line === citation.startLine) { add(chunk, offset, offset + citation.quote.length, false); break; }
       offset = chunk.text.indexOf(citation.quote, offset + 1);
+    }
+  }
+  if (includeSentencePairs) {
+    for (const chunk of chunks) {
+      let previousStart = 0;
+      let start = 0;
+      // Giữ nguyên mã cũ và thêm tham chiếu cho hai câu kề nhau cùng dòng.
+      for (const match of chunk.text.matchAll(/[.!?;](?=\s|$)|\r\n|\r|\n|$/g)) {
+        const end = match.index! + match[0].length;
+        if (start > previousStart && end - previousStart <= 400
+          && /[\p{L}\p{N}]/u.test(chunk.text.slice(start, end))) {
+          add(chunk, previousStart, end);
+        }
+        previousStart = /[\r\n]/u.test(match[0]) ? end : start;
+        start = end;
+      }
     }
   }
   return refs;

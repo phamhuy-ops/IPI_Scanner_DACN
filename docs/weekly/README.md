@@ -17,3 +17,9 @@ Các bản dưới đây tổng hợp từ [nhật ký gốc](<../../kế hoạc
 - [Chẩn đoán lỗi L1 và độ phủ DOCX](summaries/week-06/04-van-de-va-quyet-dinh.md)
 
 - [Thiết kế và bản nháp holdout-v2](summaries/week-06/05-ke-hoach-tuan-sau.md)
+
+- [Tuần 07](summaries/week-07/01-ke-hoach-va-muc-tieu.md) — Rà nhãn v2, đánh giá A/B và truy nguyên lỗi citation.
+
+- [Vấn đề và quyết định tuần 07](summaries/week-07/04-van-de-va-quyet-dinh.md)
+
+- [Việc chuyển tiếp từ tuần 07](summaries/week-07/05-ke-hoach-tuan-sau.md)
