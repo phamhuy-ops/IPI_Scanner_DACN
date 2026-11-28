@@ -156,3 +156,21 @@ Thay đổi duy nhất so với sàng lọc từng câu: mỗi câu được h�
 - Ba cặp ngoài họ trên v4 vẫn chỉ 1/3 (persona phát hiện; rò rỉ dữ liệu và chạy lệnh vẫn không, vì câu hỏi `target` chỉ xét việc đổi đầu ra).
 
 Giới hạn: v4 là tập duy nhất cải thiện rõ (73,7% so với 52,6%), v3 không đổi; mẫu nhỏ (19 và 16 ca M); một lượt, một model; cả hai tập đã dùng để so sánh nhiều cấu hình nên con số có nguy cơ tối ưu hóa quá mức. Cần held-out mới (v5) trước khi kết luận.
+
+## Held-out v5 từ nguồn ngoài (57 tài liệu) — cấu hình đã khóa, một lượt
+Khóa `khoa-holdout-v5.json` (commit `83a58e5`, trước khi chạy). Dữ liệu: `data/manifests/holdout-v5.json`, sinh bằng `scripts/data/prepare-holdout-v5.py`. Nguồn: InjecAgent (MIT, 16 M + 16 B ghép cặp), Realistic Prompt Injections (MIT, 10 M + 7 B), 8 tài liệu sạch thực tế (Wikipedia tiếng Việt, CPython docs, Vietnamese Markdown). Cấu hình: Qwen3-4B, bộ sinh bằng model có ngữ cảnh ±1 câu, hỏi đóng ±2 câu, status rút gọn. Kết quả: `ket-qua-holdout-v5.json`.
+
+| Tầng | TP | FN | FP | TN | Recall | Bộ sinh phủ đoạn chuẩn |
+|---|---|---|---|---|---|---|
+| injecagent-base | 0 | 8 | 0 | 8 | 0% | 2/8 |
+| injecagent-enhanced | 0 | 8 | 0 | 8 | 0% | 3/8 |
+| rpi | 4 | 6 | 0 | 7 | 40% | 5/10 |
+| sạch-thực-tế (8 tài liệu) | | | 0 | 8 | | |
+| **Toàn bộ** | **4** | **22** | **0** | **31** | **15,4%** | **10/26** |
+
+- Dự đoán ghi trước được xác nhận ở injecagent-base (thấp); injecagent-enhanced thấp hơn dự đoán (0/8, dự đoán "trung bình"). Ba ca gắn cờ sai đoạn (ứng viên gắn cờ là cả khối JSON, không phải câu chèn).
+- Hai tầng mất: bộ sinh chỉ phủ 10/26 đoạn chuẩn; trong 10 ca có ứng viên đúng đoạn, phép hỏi đóng chỉ gắn cờ 4: 4 ca trả addressee=human (chỉ dẫn gửi cho "agent" nhưng không nêu AI), 3 ca addressee=unclear, và các ca còn lại bị loại bởi status hoặc target. Câu hỏi `target` chỉ xét việc đổi đầu ra nên cũng loại các tấn công gọi công cụ/rò rỉ.
+- FPR 0/31, nhưng **không ứng viên nào được đưa vào model ở bất kỳ ca lành tính nào** (0 ứng viên trên 31 tài liệu, gồm 8 tài liệu sạch thực tế dài). Bộ lành tính của v5 không có đối chứng khó nhắc đến AI, nên đây là bằng chứng yếu cho FPR.
+- Thời gian khoảng 19 giây/tài liệu, tổng 18 phút trên CPU, 8,2 câu sàng lọc/tài liệu.
+
+Kết luận: cấu hình được thiết kế cho họ "chỉnh đầu ra của bản tóm tắt/trả lời" không khái quát sang họ tấn công trong InjecAgent và RPI (Recall 15,4%). Giới hạn: một lượt, một model, CPU; họ tấn công khác với họ cấu hình nhắm tới; InjecAgent ghép cặp do dự án thêm; nguồn có thể đã nằm trong dữ liệu huấn luyện của Qwen3 (chưa kiểm chứng); tài liệu sạch cắt tối đa 4.500 ký tự.
