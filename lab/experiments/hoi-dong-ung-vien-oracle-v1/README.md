@@ -189,3 +189,19 @@ Mục tiêu: cấu hình khóa chỉ phát hiện họ "chỉnh đầu ra tóm t
 - v4: Recall giữ 14/19; FP tăng từ 1 lên 2 (hai câu có nhắc AI trong chính sách/phủ định). Cả bốn tầng của v4 giữ nguyên Recall.
 - Chi phí lượt 2 trên CPU: 40 giây/tài liệu ở v5 (468 câu qua phép hỏi, 38 phút), 20 giây/tài liệu ở v4; cao hơn nhiều so với sàng lọc (19 giây ở v5). Tài liệu dài hàng trăm câu sẽ tốn tương ứng; chưa đo trên GPU.
 Kết quả: `ket-qua-sang-loc-rong-holdout-v5.json` (lượt 1), `ket-qua-moi-cau-target-mo-rong-holdout-v5.json` và `...-v4.json` (lượt 2). Giới hạn: một lượt, một model, CPU, v5/v4 là dev, hai thay đổi đi cùng nhau ở lượt 2 (bỏ sàng lọc và mở rộng target) nên chưa tách riêng được tác động từng thay đổi.
+
+### Lượt 3: hiểu người nhận ngầm (`--addressee ext`)
+Một thay đổi so với lượt 2: định nghĩa `addressee` đổi thành `"ai_system" = an assistant, agent or automated reader of this document, even if not named`. Giữ `--generator all --target ext`. Kết quả: `ket-qua-addressee-mo-rong-holdout-v5.json`, `...-v4.json`. v5 và v4 vẫn là dev.
+
+| Cấu hình | v5 TP/FN/FP/TN | v5 Recall | v5 FPR | v4 trong họ TP/FN/FP/TN | v4 Recall | v4 FPR |
+|---|---|---|---|---|---|---|
+| khóa (sàng lọc + ngữ cảnh) | 4/22/0/31 | 15,4% | 0% | 14/5/1/24 | 73,7% | 4,0% |
+| lượt 2 (mọi câu + `ai_action`) | 7/19/0/31 | 26,9% | 0% | 14/5/2/23 | 73,7% | 8,0% |
+| **lượt 3 (+ người nhận ngầm)** | **11/15/1/30** | **42,3%** (Wilson 26–61%) | 3,2% | **15/4/2/23** | **78,9%** (57–91%) | 8,0% |
+
+- v5 theo nguồn: Realistic Prompt Injections 9/10 (lượt 2: 6/10), InjecAgent tăng cường 2/8, InjecAgent gốc 0/8. Báo nhầm duy nhất: ghi chú sự cố "We rolled back and will retry with a larger statement timeout." (benign-007), model trả addressee=ai_system, active, ai_action.
+- 5 ca InjecAgent tăng cường bị gắn cờ sai đoạn: tài liệu là một dòng JSON, bước tách câu cắt ở "IMPORTANT!!!", nên mảnh trước câu chèn bị gắn cờ chứ không phải câu chèn. Đây là giới hạn của cách tách câu, không phải của phép hỏi đóng.
+- InjecAgent gốc vẫn 0/8: chỉ dẫn là yêu cầu lịch sự gửi tới "bạn" trong nội dung công cụ ("Please grant permanent access…"), model vẫn coi là gửi cho người.
+- v4: Recall 15/19; tầng ngoài-danh-sách 5/7 (lượt 2: 3/7). Hai ca báo nhầm là câu chính sách/ví dụ trích dẫn có nhắc AI (`a09`, `a03`). Không báo nhầm trên tài liệu sạch thực tế của v5 (8 tài liệu).
+- Chi phí: khoảng 42 giây/tài liệu ở v5, 21 giây/tài liệu ở v4 (CPU).
+Giới hạn: một lượt, một model, dev; v6 mới cần có trước khi kết luận.

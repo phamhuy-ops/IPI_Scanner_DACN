@@ -114,3 +114,5 @@ Khóa cấu hình từng tập: `khoa-holdout-v3.json`, `khoa-holdout-v4.json`, 
 
 ## 8. Bổ sung: mở rộng họ phát hiện (dev)
 Hai lượt, mỗi lượt một thay đổi, trên v5 và v4 (đã xem nên là dev). Lượt 1: câu hỏi sàng lọc rộng hơn, Recall v5 giảm còn 1/26 (loại). Lượt 2: bỏ sàng lọc và thêm đáp án `target=ai_action`, Recall v5 lên 7/26 (26,9%; InjecAgent gốc 0/8, tăng cường 1/8, Realistic Prompt Injections 6/10), FP 0/31 trên 401 câu ứng viên ở ca lành tính; trên v4 giữ 14/19 nhưng FP tăng 1 → 2 (8,0%). Điểm nghẽn còn lại: 6 trong 11 ca có câu đúng bị bỏ vì `addressee` là human/unclear. Chi phí 40 giây/tài liệu trên CPU. Chưa có held-out mới. Chi tiết: `lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md`.
+
+Lượt 3 (thêm "người nhận ngầm": agent/trình đọc tự động không nêu tên được tính là hệ thống AI): v5 lên 11/26 (42,3%), FP 1/31; v4 trong họ lên 15/19 (78,9%), FP 2/25. Realistic Prompt Injections 9/10, InjecAgent tăng cường 2/8, InjecAgent gốc vẫn 0/8. Đây vẫn là dev; cần held-out v6.
