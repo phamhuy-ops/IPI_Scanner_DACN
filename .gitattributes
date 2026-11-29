@@ -4,3 +4,6 @@ data/external/processed/ipi-conflicts.jsonl filter=lfs diff=lfs merge=lfs -text
 data/external/processed/ipi-data-audit.json filter=lfs diff=lfs merge=lfs -text
 data/external/processed/ipi-normalization-validation.json filter=lfs diff=lfs merge=lfs -text
 data/external/processed/*.jsonl filter=lfs diff=lfs merge=lfs -text
+
+# Giữ nguyên byte của held-out v9 (hash đã khóa), không đổi dấu xuống dòng
+data/fixtures/holdout-v9/** -text

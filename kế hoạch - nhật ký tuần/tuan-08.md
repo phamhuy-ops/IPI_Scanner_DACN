@@ -63,3 +63,4 @@
 - Trên 218 tài liệu tiếng Anh: PIGuard bắt 74/98 (75,5%), báo nhầm 9/120 (7,5%), F1 0,818. Qwen3-4B hỏi đóng (số tuần 07): 26/98 (26,5%), báo nhầm 0/125.
 - Trùng dữ liệu huấn luyện đã kiểm tra: đoạn chèn của 33/98 tài liệu tấn công (InjecAgent 16/16 ở v5, BIPIA 17/18 ở v6) có trong `train.json` của PIGuard; trên 65 tài liệu không trùng PIGuard bắt 46 (70,8%).
 - Giới hạn: đầu vào hai bên khác nhau; v5–v8 đã dùng ở tuần 07 nên chưa phải held-out cuối; chưa so độ trễ cùng điều kiện.
+- Bổ sung theo yêu cầu kết luận chặt chẽ hơn: dựng held-out v9 mới từ hai nguồn công khai (Task-Tampering, garak): 228 tài liệu, 108 độc hại, 120 lành tính; đoạn chèn không trùng `train.json` của PIGuard (0/108) cũng như dữ liệu dự án. Chưa chạy model nào trên v9; còn thiếu tiếng Việt, PDF/DOCX/HTML. Hồ sơ: `lab/experiments/holdout-v9-doc-lap-v1/`.
