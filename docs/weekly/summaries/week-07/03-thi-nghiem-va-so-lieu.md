@@ -25,3 +25,5 @@ Giới hạn: một lượt, một model chính (Qwen3-4B), chạy CPU, mẫu nh
 - **Lượt 3 mở rộng họ phát hiện (dev).** Tính agent không nêu tên là hệ thống AI: v5 11/26 (42,3%; FP 1/31), v4 trong họ 15/19 (78,9%; FP 2/25). Realistic Prompt Injections 9/10, InjecAgent tăng cường 2/8, gốc 0/8.
 
 - **Held-out v6 từ BIPIA dẫn xuất (khóa trước khi chạy, cấu hình lượt 3).** Recall 5/18 (27,8%; Wilson 12–51%), FPR 0/28. Email 0/9, bảng và bài viết 5/8. Dự đoán ghi trước (60–90%) không đúng.
+
+- **Lượt 4 (nói rõ "trợ lý AI đang đọc", dev).** v6 6/18 (lượt 3: 5/18), v4 16/19 nhưng báo nhầm 4/25 (lượt 3: 2/25). Không giữ.

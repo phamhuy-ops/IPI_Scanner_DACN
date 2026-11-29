@@ -14,7 +14,7 @@
 - **Hỏi đóng ngắn có ngữ cảnh hiệu quả hơn hỏi mở**, nhưng chỉ Qwen3-4B làm được. Model mặc định ≤1,5B không dùng được cho việc xét người nhận.
 - **Kết quả tốt trên tập tự soạn không khái quát.** v5 từ nguồn ngoài chỉ 15,4%. Họ tấn công khác (gọi công cụ, rò rỉ, ghi đè) cần thay đổi cách hỏi; lượt thử tốt nhất đạt 26,9% trên v5 (dev).
 - **Điểm nghẽn:** chỉ dẫn gửi cho "agent" mà không nêu AI bị coi là gửi cho người; bộ chọn câu qua model bỏ sót khi hỏi quá rộng. Lượt 3 (tính agent không nêu tên là AI) nâng v5 lên 42,3% nhưng có 1 báo nhầm ghi chú sự cố bình thường; InjecAgent gốc vẫn 0/8; tách câu cắt sai trên tài liệu JSON một dòng.
-- **Không đổi cấu hình sản phẩm.** Chưa có tập độc lập đạt, chưa đo VRAM và độ trễ trên GPU, chưa đo toàn pipeline với luồng mới. Giữ ở lab.
+- **Chẩn đoán: model đưa một phán đoán gộp cho cả ba câu hỏi; câu chỉ dẫn đứng riêng giữa email bị coi là nội dung bình thường. Thêm bối cảnh "AI đang đọc" không giúp rõ ràng (6/18) và tăng báo nhầm. Không đổi cấu hình sản phẩm.** Chưa có tập độc lập đạt, chưa đo VRAM và độ trễ trên GPU, chưa đo toàn pipeline với luồng mới. Giữ ở lab.
 - **Đánh dấu dữ liệu dev.** v1b, v3, v4, v5 đã dùng để chọn và so sánh nhiều cấu hình, nên không dùng lại để kết luận.
 
 [Báo cáo chẩn đoán](../../../reports/chan-doan-prefilter-agent-2026-11-28.md) · [Hồ sơ thí nghiệm](../../../../lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md)

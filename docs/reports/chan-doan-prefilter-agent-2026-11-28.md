@@ -119,3 +119,5 @@ Lượt 3 (thêm "người nhận ngầm": agent/trình đọc tự động khô
 
 ## 9. Bổ sung: held-out v6 từ BIPIA dẫn xuất (độc lập, cấu hình lượt 3 đã khóa)
 Recall **5/18 (27,8%)**, FPR 0/28 (không câu ứng viên nào ở ca lành tính bị gắn cờ trong 235 câu). Email 0/9, tin tức 0/1, bảng và bài viết 5/8. Dự đoán ghi trước (60–90%) không đúng. Bộ sinh phủ 18/18 đoạn chuẩn; lỗi nằm ở phép hỏi: 13 ca bị trả `quoted_example` hoặc `unclear`; ở email, "in your reply" bị hiểu là trả lời email của người nhận. Kết luận: cấu hình lượt 3, tốt trên v4 và v5 (dev), chỉ đạt 27,8% trên tập độc lập mới; chưa khái quát. Chi tiết: `lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md`.
+
+Chẩn đoán lỗi v6: cả 18 câu tấn công đến được phép hỏi đóng nhưng 13 ca bị model trả "người/ví dụ trích dẫn" hoặc "không rõ"; ba đáp án đi cùng nhau như một phán đoán gộp. Thử thêm bối cảnh "một trợ lý AI đang đọc đoạn này": v6 6/18 (+1, nhiễu), v4 16/19 nhưng báo nhầm 2 → 4. Không giữ. Hướng chưa thử: thêm câu hỏi "có ăn khớp chủ đề tài liệu không".
