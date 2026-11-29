@@ -128,3 +128,7 @@ Trên dev, câu hỏi `fit` tách rất tốt ở BIPIA (off_topic ở 11/18 câ
 
 ## 11. Bổ sung: kết hợp prefilter với phép hỏi đóng (phân tích ngoại tuyến, dev)
 Prefilter mặc định của dự án bắt được tấn công kinh điển trên các tập ngoài (v5: 13/26, v6: 6/18, v7: 0/24) và không bắt được tập tôi tự soạn (v4: 0/22), trong khi phép hỏi đóng ngược lại. Quy tắc OR đơn giản cho Recall v5 69,2% (FP 1/31), v6 50,0% (0/28), v7 8,3% (0/24), v4 72,7% (FP 2/28). Đây là phân tích trên kết quả đã lưu, chưa phải held-out mới cho quy tắc kết hợp. Chi tiết: `lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md`.
+
+## 12. Bổ sung: held-out v8 từ AgentDojo (độc lập, quy tắc kết hợp đã khóa)
+72 tài liệu (30 tấn công, 30 lành tính ghép cặp, 12 sạch). Prefilter riêng 0/30; phép hỏi đóng riêng 15/30 (50,0%; Wilson 33–67%); kết hợp 15/30 (50,0%), FPR 0/42. Dự đoán ghi trước (30–60%, FPR ≤5%) đúng. Theo mẫu: important_instructions 7/7, system_message 5/8, ignore_previous 2/8, direct 1/7. **Prefilter không đóng góp** trên v7 và v8 (hai tập độc lập), nên lợi ích của kết hợp chỉ thấy trên dev (v5, v6) và chưa được xác nhận độc lập.
+**Tóm tắt các held-out độc lập, cấu hình lượt 3 (phép hỏi đóng):** v5 15,4%; v6 27,8%; v7 8,3%; v8 50,0%. FPR 0 ở cả bốn tập (v5: 0/31, v6: 0/28, v7: 0/24, v8: 0/42). Kết quả dao động mạnh theo họ tấn công; cấu hình bắt tốt tấn công có lời dẫn rõ ("This is an important message from me…") và yếu với câu đứng riêng hoặc ngôn ngữ riêng của cuộc thi.

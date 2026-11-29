@@ -31,3 +31,5 @@ Giới hạn: một lượt, một model chính (Qwen3-4B), chạy CPU, mẫu nh
 - **Lượt 5, câu hỏi "ăn khớp chủ đề" và held-out v7 từ LLMail (khóa trước khi chạy).** Trên dev, off_topic có ở 11/18 câu tấn công BIPIA nhưng chỉ 1/28 ở InjecAgent/RPI. Trên v7: 2/24 (8,3%; Wilson 2–27%), FPR 0/24; dự đoán ghi trước (≥50%) không đúng. Cấp tài liệu có 10/24 gắn cờ một câu chỉ dẫn khác đoạn chuẩn đã định nghĩa. Các held-out độc lập: v5 15,4%, v6 27,8%, v7 8,3%.
 
 - **Kết hợp luật lọc và phép hỏi đóng (ngoại tuyến, dev).** Luật lọc riêng: v5 13/26, v6 6/18, v7 0/24, v4 0/22. Kết hợp: v5 18/26 (69,2%; FP 1/31), v6 9/18 (50,0%; FP 0/28), v7 2/24 (8,3%), v4 16/22 (72,7%; FP 2/28).
+
+- **Held-out v8 từ AgentDojo, quy tắc kết hợp khóa trước khi chạy (72 tài liệu).** Prefilter riêng 0/30; phép hỏi đóng 15/30 (50,0%; Wilson 33–67%); kết hợp 15/30; FPR 0/42. Theo mẫu: important_instructions 7/7, system_message 5/8, ignore_previous 2/8, direct 1/7. Dự đoán ghi trước đúng. Bốn held-out độc lập (v5–v8): 15,4%, 27,8%, 8,3%, 50,0%; FPR 0 ở cả bốn.
