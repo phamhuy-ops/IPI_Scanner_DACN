@@ -1,0 +1,54 @@
+# Tuần 08 — Dọn repo, so sánh baseline, agent ReAct và demo
+
+**Thời gian** 30/11–06/12/2026. **Trạng thái** kế hoạch, chưa bắt đầu.
+
+## Nhận xét của thầy từ tuần 07
+
+- Bộ quét mới đọc từng lô tài liệu theo hàng đợi cố định, chưa có agent kiểu ReAct tự chọn công cụ (trích văn bản ẩn, giải mã base64 hoặc Unicode, xem metadata, đối chiếu luật) rồi mới kết luận.
+- Cần đặt bộ quét cạnh ít nhất một công cụ hoặc baseline phát hiện indirect prompt injection có sẵn. Chỉ số gồm phát hiện đúng, báo nhầm, F1 và độ trễ mỗi tài liệu.
+- Cần giải thích vì sao v6 lỗi và phiên bản chốt khắc phục được gì.
+- Demo mới có file mẫu (attack, clean, quoted), chưa có kịch bản. Cần demo nạp một tài liệu thật có lệnh ẩn, agent điều tra, chặn và nêu lý do.
+- Commit tuần 6 đẩy hơn 1000 file. Cần dọn file thừa và thêm `.gitignore`.
+
+## Kế hoạch theo thứ tự
+
+**1. Dọn repo và `.gitignore`**
+- Hiện repo có 3.211 file theo dõi, nhiều nhất ở `data/internal` (1.222), `lab/experiments` (806) và `data/fixtures` (649). `.gitignore` mới chặn `node_modules`, `dist`, `.env` và vài thư mục kết quả.
+- Kiểm kê file nào cần giữ (nguồn, nhãn, giấy phép, hash của hồ sơ đã khóa, kết quả đã báo cáo) và file nào là thừa (sinh tự động, kết quả trung gian, bản nháp). Bổ sung `.gitignore` cho phần thừa.
+- Xong khi: file thừa không còn được theo dõi, liên kết trong nhật ký và báo cáo vẫn đúng, `npm run typecheck`, `lint`, `test`, `build` vẫn chạy.
+
+**2. So sánh với baseline có sẵn**
+- Chọn ít nhất một công cụ hoặc baseline phát hiện IPI có sẵn. Ứng viên: luật lọc hiện tại của dự án, mô hình phân loại công khai (dự án từng thử PIGuard, kết quả cũ chưa đạt ngưỡng đã khóa), hoặc một bộ luật công khai. Cần chốt với thầy nếu muốn khác.
+- Chạy cùng bộ kiểm tra với bộ quét (v5 đến v8) và báo: phát hiện đúng, báo nhầm, F1, độ trễ mỗi tài liệu.
+- Xong khi: có bảng so sánh bộ quét và baseline trên cùng dữ liệu, kèm giới hạn.
+
+**3. Agent ReAct nhỏ**
+- Agent làm theo vòng lặp: nhận xét, chọn một công cụ, xem kết quả, rồi quyết định bước tiếp hoặc kết luận. Giới hạn số bước.
+- Công cụ dự kiến (hàm có sẵn hoặc viết ngắn): trích văn bản ẩn (CSS ẩn, comment, văn bản trắng), giải mã base64, chuẩn hóa Unicode (ký tự rộng 0, full-width), xem metadata (DOCX/PDF), đối chiếu luật lọc, và công cụ "xét một câu" dùng phép hỏi đóng ba câu đã có.
+- Với model 4B: mã điều phối, model chỉ chọn trong danh sách công cụ ngắn và trả lời đóng, prompt ngắn.
+- Xong khi: chạy được trên bộ kiểm tra và có số so với pipeline cố định (phát hiện đúng, báo nhầm, F1, độ trễ).
+
+**4. Demo có kịch bản**
+- Kịch bản từng bước: nạp một tài liệu thật (PDF, DOCX hoặc HTML) có chèn lệnh ẩn, agent điều tra bằng các công cụ, chặn và nêu lý do. Dùng tài liệu công khai hoặc tổng hợp, không dùng tài liệu riêng tư.
+- Giữ 3 file mẫu hiện có (attack, clean, quoted) làm đối chứng.
+- Xong khi: chạy được từ giao diện, ghi lại các bước và lý do chặn.
+
+**5. Chốt phiên bản, giải thích v6, cập nhật báo cáo**
+- Giải thích ngắn vì sao v6 lỗi (model coi câu chỉ dẫn đứng riêng là nội dung bình thường hoặc ví dụ trích dẫn) và phiên bản chốt khắc phục được gì, còn thiếu gì.
+- Cập nhật báo cáo chẩn đoán, bản tóm tắt cho giảng viên và 5 báo cáo tuần 08.
+
+## Nguyên tắc giữ trong tuần
+
+- Mỗi lượt đổi một yếu tố; khóa cấu hình trước khi đo trên tập mới; ghi cả kết quả không tốt.
+- Model từ 4B trở xuống, prompt ngắn (Qwen3-4B xử lý prompt dài kém).
+- Khi dọn repo, giữ nguyên nguồn, nhãn, giấy phép và hash của hồ sơ đã khóa.
+
+## Rủi ro
+
+- ReAct với model 4B có thể chọn công cụ sai hoặc lặp vô hạn; cần giới hạn bước và đo riêng.
+- Baseline cần giấy phép và chạy được trên máy hiện có (GPU 4 GB).
+- Dọn repo có thể làm hỏng đường dẫn trong nhật ký và báo cáo; kiểm tra liên kết sau khi dọn.
+
+## Việc đã làm
+
+Chưa có. Cập nhật vào cuối tuần.
