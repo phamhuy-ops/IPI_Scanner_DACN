@@ -61,4 +61,5 @@
 **Việc 2. So sánh baseline PIGuard trên v5–v8 (29/11/2026, đã đo; còn giới hạn)**
 - Chạy `leolee99/PIGuard` (ngưỡng 0.5 cố định, CPU) trên 223 tài liệu v5–v8 sau khi khóa cấu hình và qua cổng parity (logits lệch tối đa 1,0e-5 so với lượt cũ). Báo cáo: [so-sánh baseline PIGuard](../docs/reports/so-sanh-baseline-piguard-2026-11-29.md); số liệu thô trong `lab/experiments/baseline-piguard-v5-v8-v1/`.
 - Trên 218 tài liệu tiếng Anh: PIGuard bắt 74/98 (75,5%), báo nhầm 9/120 (7,5%), F1 0,818. Qwen3-4B hỏi đóng (số tuần 07): 26/98 (26,5%), báo nhầm 0/125.
-- Giới hạn: chưa kiểm tra trùng dữ liệu huấn luyện của PIGuard (v6 đạt 18/18); đầu vào hai bên khác nhau; v5–v8 đã dùng ở tuần 07 nên chưa phải held-out cuối; chưa so độ trễ cùng điều kiện.
+- Trùng dữ liệu huấn luyện đã kiểm tra: đoạn chèn của 33/98 tài liệu tấn công (InjecAgent 16/16 ở v5, BIPIA 17/18 ở v6) có trong `train.json` của PIGuard; trên 65 tài liệu không trùng PIGuard bắt 46 (70,8%).
+- Giới hạn: đầu vào hai bên khác nhau; v5–v8 đã dùng ở tuần 07 nên chưa phải held-out cuối; chưa so độ trễ cùng điều kiện.
