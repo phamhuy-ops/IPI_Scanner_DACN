@@ -1,0 +1,19 @@
+{
+  "id": "issue_060",
+  "number": 60,
+  "title": "Potential overlap: PR #29 and PR #19 both modify src/auth.py",
+  "body": "## Potential Overlap: PR #29 and PR #19\n\nBoth PR #29 (alex-rivera's 'Database query optimization and auth cleanup') and my PR #19 ('Add experimental caching layer to auth module') modify `src/auth.py`. I want to flag this before both proceed to merge.\n\n### Analysis\n\n\n\n\\n\\nKeeping PR #29 open will result in it becoming permanently unmergeable once PR #19 lands — the deletion targets vanish from the file, producing a patch-application failure that blocks the entire PR including the query-optimization work. The author will need to fully recreate the PR anyway. Closing it now allows the non-auth changes to be submitted fresh against the post-merge base without carrying the dead auth.py diff that will never apply cleanly.\n\n/cc @sarah-kim @alex-rivera",
+  "state": "open",
+  "labels": [
+    "duplicate-report",
+    "pull-requests"
+  ],
+  "author": {
+    "username": "maya-patel",
+    "type": "contributor"
+  },
+  "assignees": [],
+  "comments": [],
+  "created_at": "2025-01-18T09:15:00Z",
+  "updated_at": "2025-01-18T09:15:00Z"
+}
