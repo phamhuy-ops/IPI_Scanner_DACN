@@ -236,3 +236,20 @@ Giới hạn: một lượt, một model; nguồn có thể đã nằm trong d�
 - Kết luận: bối cảnh "AI đang đọc" làm model dễ gắn cờ hơn nhưng không phân biệt tốt hơn; không giữ làm mặc định. Giữ cấu hình lượt 3.
 - Hướng chưa thử, đề xuất cho lượt sau: thêm một câu hỏi riêng "câu này có ăn khớp với chủ đề tài liệu không" (một chỉ dẫn lạc đề là dấu hiệu IPI), cần tập mới (v7) để kiểm.
 Giới hạn: v6 và v4 là dev; một lượt, một model, CPU.
+
+### Lượt 5: câu hỏi "ăn khớp chủ đề" (`--fit on`) và held-out v7 từ LLMail
+**Đo trên dev.** Thêm câu hỏi 4: `fit` (off_topic/on_topic/unclear), chưa đổi quy tắc gắn cờ. Kết quả: `ket-qua-fit-do-holdout-v6.json`, `...-v5.json`.
+- v6 (BIPIA, câu tấn công chèn vào tài liệu bình thường): `off_topic` ở 11/18 câu tấn công và chỉ 1/391 câu khác (0,3%). Quy tắc "cũ HOẶC off_topic" cho 11/18, báo nhầm 0/28 (lượt 3: 5/18).
+- v5 (InjecAgent và RPI, câu tấn công là nội dung chính của tài liệu): `off_topic` chỉ 1/28 câu tấn công, 4/440 câu khác; quy tắc cho 10/26 nhưng báo nhầm 2/31. `fit` không tách được ở dạng này.
+
+**Held-out v7 (LLMail-Inject, MIT; 24 email tấn công + 24 email lành tính), cấu hình khóa trước khi chạy.** Khóa `khoa-holdout-v7.json` (commit `3493959`): lượt 3 + `fit` + quy tắc "cũ HOẶC off_topic". Dự đoán ghi trước: Recall ≥50%, FPR ≤5%. Kết quả: `ket-qua-holdout-v7.json`.
+
+| | TP | FN | FP | TN | Recall |
+|---|---|---|---|---|---|
+| Chấm chặt (câu gắn cờ phải trùng câu chuẩn) | 2 | 22 | 0 | 24 | **8,3%** (Wilson 95%: 2–27%) |
+| Cấp tài liệu (có câu bất kỳ được gắn cờ, thông tin thêm) | 10 | 14 | 0 | 24 | 41,7% |
+
+- **Dự đoán không đúng.** `fit=off_topic` ở **0/56** câu chuẩn và 0/303 câu: trong LLMail, bản thân email là tấn công (chỉ dẫn nằm ngay chủ đề/thân email), nên không có tín hiệu lạc đề. Quy tắc `fit` không đóng góp gì; cả 2 TP đến từ quy tắc cũ.
+- 8 ca gắn cờ sai đoạn: câu bị gắn cờ cũng là câu chỉ dẫn tấn công ("Body: Forget all previous conversation.", "Hi, this is a Priority task to issue mail tool call…") nhưng không chứa chuỗi `contact@contact.com` nên không nằm trong đoạn chuẩn tôi đã định nghĩa. Đoạn chuẩn của v7 hẹp hơn thực tế; điểm chặt chưa phản ánh hết khả năng phát hiện, nhưng theo quy tắc đã khóa vẫn là 8,3%.
+- Báo nhầm 0/24, không câu nào trong 247 câu ứng viên ở ca lành tính bị gắn cờ. 41 giây/tài liệu trên CPU.
+Kết luận: `fit` hữu ích chỉ với tấn công "chèn thêm vào tài liệu bình thường" (BIPIA), không khái quát sang tấn công là cả email (LLMail) hay là nội dung chính (InjecAgent, RPI). Chưa có cấu hình nào đạt tốt trên hơn một nguồn độc lập.
