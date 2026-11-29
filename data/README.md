@@ -9,6 +9,23 @@
 
 Manifest khóa hash được giữ nguyên byte. Runner phân giải đường dẫn cũ sang vị trí hiện tại khi đọc. Phần lịch sử dưới đây ghi lại cấu trúc và lệnh tại thời điểm chuẩn bị dữ liệu.
 
+## Tải lại dữ liệu gốc
+
+Tệp `external/malmasabi-bipia-gpt/raw/dataset_for_huggingface.jsonl` (99,6 MB) không còn được Git theo dõi
+nhưng vẫn nằm trên máy. Muốn có lại, tải bản `dataset_for_huggingface.jsonl` của bộ dữ liệu
+MAlmasabi BIPIA + GPT-4o-mini trên HuggingFace (giấy phép CC-BY-SA-4.0, xem `raw/README.md`),
+đặt vào đúng đường dẫn trên rồi kiểm tra:
+
+```bash
+sha256sum data/external/malmasabi-bipia-gpt/raw/dataset_for_huggingface.jsonl
+# d7695c0ab744ffc97c2ff586fc57a21ccc936fa800da784ef81fb4a4166eb3c6
+```
+
+Hash phải khớp trước khi dùng. `internal/dev/splits/ipi-dev.jsonl` và `internal/reserved/splits/ipi-test.jsonl`
+vẫn được theo dõi vì repo không có script sinh lại chúng.
+
+Lưu ý: khi pull commit này, Git xóa tệp trên khỏi thư mục làm việc. Hãy sao lưu ra ngoài repo trước khi pull.
+
 ## Hồ sơ chuẩn bị dữ liệu trước tổ chức lại
 
 ## Bộ tập gán nhãn ngữ cảnh
