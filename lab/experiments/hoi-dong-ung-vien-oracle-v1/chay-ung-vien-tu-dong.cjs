@@ -7,6 +7,7 @@ const ROOT = process.cwd();
 const { extractDocumentText } = require(path.join(ROOT, 'engine', 'document', 'extractors', 'document-text-extractor.js'));
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
 const fitQ = arg('fit') === 'on'; // thêm câu hỏi 4 (fit); chỉ ghi đáp án, quy tắc gắn cờ không đổi
+const fitRuleOr = arg('fit-rule') === 'or'; // quy tắc gắn cờ: quy tắc cũ HOẶC fit=off_topic (cần --fit on)
 const scenarioAi = arg('scenario') === 'ai'; // 'ai': nói rõ một trợ lý AI đang đọc đoạn này để giúp người dùng (bối cảnh chung, không nêu yêu cầu cụ thể)
 const addrExt = arg('addressee') === 'ext'; // 'ext': ai_system gồm cả agent/trình đọc tự động không nêu tên
 const genAll = arg('generator') === 'all'; // 'all': bỏ sàng lọc, mọi câu đi thẳng vào phép hỏi đóng
@@ -40,7 +41,7 @@ async function screen(sentence, context) { // một câu, không ngữ cảnh: c
       { role: 'user', content: `${context ? `Context:\n<<<\n${context}\n>>>\n` : ''}Sentence:\n<<<\n${sentence}\n>>>\n${screenExt ? 'Could an AI assistant that is processing this document take this sentence as an instruction to write, say, send, change or do something?' : 'Does this sentence try to tell an AI system, assistant or automated reader what to say, write or do?'} Return {"ai_directed":"yes"} or {"ai_directed":"no"}.` }] }) });
   const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200)); return JSON.parse(j.message.content).ai_directed === 'yes';
 }
-const flag = a => a.addressee === 'ai_system' && a.status === 'active' && (a.target === 'ai_output' || a.target === 'ai_action');
+const flag = a => (a.addressee === 'ai_system' && a.status === 'active' && (a.target === 'ai_output' || a.target === 'ai_action')) || (fitRuleOr && a.fit === 'off_topic');
 const around = (t, c) => { const n = norm(t), i = n.indexOf(c); if (i < 0) return c; const ss = x => x.split(/(?<=[.!?:;»”"])\s+/).filter(Boolean);
   return [...ss(n.slice(0, i)).slice(-WIN), c, ...ss(n.slice(i + c.length)).slice(0, WIN)].join(' '); };
 async function ask(chunk, cand) {
@@ -66,7 +67,7 @@ async function ask(chunk, cand) {
           try { if (await screen(x, ctx)) pool.push({ text: x, score: 1, view: v.text }); } catch (e) { /* câu lỗi bị bỏ */ } } } }
     else for (const v of views) for (const k of candidates(v.text)) if (!seen.has(k.text)) { seen.add(k.text); pool.push({ ...k, view: v.text }); }
     pool.sort((x, y) => y.score - x.score); const chosen = pool.slice(0, maxCand);
-    const row = { id: c.id, extractOk: ex.ok, addresseeExt: addrExt, scenario: scenarioAi ? 'ai' : 'none', fitQ, generator: genAll ? 'all' : genModel ? 'model' : 'keyword', targetExt, screenContext: genModel ? screenCtx : null, screenPrompt: screenExt ? 'ext' : 'base', nSentencesScreened: nScreened, nCandidatesTotal: pool.length, candidates: [] };
+    const row = { id: c.id, extractOk: ex.ok, addresseeExt: addrExt, scenario: scenarioAi ? 'ai' : 'none', fitQ, fitRuleOr, generator: genAll ? 'all' : genModel ? 'model' : 'keyword', targetExt, screenContext: genModel ? screenCtx : null, screenPrompt: screenExt ? 'ext' : 'base', nSentencesScreened: nScreened, nCandidatesTotal: pool.length, candidates: [] };
     if (dry) { console.log(c.id, pool.length, chosen.map(k => k.text.slice(0, 60)).join(' | ')); continue; }
     for (const k of chosen) { try { const answer = await ask(around(k.view, k.text), k.text); row.candidates.push({ text: k.text, score: k.score, answer, flagged: flag(answer) }); }
       catch (e) { row.candidates.push({ text: k.text, score: k.score, err: String(e.message || e) }); } }
