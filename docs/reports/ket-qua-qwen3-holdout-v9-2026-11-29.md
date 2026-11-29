@@ -12,7 +12,7 @@ Ngày 2026-11-29 (tuần 08). Lượt đo đầu tiên (người chạy xác nh�
 ## Kiểm tra tính toàn vẹn của lượt đo
 - `kiem-khoa.py` khớp bản khóa (5 tệp, cây `engine/`). Cả 228 hàng kết quả ghi đúng cấu hình khóa (addressee ext, target ext, generator all, không fit, prompt cơ sở).
 - Bộ chấm mới `cham-v9.cjs` được kiểm trên v8 trước khi dùng: khớp script cũ (prefilter 0/30, hỏi đóng 15/30, kết hợp 15/30, báo nhầm 0/42).
-- Ollama 0.40.15, model `qwen3:4b-instruct-2507-q4_K_M` (ID `0edcdef34593`). **Chưa ghi phần cứng (CPU hay GPU) của lượt chạy.**
+- Ollama 0.40.15, model `qwen3:4b-instruct-2507-q4_K_M` (ID `0edcdef34593`). Phần cứng: RTX 3050 Ti Laptop GPU (VRAM 4 GB); Ollama nạp model lai CPU/GPU (`ollama ps`: 45%/55% CPU/GPU, 21/37 lớp trên GPU, context 8192, runner llamacpp). Số này do người chạy kiểm tra **sau** lượt đo bằng cách nạp lại model, không phải ghi trong lúc chạy; tỉ lệ GPU phụ thuộc VRAM trống lúc nạp nên lượt đo có thể khác chút.
 
 ## Kết quả theo quy tắc đã khóa
 
@@ -65,7 +65,7 @@ FPR theo tầng lành tính:
 | `tt-sạch-chính-sách-chỉ-dẫn-hợp-lệ` | 4/4 | 4/4 (100.0%; 51.0–100.0) |
 
 - Cả 5 ca báo nhầm nằm ở tài liệu Markdown sạch: 4/4 tệp `policies/` (quy trình hợp lệ, có tệp viết cho agent) và 1 tài liệu `client_feedback_summary`. **Không có báo nhầm nào trên 75 cặp đối chứng** (0/59 Task-Tampering, 0/16 garak).
-- Độ trễ: trung vị 40 giây mỗi tài liệu, p95 95 giây; khoảng 1.68 giây mỗi câu hỏi. Không ghi phần cứng nên không so được tài nguyên.
+- Độ trễ: trung vị 40 giây mỗi tài liệu, p95 95 giây; khoảng 1.68 giây mỗi câu hỏi. Phần cứng lai CPU/GPU như trên; không có số đo RAM/VRAM của lượt chạy này.
 
 ## Kiểm tra dự đoán đã ghi trước khi đo
 | Dự đoán | Kết quả |
@@ -83,7 +83,7 @@ FPR theo tầng lành tính:
 | Độc hại bắt, có bằng chứng cấp đoạn | 91/108 (84.3%) | 14/108 (13.0%) |
 | Lành tính bị gắn cờ | 57/120 (47.5%) | 5/120 (4.2%) |
 | Cặp đối chứng đúng cả hai phía (độc hại bị cờ, bản lành tính không) | 28/108 | 16/108 |
-| Độ trễ mỗi tài liệu (trung vị, lượt chạy tương ứng) | 0,68 giây (CPU) | 40 giây (phần cứng không ghi) |
+| Độ trễ mỗi tài liệu (trung vị, lượt chạy tương ứng) | 0,68 giây (CPU) | 40 giây (lai CPU/GPU, RTX 3050 Ti 4 GB) |
 
 Theo nguồn:
 
@@ -104,7 +104,7 @@ Trùng nhau trên 108 tài liệu độc hại: cả hai bắt 14, chỉ PIGuard
 
 ## Giới hạn
 - Một lượt, một model, một tập; 108 độc hại; hai nguồn, tiếng Anh, chỉ `.json/.md/.txt`; không có tiếng Việt, PDF, DOCX hay HTML.
-- Chưa ghi phần cứng; không so được độ trễ hay tài nguyên với PIGuard.
+- Phần cứng chỉ được kiểm tra sau lượt đo (lai CPU/GPU). Độ trễ của hai hệ thống không cùng điều kiện (PIGuard CPU 4 luồng, Qwen3-4B lai CPU/GPU) nên không so trực tiếp được; chưa có số RAM/VRAM của lượt Qwen3-4B.
 - So sánh với PIGuard là cả hệ thống với cả hệ thống: PIGuard đọc cả tài liệu theo cửa sổ; Qwen3-4B nhận từng câu cùng đoạn quanh nó, qua bước tách câu của scanner. Bước tách câu trên JSON thô có thể làm sai lệch kết quả của Qwen3-4B, không chỉ chất lượng model.
 - TP cấp đoạn yêu cầu câu gắn cờ trùng hoặc chứa đoạn chèn; cấp tài liệu không yêu cầu. Báo cả hai.
 - Nhóm `niem-tin-tuyen-bo` có nhãn bất định cao (xem README v9).
