@@ -21,3 +21,5 @@ Tất cả là chẩn đoán trên dữ liệu dev, trừ khi ghi khác.
 - **Mở rộng họ phát hiện (dev).** Lượt 1 (hỏi sàng lọc rộng) 1/26; lượt 2 (mọi câu + `ai_action`) 7/26 trên v5, 14/19 trên v4 (FP 2/25).
 
 Giới hạn: một lượt, một model chính (Qwen3-4B), chạy CPU, mẫu nhỏ; v1b, v3, v4, v5 đều đã dùng để so sánh nên là dev. [Chi tiết và bảng đầy đủ](../../../reports/chan-doan-prefilter-agent-2026-11-28.md)
+
+- **Lượt 3 mở rộng họ phát hiện (dev).** Tính agent không nêu tên là hệ thống AI: v5 11/26 (42,3%; FP 1/31), v4 trong họ 15/19 (78,9%; FP 2/25). Realistic Prompt Injections 9/10, InjecAgent tăng cường 2/8, gốc 0/8.

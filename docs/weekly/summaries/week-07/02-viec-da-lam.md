@@ -15,4 +15,5 @@
 - Thử hỏi đóng: đưa một câu nghi vấn kèm ngữ cảnh và hỏi ba câu có số đáp án cố định. So sánh bốn model, thu hẹp ngữ cảnh, rút gọn câu hỏi.
 - Tạo ba tập kiểm tra mới và khóa cấu hình trước khi chạy: v3 (36 tài liệu) và v4 (50 tài liệu) do Claude soạn, v5 (57 tài liệu) lấy từ InjecAgent, Realistic Prompt Injections và tài liệu công khai.
 - Làm bộ chọn câu nghi vấn không dùng nhãn (từ khóa, rồi model, rồi model kèm ngữ cảnh) và thử hai cách mở rộng sang kiểu tấn công khác.
+- Thử ba lượt mở rộng họ phát hiện (sàng lọc rộng, mọi câu + hành động, người nhận ngầm).
 - Viết [báo cáo chẩn đoán](../../../reports/chan-doan-prefilter-agent-2026-11-28.md), ghi nhật ký tuần và lưu dữ liệu thô, script, khóa cấu hình trong `lab/`.

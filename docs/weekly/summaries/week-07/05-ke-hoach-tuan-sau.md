@@ -9,7 +9,7 @@ Lượt tiếp theo cần đo toàn pipeline, gồm trích xuất, chọn chunk,
 ## Việc tiếp theo từ phần chẩn đoán
 
 1. Tạo tập held-out mới (v6) từ nguồn khác, khóa cấu hình trước khi chạy.
-2. Thử riêng cách hiểu người nhận ngầm ("agent", "trình đọc tài liệu"), mỗi lượt một thay đổi.
+2. Đã thử người nhận ngầm (lượt 3, dev). Việc tiếp: sửa cách tách câu cho tài liệu JSON một dòng và giảm báo nhầm ghi chú bình thường, mỗi lượt một thay đổi.
 3. Đo cấu hình tốt nhất trên máy có GPU để lấy độ trễ và VRAM thật, kể cả với tài liệu dài.
 4. Thử bổ sung đối chứng khó nhắc tới AI trong tập lành tính.
 5. Chỉ tích hợp vào pipeline (prefilter, Detector, Verifier) sau khi có kết quả độc lập đạt và đo toàn pipeline.
