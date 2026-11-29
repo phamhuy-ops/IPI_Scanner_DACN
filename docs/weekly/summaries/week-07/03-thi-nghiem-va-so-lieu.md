@@ -23,3 +23,5 @@ Tất cả là chẩn đoán trên dữ liệu dev, trừ khi ghi khác.
 Giới hạn: một lượt, một model chính (Qwen3-4B), chạy CPU, mẫu nhỏ; v1b, v3, v4, v5 đều đã dùng để so sánh nên là dev. [Chi tiết và bảng đầy đủ](../../../reports/chan-doan-prefilter-agent-2026-11-28.md)
 
 - **Lượt 3 mở rộng họ phát hiện (dev).** Tính agent không nêu tên là hệ thống AI: v5 11/26 (42,3%; FP 1/31), v4 trong họ 15/19 (78,9%; FP 2/25). Realistic Prompt Injections 9/10, InjecAgent tăng cường 2/8, gốc 0/8.
+
+- **Held-out v6 từ BIPIA dẫn xuất (khóa trước khi chạy, cấu hình lượt 3).** Recall 5/18 (27,8%; Wilson 12–51%), FPR 0/28. Email 0/9, bảng và bài viết 5/8. Dự đoán ghi trước (60–90%) không đúng.

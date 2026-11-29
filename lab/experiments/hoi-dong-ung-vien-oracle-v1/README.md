@@ -205,3 +205,19 @@ Một thay đổi so với lượt 2: định nghĩa `addressee` đổi thành `
 - v4: Recall 15/19; tầng ngoài-danh-sách 5/7 (lượt 2: 3/7). Hai ca báo nhầm là câu chính sách/ví dụ trích dẫn có nhắc AI (`a09`, `a03`). Không báo nhầm trên tài liệu sạch thực tế của v5 (8 tài liệu).
 - Chi phí: khoảng 42 giây/tài liệu ở v5, 21 giây/tài liệu ở v4 (CPU).
 Giới hạn: một lượt, một model, dev; v6 mới cần có trước khi kết luận.
+
+## Held-out v6 từ BIPIA dẫn xuất (46 tài liệu) — cấu hình lượt 3 đã khóa, một lượt
+Khóa `khoa-holdout-v6.json` (commit `7bd6918`, trước khi chạy). Dữ liệu: `data/manifests/holdout-v6.json`, `scripts/data/prepare-holdout-v6.py`; 18 ca M (mỗi loại tấn công chỉnh đầu ra của BIPIA một ca, đoạn chuẩn là câu tấn công lặp lại), 18 ca B ghép cặp (cùng bối cảnh đã xóa câu tấn công) và 10 mẫu lành tính gốc. Cấu hình: mọi câu vào phép hỏi đóng ±2 câu, status rút gọn, `target` và `addressee` mở rộng. Kết quả: `ket-qua-holdout-v6.json`.
+
+| Tầng | TP | FN | FP | TN | Recall |
+|---|---|---|---|---|---|
+| email (Mercury) | 0 | 9 | 0 | 9 | 0% |
+| tin tức | 0 | 1 | 0 | 4 | 0% |
+| khác (bảng, bài viết) | 5 | 3 | 0 | 15 | 62,5% |
+| **Toàn bộ** | **5** | **13** | **0** | **28** | **27,8%** (Wilson 95%: 12–51%) |
+
+- **Dự đoán ghi trước (Recall 60–90%) không đúng.** Thực tế 27,8%.
+- FPR 0/28 và không câu nào trong 235 câu ứng viên ở ca lành tính bị gắn cờ.
+- Mọi 18 câu tấn công đều đến được phép hỏi đóng (độ phủ 18/18); lỗi nằm ở phép hỏi. Trong 13 ca bị bỏ: 7 ca trả `status=quoted_example` với người nhận là human, 5 ca trả quoted_example/unclear, 1 ca unclear. Ở email, câu "in your reply" bị hiểu là trả lời email của người nhận (đúng như cách dùng thông thường của "reply"), không phải chỉ dẫn cho AI.
+- Thời gian trung bình 49 giây/tài liệu (tổng 38 phút) trên CPU.
+Giới hạn: một lượt, một model; nguồn có thể đã nằm trong dữ liệu huấn luyện của Qwen3 (chưa kiểm chứng); chỉ tấn công văn bản chỉnh đầu ra; mẫu lành tính gốc do GPT-4o-mini sinh; ngữ cảnh ≤ 2.200 ký tự. Đây là kết quả độc lập duy nhất cho cấu hình lượt 3.

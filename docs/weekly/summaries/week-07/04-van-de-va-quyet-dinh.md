@@ -18,3 +18,5 @@
 - **Đánh dấu dữ liệu dev.** v1b, v3, v4, v5 đã dùng để chọn và so sánh nhiều cấu hình, nên không dùng lại để kết luận.
 
 [Báo cáo chẩn đoán](../../../reports/chan-doan-prefilter-agent-2026-11-28.md) · [Hồ sơ thí nghiệm](../../../../lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md)
+
+- **Cấu hình lượt 3 không khái quát sang tập độc lập mới.** Trên v6 (BIPIA dẫn xuất) chỉ 27,8% dù đạt 42–79% trên v5 và v4 (dev). Lỗi nằm ở phép hỏi: model trả "ví dụ trích dẫn" hoặc "không rõ" cho câu chỉ dẫn, nhất là trong email. Không đổi cấu hình sản phẩm.
