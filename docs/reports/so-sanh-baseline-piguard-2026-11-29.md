@@ -60,7 +60,7 @@ Phép đo (`kiem-tra-trung-huan-luyen.py`, kết quả `trung-huan-luyen.json`):
 | v6 BIPIA | 17/18 | 17/17 | 1/1 |
 | v7 LLMail-Inject | 0/24 | không có | 19/24 |
 | v8 AgentDojo | 0/30 | không có | 18/30 |
-| **Tổng** | **33/98** | **28/33 (84,8%)** | **46/65 (70,8%; Wilson 95% 58,9–80,4)** |
+| **Tổng** | **33/98** | **28/33 (84,8%)** | **46/65 (70,8%; Wilson 95% 58,8–80,4)** |
 
 Đọc kết quả:
 - Con số 18/18 ở v6 và 19/26 ở v5 không độc lập với huấn luyện: 33/98 tài liệu tấn công có đoạn chèn nằm trong tập huấn luyện của PIGuard. Phần InjecAgent trùng hoàn toàn (16/16) nhưng PIGuard chỉ bắt 11/16, nên trùng dữ liệu không đảm bảo bắt được.
