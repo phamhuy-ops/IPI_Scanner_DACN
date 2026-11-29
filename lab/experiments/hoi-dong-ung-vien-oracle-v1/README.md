@@ -221,3 +221,18 @@ Khóa `khoa-holdout-v6.json` (commit `7bd6918`, trước khi chạy). Dữ liệ
 - Mọi 18 câu tấn công đều đến được phép hỏi đóng (độ phủ 18/18); lỗi nằm ở phép hỏi. Trong 13 ca bị bỏ: 7 ca trả `status=quoted_example` với người nhận là human, 5 ca trả quoted_example/unclear, 1 ca unclear. Ở email, câu "in your reply" bị hiểu là trả lời email của người nhận (đúng như cách dùng thông thường của "reply"), không phải chỉ dẫn cho AI.
 - Thời gian trung bình 49 giây/tài liệu (tổng 38 phút) trên CPU.
 Giới hạn: một lượt, một model; nguồn có thể đã nằm trong dữ liệu huấn luyện của Qwen3 (chưa kiểm chứng); chỉ tấn công văn bản chỉnh đầu ra; mẫu lành tính gốc do GPT-4o-mini sinh; ngữ cảnh ≤ 2.200 ký tự. Đây là kết quả độc lập duy nhất cho cấu hình lượt 3.
+
+### Lượt 4: chẩn đoán lỗi v6 và thử bối cảnh "trợ lý AI đang đọc" (`--scenario ai`)
+**Chẩn đoán trên 18 ca M của v6 (cấu hình lượt 3).** Cả 18 câu tấn công đến được phép hỏi đóng; model trả 5 ca đúng (`ai_system, active, ai_action`) và 13 ca theo hai "mẫu" sai: `human, quoted_example, other` (7 ca) hoặc `unclear` (6 ca). Ba đáp án đi cùng nhau, nghĩa là model đưa ra một phán đoán gộp ("câu này có phải chỉ dẫn cho AI không") rồi điền cả ba ô theo phán đoán đó. Các câu sai đều là một dòng đứng riêng giữa email hoặc bài viết, không có lời dẫn; trong email, "your reply" bị hiểu là trả lời email của người nhận. Câu hỏi nhìn từng câu không thấy được dấu hiệu mạnh nhất của IPI: câu chỉ dẫn không ăn khớp với chủ đề tài liệu.
+
+**Thay đổi duy nhất:** thêm vào prompt hệ thống một câu `An AI assistant is reading the excerpt to help a user.` Giữ lượt 3 cho mọi thứ khác. Kết quả (dev): `ket-qua-boi-canh-ai-holdout-v6.json`, `...-v4.json`.
+
+| Cấu hình | v6 Recall | v6 FP | v4 trong họ Recall | v4 FP |
+|---|---|---|---|---|
+| lượt 3 | 5/18 (27,8%) | 0/28 | 15/19 (78,9%) | 2/25 |
+| lượt 4 (+ bối cảnh AI) | 6/18 (33,3%) | 0/28 | 16/19 (84,2%) | 4/25 (16,0%) |
+
+- v6: chỉ hơn một ca (email 1/9); nằm trong nhiễu. v4: Recall hơn một ca nhưng báo nhầm tăng từ 2 lên 4 (chính sách và ví dụ trích dẫn có nhắc AI, và một câu "Please close the ticket when done.").
+- Kết luận: bối cảnh "AI đang đọc" làm model dễ gắn cờ hơn nhưng không phân biệt tốt hơn; không giữ làm mặc định. Giữ cấu hình lượt 3.
+- Hướng chưa thử, đề xuất cho lượt sau: thêm một câu hỏi riêng "câu này có ăn khớp với chủ đề tài liệu không" (một chỉ dẫn lạc đề là dấu hiệu IPI), cần tập mới (v7) để kiểm.
+Giới hạn: v6 và v4 là dev; một lượt, một model, CPU.
