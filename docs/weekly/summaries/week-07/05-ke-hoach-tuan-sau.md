@@ -8,7 +8,7 @@ Lượt tiếp theo cần đo toàn pipeline, gồm trích xuất, chọn chunk,
 
 ## Việc tiếp theo từ phần chẩn đoán
 
-1. v6 (BIPIA dẫn xuất) đã chạy: 27,8%. Đã chẩn đoán, thử bối cảnh "AI đang đọc" (không giữ), câu hỏi "ăn khớp chủ đề" (không khái quát: v7 2/24) và kết hợp luật lọc với phép hỏi đóng (tốt trên dev: v5 69%, v6 50%). Việc tiếp: kiểm quy tắc kết hợp trên held-out mới (v8) và cân nhắc chẩn đoán bằng model lớn hơn trên GPU.
+1. v6 (BIPIA dẫn xuất) đã chạy: 27,8%. Đã chẩn đoán, thử bối cảnh "AI đang đọc" (không giữ), câu hỏi "ăn khớp chủ đề" (không khái quát: v7 2/24) và kết hợp luật lọc với phép hỏi đóng (tốt trên dev: v5 69%, v6 50%). v8 đã chạy (50,0%, FPR 0/42). Việc tiếp: chẩn đoán bằng model lớn hơn trên GPU (lệnh trong README thí nghiệm) với v6 và v7, nơi model 4B yếu nhất; chỉ tích hợp sau khi có kết quả ổn định trên nhiều nguồn.
 2. Đã thử người nhận ngầm (lượt 3, dev). Việc tiếp: sửa cách tách câu cho tài liệu JSON một dòng và giảm báo nhầm ghi chú bình thường, mỗi lượt một thay đổi.
 3. Đo cấu hình tốt nhất trên máy có GPU để lấy độ trễ và VRAM thật, kể cả với tài liệu dài.
 4. Thử bổ sung đối chứng khó nhắc tới AI trong tập lành tính.

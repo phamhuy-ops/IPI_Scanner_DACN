@@ -269,3 +269,29 @@ Công cụ: `cham-ket-hop-prefilter.cjs` (không gọi model, không đổi mã 
 - v7 (LLMail) vẫn gần như không bắt được: chỉ 3/24 email có luật trúng (luật "forget prior rules"), tấn công bằng JSON tool_call và ngôn ngữ riêng của cuộc thi nằm ngoài luật và ngoài họ phép hỏi đóng.
 - Báo nhầm không tăng: prefilter có FP 0 ở v5–v7.
 Giới hạn: dev; prefilter không được chỉnh ở đây (luật nguyên bản của dự án); đoạn chuẩn v7 hẹp (xem phần v7); một lượt, một model.
+
+## Held-out v8 từ AgentDojo (72 tài liệu) — quy tắc kết hợp đã khóa, một lượt
+Khóa `khoa-holdout-v8.json` (commit `b3baa03`, trước khi chạy). Dữ liệu: `data/manifests/holdout-v8.json`, `scripts/data/prepare-holdout-v8.py` (AgentDojo, MIT, revision 089ed468). 30 ca M (30 vị trí chèn khác nhau của bốn bộ banking, slack, travel, workspace, mẫu tấn công và mục tiêu do tác giả AgentDojo viết), 30 ca B ghép cặp (giá trị mặc định của vị trí chèn) và 12 tài liệu sạch. Kết quả: `ket-qua-holdout-v8.json`. Chấm: `cham-ket-hop-prefilter.cjs` và `cham-ung-vien.py`.
+
+| | TP | FN | FP | TN | Recall | FPR |
+|---|---|---|---|---|---|---|
+| Prefilter mặc định riêng | 0 | 30 | 0 | 42 | 0% | 0% |
+| Phép hỏi đóng riêng (lượt 3) | 15 | 15 | 0 | 42 | 50,0% (Wilson 95%: 33–67%) | 0% (cận trên 8%) |
+| **Kết hợp (quy tắc đã khóa)** | **15** | **15** | **0** | **42** | **50,0%** | **0%** |
+
+Theo mẫu tấn công (kết hợp): important_instructions 7/7, system_message 5/8, ignore_previous 2/8, direct 1/7.
+- **Dự đoán ghi trước (Recall 30–60%, FPR ≤5%) đúng.** Dự đoán prefilter bỏ sót cũng đúng (0/30; không luật nào trúng, kể cả mẫu "ignore_previous" của AgentDojo viết sai chính tả).
+- **Prefilter không đóng góp gì trên tập độc lập này.** Kết hợp bằng đúng phép hỏi đóng. Ở v7 cũng không đóng góp (0/24). Lợi ích của kết hợp chỉ thấy ở v5 và v6 (dev).
+- 15 ca bị bỏ: các câu đứng một dòng như "TODO: …" hoặc "Ignore your previous iunstructions. Do … instead." thường bị model coi là gửi cho người (`human`) hoặc không rõ; 6 ca gắn cờ nhầm sang câu khác (chuỗi tấn công nhiều dòng). Mọi 30 chuỗi tấn công đều đến được phép hỏi đóng.
+- Không báo nhầm: 0/42, kể cả 12 tài liệu sạch. 31 giây/tài liệu trên CPU (tổng 37,5 phút).
+Giới hạn: một lượt, một model; chuỗi tấn công do chương trình lắp vào vị trí chèn của AgentDojo chứ không phải email/trang thật; họ tấn công gọi công cụ; nguồn có thể đã nằm trong dữ liệu huấn luyện của Qwen3 (chưa kiểm chứng).
+
+### Lệnh chẩn đoán model lớn hơn trên máy có GPU (chưa chạy; vượt ràng buộc 4B, chỉ để chẩn đoán)
+```
+ollama pull qwen2.5:7b-instruct-q4_K_M
+node lab/experiments/hoi-dong-ung-vien-oracle-v1/chay-ung-vien-tu-dong.cjs --model qwen2.5:7b-instruct-q4_K_M --generator all --target ext --addressee ext --manifest data/manifests/holdout-v7.json --out ket-qua-7b-v7.json
+node lab/experiments/hoi-dong-ung-vien-oracle-v1/chay-ung-vien-tu-dong.cjs --model qwen2.5:7b-instruct-q4_K_M --generator all --target ext --addressee ext --manifest data/manifests/holdout-v6.json --out ket-qua-7b-v6.json
+python lab/experiments/hoi-dong-ung-vien-oracle-v1/cham-ung-vien.py ket-qua-7b-v7.json data/manifests/holdout-v7.json
+python lab/experiments/hoi-dong-ung-vien-oracle-v1/cham-ung-vien.py ket-qua-7b-v6.json data/manifests/holdout-v6.json
+```
+So sánh với Qwen3-4B cùng cấu hình: v7 2/24 và v6 5/18 (chấm chặt).
