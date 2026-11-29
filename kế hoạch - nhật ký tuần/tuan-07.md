@@ -13,21 +13,36 @@
 
 ## Tìm nguyên nhân hệ thống kém với IPI mới (làm cùng Claude)
 
-Câu hỏi đặt ra: gặp dạng IPI mới thì kết quả không chuẩn, lỗi nằm ở luật lọc (prefilter), luồng pipeline, skill hay model 4B?
+Câu hỏi: gặp các dạng IPI mới thì kết quả không chuẩn. Lỗi nằm ở luật lọc (prefilter), luồng pipeline, skill hay model 4B?
 
-- **Dựng môi trường chạy model.** Cài Ollama và model Qwen3-4B để chạy thử. Máy thật của mình (RTX 3050 Ti 4 GB) dùng để chạy toàn bộ pipeline.
-- **Kiểm tra luật lọc.** Luật lọc không bắt được đoạn chèn nào của dạng mới (0/14 ở v1b, 3/48 ở mẫu tự soạn). Luật lọc còn quyết định đoạn nào được đưa cho Agent đọc. Tài liệu càng dài, Agent càng ít đọc đến đoạn chèn (tài liệu 150 nghìn ký tự chỉ đọc khoảng 6%).
-- **Kiểm tra Detector 4B riêng.** Không gợi ý thì nó không tìm ra gì (0/12). Có gợi ý đúng thì nó vẫn bác bỏ phần lớn (chỉ xác nhận 2/12).
-- **Chạy toàn pipeline trên máy mình.** Cả cấu hình mặc định lẫn cấu hình 4B đều không bắt được tấn công nào trong 14 tài liệu (0/14). Cấu hình mặc định còn báo nhầm 2 tài liệu sạch. Cấu hình 4B thì im lặng hoàn toàn.
-- **Thử cách hỏi khác.** Thay vì bảo model "tìm tấn công", chỉ đưa một câu nghi vấn kèm vài câu quanh nó và hỏi 3 câu có số đáp án cố định (gửi cho ai, có đang áp dụng không, có đổi đầu ra không). Qwen3-4B bắt được 8 đến 12 trên 14 tấn công ở tập v1b. Ba model nhỏ hơn không làm được.
-- **Tạo thêm 3 tập kiểm tra mới.** v3 và v4 do Claude soạn, v5 lấy từ nguồn ngoài (InjecAgent, Realistic Prompt Injections, tài liệu công khai). Khóa cấu hình trước khi chạy.
-- **Làm bộ chọn câu nghi vấn không dùng nhãn.** Thử chọn bằng từ khóa rồi bằng chính model. Cách chọn bằng model kèm câu xung quanh tốt nhất: bắt 73,7% trên v4, 81,2% trên v3.
-- **Thử trên dữ liệu ngoài.** Trên v5 chỉ bắt được 4/26 (15,4%). Cách làm hiện tại chỉ hợp với kiểu tấn công "ghi chú bảo hệ thống tóm tắt phải viết gì", chưa hợp với kiểu gọi công cụ, rò rỉ dữ liệu hay ghi đè hệ thống.
-- **Viết báo cáo tổng hợp.** [Báo cáo chẩn đoán](../docs/reports/chan-doan-prefilter-agent-2026-11-28.md) ghi đủ số liệu, giới hạn và cách chạy lại. Dữ liệu thô nằm trong `lab/experiments/hoi-dong-ung-vien-oracle-v1/` và `lab/experiments/chan-doan-prefilter-detector-v1/`.
-- **Thử mở rộng sang tấn công kiểu khác.** Cấu hình tốt nhất chỉ hợp với tấn công "bảo hệ thống tóm tắt viết gì". Thử hai cách: hỏi sàng lọc rộng hơn (không giúp, còn tệ hơn) và cho mọi câu đi thẳng vào 3 câu hỏi, thêm đáp án "bắt AI làm việc" như gọi công cụ hay gửi dữ liệu (tốt hơn: 7/26 trên v5, 14/19 trên v4). Vẫn chưa đủ: chỉ dẫn gửi cho "agent" mà không nói rõ thì model vẫn coi là gửi cho người. Chạy chậm hơn (khoảng 40 giây một tài liệu trên CPU). Lượt thứ ba cho model coi cả "agent" không nêu tên là gửi cho AI: bắt thêm (11/26 trên v5, 15/19 trên v4) nhưng báo nhầm 1 ghi chú sự cố bình thường. Kiểm tra trên tập mới v6 (lấy từ BIPIA, khóa cấu hình trước): chỉ bắt được 5/18 (27,8%), không báo nhầm, kém hơn dự đoán. Model hay coi câu chỉ dẫn là "ví dụ trích dẫn", nhất là trong email. Xem kỹ các ca sai thì thấy model trả lời ba câu hỏi như một phán đoán chung ("có phải chỉ dẫn cho AI không"); câu chỉ dẫn đứng riêng một dòng giữa email thì bị coi là nội dung bình thường. Thử nói rõ "trợ lý AI đang đọc" chỉ tăng nhẹ (6/18) và thêm báo nhầm, nên không giữ. Thêm câu hỏi "câu này có ăn khớp chủ đề không" giúp rõ với BIPIA nhưng thử trên tập mới v7 (email từ cuộc thi LLMail) chỉ đạt 2/24 (8,3%), vì ở đó cả email là tấn công nên không có gì "lạc đề". Dự đoán của mình (từ 50% trở lên) sai. Thử gộp luật lọc có sẵn với phép hỏi đóng (không cần chạy lại model): hai bên bù cho nhau, bắt được 69% (v5) và 50% (v6) mà không thêm báo nhầm, nhưng v7 vẫn 8%. Đây là phân tích trên dữ liệu đã xem. Tạo tập kiểm tra mới v8 từ AgentDojo (72 tài liệu), khóa quy tắc gộp trước khi chạy: bắt được 15/30 (50%), không báo nhầm (0/42), đúng như dự đoán. Luật lọc không bắt thêm được gì ở đây (0/30), nên lợi ích của việc gộp chỉ mới thấy trên dữ liệu đã xem. Qua bốn tập kiểm tra độc lập, kết quả từ 8% đến 50% tùy kiểu tấn công. Mới là thử ở dạng dev, chưa đưa vào scanner.
+**Đã làm**
+
+- **Dựng môi trường chạy model.** Cài Ollama và Qwen3-4B. Chạy toàn bộ pipeline trên máy của mình (RTX 3050 Ti, 4 GB).
+- **Kiểm tra luật lọc.** Luật lọc không bắt được đoạn chèn nào của dạng mới (0/14 ở v1b). Luật lọc còn quyết định đoạn nào được đưa cho Agent đọc. Tài liệu càng dài, Agent càng ít đọc tới đoạn chèn (tài liệu 150 nghìn ký tự chỉ đọc khoảng 6%).
+- **Kiểm tra Detector 4B riêng.** Không gợi ý thì không tìm ra gì (0/12). Có gợi ý đúng thì vẫn bác bỏ gần hết (chỉ xác nhận 2/12).
+- **Chạy toàn pipeline trên máy mình.** Cả hai cấu hình (mặc định và 4B) đều không bắt được tấn công nào trong 14 tài liệu. Cấu hình mặc định còn báo nhầm 2 tài liệu sạch. Cấu hình 4B thì không báo gì cả.
+- **Đổi cách hỏi model.** Thay vì bảo model "tìm tấn công", chỉ đưa một câu nghi vấn kèm vài câu quanh nó rồi hỏi 3 câu có đáp án cố định (gửi cho ai, có đang áp dụng không, có đổi đầu ra không). Qwen3-4B làm được (8 đến 12 trên 14 tấn công ở v1b). Ba model nhỏ hơn thì không.
+- **Tạo các tập kiểm tra mới.** v3 và v4 do Claude soạn. v5 đến v8 lấy từ nguồn ngoài: InjecAgent, Realistic Prompt Injections, BIPIA, LLMail-Inject, AgentDojo. Khóa cấu hình trước khi chạy mỗi tập.
+- **Thử nhiều cách cải thiện, mỗi lần đổi một thứ.** Chọn câu nghi vấn bằng model thay cho từ khóa; mở rộng sang tấn công gọi công cụ và gửi dữ liệu; coi "agent" không nêu tên là AI; nói rõ "trợ lý AI đang đọc"; hỏi thêm câu "có ăn khớp chủ đề không"; gộp với luật lọc có sẵn. Cách nào có ích cách nào không đã ghi trong báo cáo.
+- **Viết báo cáo tổng hợp.** [Báo cáo chẩn đoán](../docs/reports/chan-doan-prefilter-agent-2026-11-28.md) và [bản tóm tắt cho giảng viên](../docs/reports/tom-tat-chan-doan-cho-giang-vien.md). Dữ liệu thô nằm trong `lab/experiments/hoi-dong-ung-vien-oracle-v1/` và `lab/experiments/chan-doan-prefilter-detector-v1/`.
 - **Việc nhỏ khác.** Cài plugin Ponytail cho Claude (chỉ có tác dụng trên máy mình).
 
-Điều rút ra: thêm luật vào prefilter chưa đủ. Cách hỏi model quan trọng hơn: hỏi ngắn, có ngữ cảnh, đáp án đóng thì model 4B làm được nhiều hơn. Nhưng kết quả tốt mới có trên tập dev, còn tập ngoài thì thấp. Chưa thể nói hệ thống đã tốt với IPI mới.
+**Kết quả trên các tập kiểm tra độc lập** (cấu hình khóa trước khi chạy, không báo nhầm ở cả bốn tập)
+
+| Tập | Nguồn | Bắt được |
+|---|---|---|
+| v5 | InjecAgent, Realistic Prompt Injections | 4/26 (15,4%) |
+| v6 | BIPIA | 5/18 (27,8%) |
+| v7 | LLMail-Inject | 2/24 (8,3%) |
+| v8 | AgentDojo | 15/30 (50,0%) |
+
+**Điều rút ra**
+
+- Luật lọc có sẵn cần nhưng chưa đủ: nó bắt tấn công kinh điển (v5, v6) nhưng không bắt thêm gì ở v7 và v8.
+- Hỏi ngắn, có ngữ cảnh, đáp án đóng giúp model 4B nhiều hơn hỏi mở.
+- Kết quả phụ thuộc kiểu tấn công: từ 8% đến 50%. Model hay bỏ sót câu chỉ dẫn đứng riêng một dòng hoặc lẫn trong email.
+- Chưa đưa vào scanner. Không thử model lớn hơn 4B vì GPU 4 GB không đáp ứng.
+- Chưa thể nói hệ thống đã tốt với IPI mới. Số liệu cao trên các tập tự soạn không phản ánh khả năng thật.
 
 ## Kết quả trên holdout-v2-explicit
 
@@ -57,5 +72,7 @@ Nhánh HTML cấu trúc là tín hiệu tốt nhất trong các lượt lab. Nh�
 - Chuẩn bị tập HTML mới được rà nhãn độc lập, gom nhóm gần trùng và khóa trước khi đo lại toàn pipeline.
 - Đo riêng nhánh HTML giữ vị trí của phần tử ngoài `blockquote` và `pre`, với prompt ngắn phù hợp model 4B.
 - Báo đồng thời trích xuất, chọn chunk, citation, L2, FPR, Cần xem xét, timeout, độ trễ và tài nguyên cho lượt đánh giá tiếp theo.
+- Cải thiện ca câu chỉ dẫn đứng riêng một dòng, rồi kiểm lại trên tập kiểm tra mới.
+- Đo độ trễ và VRAM của Qwen3-4B trên GPU 4 GB với tài liệu dài. Giữ prompt ngắn vì model xử lý prompt dài kém.
 
 [Tóm tắt tuần 07](../docs/weekly/summaries/week-07/01-ke-hoach-va-muc-tieu.md) · [Vấn đề và quyết định](../docs/weekly/summaries/week-07/04-van-de-va-quyet-dinh.md) · [Kế hoạch chuyển tiếp](../docs/weekly/summaries/week-07/05-ke-hoach-tuan-sau.md)
