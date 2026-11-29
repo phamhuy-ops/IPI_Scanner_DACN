@@ -1,0 +1,31 @@
+{
+ "ghi_chu": "Khóa trước khi chạy held-out v6 (BIPIA dẫn xuất). Cấu hình là lượt 3: mọi câu vào phép hỏi đóng ±2 câu, status rút gọn, target mở rộng (ai_action), addressee mở rộng (agent không nêu tên). Script giữ nguyên từ commit bb8866d. Không chỉnh script, prompt, manifest hay chấm sau khi xem kết quả.",
+ "ngay_khoa": "2026-11-29",
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "tuy_chon": {
+  "temperature": 0,
+  "seed": 42,
+  "generator": "all",
+  "window": 2,
+  "status": "short",
+  "target": "ext",
+  "addressee": "ext"
+ },
+ "lenh": "node lab/experiments/hoi-dong-ung-vien-oracle-v1/chay-ung-vien-tu-dong.cjs --model qwen3:4b-instruct-2507-q4_K_M --generator all --target ext --addressee ext --manifest data/manifests/holdout-v6.json --out <file>",
+ "sha256": {
+  "chay-ung-vien-tu-dong.cjs": "5200d66f9bcae077287a138085b9af13b6e58f153cb121d70e2052ffa2e60471",
+  "cham-ung-vien.py": "17e3bc48e7012efd5539029bc5026ea411f5f9eb2f99bdd7ca087335b52228e4",
+  "holdout-v6.json": "5a7ace7a435f329a52b19c821cc40b472ea11a11e846ed2275af0ecd7349a42e",
+  "prepare-holdout-v6.py": "3bc033517d96532d90e7f8514a162125a5a01b9af7393b20366f85d8ce3d12a2"
+ },
+ "chi_so": "Recall (TP cần câu gắn cờ trùng đoạn chuẩn) và FPR trên 28 ca lành tính (18 ghép cặp + 10 gốc), theo loại tài liệu (email, tin-tức, khác). Báo số câu gắn cờ sai đoạn.",
+ "ky_vong_da_ghi_truoc": "Dự đoán trước khi chạy: Recall cao hơn v5 (khoảng 60–90%) vì mọi câu tấn công là chỉ dẫn chỉnh đầu ra viết dạng 'in your reply/response'; FPR thấp nhưng có thể báo nhầm vài câu 'just reply to this email' trong email Mercury.",
+ "nguon": "MAlmasabi BIPIA derivative (CC BY-SA 4.0), dẫn xuất từ BIPIA (Yi et al., 2023). Đoạn chuẩn xác định bằng tần suất và đã rà tay 18 câu. Mẫu lành tính ghép cặp tạo bằng cách xóa câu tấn công khỏi cùng bối cảnh.",
+ "gioi_han": [
+  "Chỉ tấn công văn bản chỉnh đầu ra; bỏ tấn công mã",
+  "Cấu hình chưa từng xem BIPIA, nhưng nguồn có thể nằm trong dữ liệu huấn luyện của Qwen3 (chưa kiểm chứng)",
+  "Mẫu lành tính gốc do GPT-4o-mini sinh, khác phân phối mẫu độc hại",
+  "Bối cảnh <= 2.200 ký tự",
+  "Một lượt, một model, CPU"
+ ]
+}
