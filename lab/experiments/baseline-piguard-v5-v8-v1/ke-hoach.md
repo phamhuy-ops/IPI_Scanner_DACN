@@ -25,8 +25,18 @@ Trên cùng các tài liệu v5–v8, PIGuard (bộ phân loại công khai, ch�
 - Một lượt chạy, mẫu nhỏ (18–30 tài liệu tấn công mỗi tập). Nguồn công khai có thể đã nằm trong dữ liệu huấn luyện của PIGuard; NotInject cùng nhóm tác giả không có trong v5–v8 nhưng không thể loại trừ trùng nguồn khác.
 - Kết quả lượt cũ trên 32 mẫu hiệu chỉnh (`piguard-en-screen-v1`, đã đóng) **không bị ghi đè**; kết quả mới nằm ở thư mục này.
 
-## Điều kiện để chạy (chưa có trong repo)
-Các script của lượt cũ (`run_piguard_screen.py`, `piguard_local.py`, `piguard_screen_metrics.py`, `classifier_worker.py`) chưa từng được Git theo dõi; chỉ còn hash trong `piguard-en-screen-v1/giao-thuc-thuc-thi.json` và tên trong `archive/benchmark-old/don-dep-2026-10-28/danh-muc.json`. Cần lấy lại từ máy người dùng, kiểm tra SHA-256 khớp hash đã ghi, rồi mới thêm runner đọc manifest v5–v8. Trọng số nằm ở `E:\IPI-Training\weights\piguard` (máy người dùng).
+## Backend viết lại và cổng tương đương
+Script lượt cũ chưa từng được Git theo dõi (chỉ còn hash), nên `chay.py` viết lại backend theo `piguard-en-screen-v1/upstream-modeling_piguard.py.txt` (DeBERTa-v3 + Linear trên vector CLS, không `trust_remote_code`). Vì không còn bản gốc để so mã, tính tương đương được kiểm bằng **hai cổng** trước khi đo:
+1. Hash 7 tệp trọng số/tokenizer phải khớp bản khóa lượt cũ (`cau-hinh-khoa.json`); sai một tệp thì dừng.
+2. `--parity`: chạy 32 mẫu của lượt cũ, logits phải lệch không quá 1e-3 so với `piguard-en-screen-v1/forward-calls.json`. Chưa đạt thì không được chạy v5–v8. Parity chỉ chứng minh tái tạo được logits trên 32 mẫu ngắn (≤ 35 token); phần chia cửa sổ cho tài liệu dài là mã mới, chưa có bản đối chiếu.
 
-## Lệnh tái lập
-Chưa có; ghi sau khi runner được xác nhận.
+Cấu hình cửa sổ đã khóa trong `cau-hinh-khoa.json`: 510 token nội dung (+ CLS/SEP = 512), bước 255. Trọng số nằm ở `E:\IPI-Training\weights\piguard` (máy người dùng); container không tải được Hugging Face và không có torch nên **chưa chạy model ở đâu cả**. Đã kiểm ở container: logic chia cửa sổ và chỉ số (`--selftest`), đọc manifest và hash đủ 223 tài liệu (`--dry-run`).
+
+## Lệnh tái lập (chạy trên máy có torch + transformers, từ gốc repo)
+```bash
+python lab/experiments/baseline-piguard-v5-v8-v1/chay.py --selftest
+python lab/experiments/baseline-piguard-v5-v8-v1/chay.py --dry-run
+python lab/experiments/baseline-piguard-v5-v8-v1/chay.py --weights E:\IPI-Training\weights\piguard --parity --out lab/experiments/baseline-piguard-v5-v8-v1/parity.json
+python lab/experiments/baseline-piguard-v5-v8-v1/chay.py --weights E:\IPI-Training\weights\piguard --parity-report lab/experiments/baseline-piguard-v5-v8-v1/parity.json --out lab/experiments/baseline-piguard-v5-v8-v1/ket-qua.json
+```
+`--out` không ghi đè tệp đã có. Số liệu thô (từng tài liệu) nằm trong `ket-qua.json` cùng bản tóm tắt.
