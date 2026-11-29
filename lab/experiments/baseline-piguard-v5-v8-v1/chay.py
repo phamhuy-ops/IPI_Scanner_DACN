@@ -72,6 +72,12 @@ def metrics(rows):
             "fpr_wilson95": wilson(fp, fp + tn)}
 
 
+def logit_diff(a, b):
+    """Độ lệch tuyệt đối lớn nhất giữa hai vector logits cùng độ dài."""
+    assert len(a) == len(b), (a, b)
+    return max(abs(p - q) for p, q in zip(a, b))
+
+
 def span_range(text, span):
     """Vị trí ký tự của đoạn chèn (khớp bỏ qua khác biệt khoảng trắng); None nếu không thấy."""
     pat = r"\s+".join(re.escape(w) for w in span.split())
@@ -185,7 +191,7 @@ def main():
         diffs = []
         for i, o in old.items():
             w, _ = score_text(torch, model, tok, inj, texts[i], size, stride)
-            diffs.append(max(abs(p - q) for p, q in zip(w[0]["logits"][0], o["logits"])))
+            diffs.append(logit_diff(w[0]["logits"], o["logits"]))
         res = {"samples": len(diffs), "max_abs_logit_diff": max(diffs), "tolerance": lock["parity_tolerance"],
                "passed": max(diffs) <= lock["parity_tolerance"], "loading_info": {k: list(v) for k, v in info.items()}}
         Path(a.out).write_text(json.dumps(res, indent=2), encoding="utf-8")
@@ -231,6 +237,7 @@ def main():
 
 
 def selftest():
+    assert logit_diff([1.0, 2.0], [1.0005, 2.0]) < 1e-3 and logit_diff([0, 5], [0, 4]) == 1
     assert canon(b"a\r\nb\nc") == b"a\nb\nc"
     assert windows(5, 10, 5) == [(0, 5)]
     assert windows(10, 10, 5) == [(0, 10)]
