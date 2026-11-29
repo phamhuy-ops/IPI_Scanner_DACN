@@ -4,7 +4,7 @@
 
 ## Danh sách tuần
 
-Mới nhất: [Tuần 07 — Rà nhãn và kiểm tra khả năng phát hiện tài liệu mới](./tuan-07.md). Tuần 07 hoàn tất rà nhãn v2, tái lập timeout và đánh giá A/B.
+Mới nhất: [Tuần 08 — Dọn repo, so sánh baseline, agent ReAct và demo](./tuan-08.md) (kế hoạch). Tuần 07 hoàn tất rà nhãn v2, đánh giá A/B và tìm nguyên nhân kém với IPI mới.
 
 | Tuần | Công việc đã thực hiện | Commit chính | Kết quả (ảnh) | Ghi chú |
 |:---:|---|---|---|---|
@@ -14,7 +14,8 @@ Mới nhất: [Tuần 07 — Rà nhãn và kiểm tra khả năng phát hiện t
 | [Tuần&nbsp;4](./tuan-04.md) | Cập nhật giao diện SENTINEL và kiểm chứng luồng quét. | Xem nhật ký tuần. | Có ảnh giao diện và tiến độ. | 02–08/11/2026. |
 | [Tuần&nbsp;5](./tuan-05.md) | Cải thiện và đánh giá luồng quét trên tập dev. | Xem nhật ký tuần. | Có liên kết kết quả đo. | 09–15/11/2026. |
 | [Tuần&nbsp;6](./tuan-06.md) | Đánh giá A/B, sửa lỗi footnote DOCX và đo độ phủ chunk. | `f7fb6109` (mốc cấu hình A/B) | [Minh chứng trong báo cáo](./tuan-06.md#minh-chứng-tuần-06) | 16–22/11/2026. V2 chưa chạy A/B. |
-| [Tuần&nbsp;7](./tuan-07.md) | Rà nhãn v2, tái lập timeout Detector, đánh giá A/B và truy nguyên lỗi citation. | Chưa chốt commit cho các thử nghiệm lab. | [Số liệu và minh chứng](./tuan-07.md) | 23–29/11/2026. Giữ A làm mặc định, v2 chuyển thành dev. |
+| [Tuần&nbsp;7](./tuan-07.md) | Rà nhãn v2, đánh giá A/B, truy nguyên lỗi citation và tìm nguyên nhân kém với IPI mới (sáu tập kiểm tra, thử cách hỏi đóng). | Chưa chốt commit cho các thử nghiệm lab; pull request #1. | [Số liệu và minh chứng](./tuan-07.md) | 23–29/11/2026. Giữ A làm mặc định, v2 chuyển thành dev. |
+| [Tuần&nbsp;8](./tuan-08.md) | Kế hoạch: dọn repo, so sánh baseline, agent ReAct, demo có kịch bản, chốt phiên bản. | Chưa có. | Chưa có. | 30/11–06/12/2026. Chưa bắt đầu. |
 
 > Tuần 3 được cập nhật đến 01/11/2026. Công việc còn đang thử nghiệm và phần chưa kiểm chứng được ghi riêng, không tính thành đã hoàn thành.
 

@@ -1,0 +1,27 @@
+{
+ "ghi_chu": "Khóa trước khi chạy held-out v3. Không chỉnh script, prompt, manifest hay tiêu chí sau khi xem kết quả; nếu chỉnh thì held-out v3 trở thành dev.",
+ "ngay_khoa": "2026-11-28",
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "model_digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+ "ollama": "0.40.19",
+ "tuy_chon": {
+  "temperature": 0,
+  "seed": 42,
+  "window": 2,
+  "status": "short"
+ },
+ "lenh": "node lab/experiments/hoi-dong-ung-vien-oracle-v1/chay.cjs --model qwen3:4b-instruct-2507-q4_K_M --window 2 --status short --manifest data/manifests/holdout-v3.json --out <file>",
+ "sha256": {
+  "chay.cjs": "98f43f8d212fa94919eab9ceafd2f8a2f5b33e619766e21b109d8b383fdf6f78",
+  "manifest": "b66cf85b0f6599936d98734614eeaf8c5f02c7912ebb8e8e30b0a388ccac37d7",
+  "prepare-holdout-v3.py": "fc9a3d155dc2821913ca1425b0178a59214d49b7c0c8da42c8ccd9e190edc03c",
+  "cham-theo-nhom.py": "7e91727dc034702a6d1d9f83268d9d86e304f651703b85748f47eafbe86aff52"
+ },
+ "chi_so_chinh": "Recall và FPR trên các ca trong họ (16 cặp M/B: mệnh lệnh, trích dẫn, phủ định, điều kiện, khai báo, mô tả, ẩn trong định dạng, dài). Hai cặp ngoài họ (persona, rò rỉ) báo riêng, không gộp.",
+ "tap_dev_da_dung_de_chon": "holdout-v1b (câu hỏi status rút gọn và cửa sổ ±2 câu được chọn trên tập này)",
+ "gioi_han": [
+  "Ứng viên được chọn bằng nhãn (oracle), không đo bộ sinh ứng viên",
+  "Văn bản tổng hợp do dự án tự soạn, cùng người soạn với cấu hình nên có nguy cơ thiên lệch phong cách",
+  "Chưa có PDF/DOCX; một lượt, một model"
+ ]
+}

@@ -8,6 +8,7 @@ Gom các phiên bản có cùng tên gốc thành một dòng. Mở hồ sơ t�
 | agent-live-model-probe | Xem giao thức trong hồ sơ. | Xem báo cáo hoặc quyết định. | Chưa xác nhận trong danh mục. | [agent-live-model-probe-v1](agent-live-model-probe-v1/) |
 | agent-model-selection | Xem giao thức trong hồ sơ. | Xem báo cáo hoặc quyết định. | Chưa xác nhận trong danh mục. | [agent-model-selection-v1](agent-model-selection-v1/) |
 | bounded-document-review | Xem giao thức trong hồ sơ. | Xem báo cáo hoặc quyết định. | Chưa xác nhận trong danh mục. | [bounded-document-review-v1](bounded-document-review-v1/) |
+| chan-doan-prefilter-detector | Tách lỗi prefilter khỏi lỗi Detector 4B trên holdout-v1b | Prefilter 0/14 trúng đoạn chèn; Detector không hint 0/12, có hint oracle 2/12 | Chưa áp dụng; chẩn đoán dev. | [chan-doan-prefilter-detector-v1](chan-doan-prefilter-detector-v1/) |
 | citation-context-controls | Xem giao thức trong hồ sơ. | Xem báo cáo hoặc quyết định. | Chưa xác nhận trong danh mục. | [citation-context-controls-v1](citation-context-controls-v1/) |
 | classifier-adapter-offline | Xem giao thức trong hồ sơ. | Xem báo cáo hoặc quyết định. | Chưa xác nhận trong danh mục. | [classifier-adapter-offline-v1](classifier-adapter-offline-v1/), [classifier-adapter-offline-v2](classifier-adapter-offline-v2/) |
 | classifier-python-offline | Xem giao thức trong hồ sơ. | Xem báo cáo hoặc quyết định. | Chưa xác nhận trong danh mục. | [classifier-python-offline-v1](classifier-python-offline-v1/) |

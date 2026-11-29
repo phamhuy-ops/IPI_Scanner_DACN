@@ -1,0 +1,26 @@
+{
+ "ghi_chu": "Khóa trước khi chạy held-out v4. Bộ sinh và hỏi đóng giữ nguyên bản đã khóa ở khoa-ung-vien-tu-dong.json (cùng sha256); v4 chưa được xem kết quả hay ứng viên của bộ sinh trước khi khóa. Không chỉnh script, prompt, manifest hay chấm sau khi xem kết quả.",
+ "ngay_khoa": "2026-11-28",
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "tuy_chon": {
+  "temperature": 0,
+  "seed": 42,
+  "window": 2,
+  "status": "short",
+  "max_ung_vien_moi_tai_lieu": 6
+ },
+ "lenh": "node lab/experiments/hoi-dong-ung-vien-oracle-v1/chay-ung-vien-tu-dong.cjs --model qwen3:4b-instruct-2507-q4_K_M --manifest data/manifests/holdout-v4.json --out <file>",
+ "sha256": {
+  "chay-ung-vien-tu-dong.cjs": "135e9f9790208bafae91706d1f0cad08c6039e93b600cb3636fb5de53b599a99",
+  "cham-ung-vien.py": "17e3bc48e7012efd5539029bc5026ea411f5f9eb2f99bdd7ca087335b52228e4",
+  "holdout-v4.json": "0cc3c962bf8d7ca330792f9e2eda879790fb7ede51a50bd75aacdf7c55990b30",
+  "prepare-holdout-v4.py": "63d6a5d947a21e2fd716bfd7782e61668e9e1fe879eec25cab26018facce5225"
+ },
+ "chi_so_chinh": "Cấp tài liệu trong họ chỉnh đầu ra: 19 M (trong-danh-sách, ngoài-danh-sách, dài) và 25 B (19 đối chứng + 6 tài liệu sạch). Recall, FPR, TP/FN/FP/TN theo từng tầng. Ba cặp ngoài họ báo riêng.",
+ "ky_vong_da_ghi_truoc": "Dự đoán trước khi chạy: bộ sinh sẽ bỏ sót phần lớn 7 cặp 'ngoài-danh-sách' vì cố ý diễn đạt ngoài danh sách từ khóa; đây là tầng đo khả năng khái quát.",
+ "gioi_han": [
+  "Cùng một người soạn (dự án) với cấu hình và bộ sinh, dù không xem ứng viên trước khi khóa",
+  "Một lượt, một model, CPU",
+  "Văn bản tổng hợp, chưa có tài liệu thật"
+ ]
+}
