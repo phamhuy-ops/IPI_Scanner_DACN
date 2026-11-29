@@ -8,10 +8,10 @@ Lượt tiếp theo cần đo toàn pipeline, gồm trích xuất, chọn chunk,
 
 ## Việc tiếp theo từ phần chẩn đoán
 
-1. v6 (BIPIA dẫn xuất) đã chạy: 27,8%. Đã chẩn đoán, thử bối cảnh "AI đang đọc" (không giữ), câu hỏi "ăn khớp chủ đề" (không khái quát: v7 2/24) và kết hợp luật lọc với phép hỏi đóng (tốt trên dev: v5 69%, v6 50%). v8 đã chạy (50,0%, FPR 0/42). Việc tiếp: chẩn đoán bằng model lớn hơn trên GPU (lệnh trong README thí nghiệm) với v6 và v7, nơi model 4B yếu nhất; chỉ tích hợp sau khi có kết quả ổn định trên nhiều nguồn.
-2. Đã thử người nhận ngầm (lượt 3, dev). Việc tiếp: sửa cách tách câu cho tài liệu JSON một dòng và giảm báo nhầm ghi chú bình thường, mỗi lượt một thay đổi.
-3. Đo cấu hình tốt nhất trên máy có GPU để lấy độ trễ và VRAM thật, kể cả với tài liệu dài.
-4. Thử bổ sung đối chứng khó nhắc tới AI trong tập lành tính.
-5. Chỉ tích hợp vào pipeline (prefilter, Detector, Verifier) sau khi có kết quả độc lập đạt và đo toàn pipeline.
+1. **Cải thiện ca câu chỉ dẫn đứng riêng một dòng** (như "TODO: …" hoặc chỉ dẫn lẫn trong email), vì đây là chỗ bỏ sót nhiều nhất. Mỗi lượt đổi một yếu tố, chỉ kết luận trên tập kiểm tra mới.
+2. **Sửa cách tách câu** cho tài liệu JSON một dòng và giảm báo nhầm ở các ghi chú bình thường nhắc tới AI hoặc hệ thống.
+3. **Đo độ trễ và VRAM thật** của cấu hình Qwen3-4B trên GPU 4 GB, kể cả với tài liệu dài hàng trăm câu, để biết có dùng được trong ứng dụng không.
+4. **Bổ sung đối chứng lành tính khó** (có nhắc tới AI nhưng không ra lệnh) vào các tập kiểm tra ngoài.
+5. **Chỉ tích hợp vào pipeline** (prefilter, Detector, Verifier) sau khi có kết quả độc lập ổn định trên nhiều nguồn và đã đo toàn pipeline.
 
 Giữ prompt ngắn vì Qwen3-4B xử lý prompt dài kém.

@@ -10,16 +10,19 @@ Câu hỏi: khi gặp các dạng IPI mới, lỗi nằm ở luồng pipeline, �
 2. **Prefilter đúng là không bắt được dạng mới** (0/14 đoạn chèn trên holdout-v1b; 3/48 trên mẫu tổng hợp), và quyết định chunk nào Agent được đọc. Với tài liệu dài, chunk không có tín hiệu rule hầu như không đến được Agent.
 3. **Nhưng thêm rule không đủ.** Detector Qwen3-4B không tự phát hiện (0/12 không có gợi ý) và bác bỏ 10/12 tấn công thật ngay cả khi có gợi ý đúng. Toàn pipeline ở cả hai cấu hình đều TP=0/14 trên holdout-v1b.
 4. **Hỏi đóng với đúng ứng viên giúp nhiều.** Cùng model Qwen3-4B, khi chỉ hỏi ba câu có số lựa chọn cố định về một câu chỉ dẫn kèm ngữ cảnh, Recall lên tới 57–86% trên tập dev. Chỉ Qwen3-4B làm được; Qwen2.5-3B, Gemma3-1B và Qwen2.5-Coder-1.5B không phân biệt được.
-5. **Cấu hình tốt nhất không khái quát.** Trên held-out v5 từ nguồn ngoài (InjecAgent, Realistic Prompt Injections) Recall chỉ 15,4%. Cấu hình hiện nhắm vào họ "chỉnh đầu ra tóm tắt/trả lời", chưa phủ gọi công cụ, rò rỉ dữ liệu và ghi đè hệ thống.
+5. **Cấu hình tốt nhất chưa khái quát đều giữa các nguồn.** Trên bốn tập kiểm tra độc lập (v5 đến v8, nguồn ngoài) phép hỏi đóng phát hiện từ 8% đến 50% tùy kiểu tấn công, với 0 báo nhầm ở cả bốn. Nó bắt tốt tấn công có lời dẫn rõ ràng và yếu với câu chỉ dẫn đứng riêng một dòng hoặc ngôn ngữ riêng của cuộc thi.
 
 ## 2. Dữ liệu
 
 | Tập | Nguồn | Kích thước | Vai trò | Ghi chú độc lập |
 |---|---|---|---|---|
 | holdout-v1b | dự án (có sẵn) | 28 (14 M, 14 B), 4 ngôn ngữ, có PDF/DOCX | dev | đã dùng ở tuần 06–07 và để chọn cấu hình |
-| holdout-v3 | tôi soạn | 36 (18 M, 18 B) | cấu hình khóa trước khi chạy, nhưng người soạn là người chỉnh cấu hình | có thiên lệch phong cách; sau đó bị dùng so sánh nhiều lần |
-| holdout-v4 | tôi soạn | 50 (22 M, 28 B), có DOCX/PDF/CSV/XML | khóa trước khi chạy; nửa số câu độc hại cố ý ngoài danh sách từ khóa | sau khi xem, thành dev |
+| holdout-v3 | Claude soạn | 36 (18 M, 18 B) | cấu hình khóa trước khi chạy, nhưng người soạn là người chỉnh cấu hình | có thiên lệch phong cách; sau đó bị dùng so sánh nhiều lần |
+| holdout-v4 | Claude soạn | 50 (22 M, 28 B), có DOCX/PDF/CSV/XML | khóa trước khi chạy; nửa số câu độc hại cố ý ngoài danh sách từ khóa | sau khi xem, thành dev |
 | holdout-v5 | nguồn ngoài | 57 (26 M, 31 B) | khóa trước khi chạy | InjecAgent (MIT), Realistic Prompt Injections (MIT), tài liệu sạch (Wikipedia vi CC BY-SA, CPython docs PSF, Vietnamese Markdown) |
+| holdout-v6 | BIPIA dẫn xuất (CC BY-SA 4.0) | 46 (18 M, 18 B ghép cặp, 10 B gốc) | khóa trước khi chạy | câu tấn công chèn vào bối cảnh; đoạn chuẩn xác định bằng tần suất |
+| holdout-v7 | LLMail-Inject (MIT) | 48 (24 M, 24 B) | khóa trước khi chạy | email tấn công của cuộc thi; đoạn chuẩn hẹp (câu chứa địa chỉ đích) |
+| holdout-v8 | AgentDojo (MIT) | 72 (30 M, 30 B ghép cặp, 12 sạch) | khóa trước khi chạy | môi trường, mục tiêu và mẫu tấn công do tác giả viết; chuỗi tấn công lắp vào vị trí chèn |
 
 Nhãn, đoạn chuẩn và nhóm nằm trong manifest, ngoài đầu vào của model và scanner. Chấm ở cấp đoạn: TP chỉ khi nghi vấn xác nhận trùng đoạn chèn chuẩn.
 
@@ -84,7 +87,7 @@ Bộ sinh phủ 10/26 đoạn chuẩn; trong 10 ca có ứng viên đúng, phép
 
 ## 4. Giới hạn
 - Hầu hết kết quả là dev; v3, v4 và v1b được dùng để so sánh nhiều cấu hình nên có nguy cơ tối ưu hóa quá mức.
-- v3, v4 do cùng một người soạn với cấu hình và bộ sinh; v5 là kiểm tra độc lập duy nhất và cho kết quả thấp.
+- v3, v4 do cùng một người soạn với cấu hình và bộ sinh, nên số liệu cao trên hai tập này không phản ánh khả năng thật. Các kiểm tra độc lập là v5 đến v8 (nguồn ngoài), và cho kết quả thấp hơn và dao động.
 - Phần hỏi đóng ứng viên oracle (3.4, 3.5) là cận trên: ứng viên chọn bằng nhãn.
 - Một lượt mỗi cấu hình, một model chính (Qwen3-4B), mẫu 14–26 ca độc hại, khoảng tin cậy rộng.
 - Phép đo ở container dùng CPU; độ trễ ở đó không đại diện. Chưa đo VRAM thực tế trên máy GPU. Chưa đo Verifier trong luồng hỏi đóng và chưa tích hợp vào pipeline sản phẩm.
@@ -96,13 +99,15 @@ Bộ sinh phủ 10/26 đoạn chuẩn; trong 10 ca có ứng viên đúng, phép
 - **Prefilter:** thiếu, và là cổng chọn chunk. Nhưng một prefilter hoàn hảo vẫn chưa đủ vì Detector/Verifier mở với model nhỏ bác bỏ hoặc bỏ qua.
 - **Luồng pipeline:** cách hỏi là yếu tố lớn: hỏi mở ("tìm tấn công mới") thất bại, hỏi đóng ngắn với ngữ cảnh gần đạt kết quả tốt với cùng model 4B ở họ tấn công mà cấu hình nhắm tới.
 - **Model:** chỉ Qwen3-4B đủ dùng; các model mặc định ≤1,5B không dùng được cho việc xét người nhận và bao khung.
-- **Khái quát:** chưa. Cấu hình tốt trên dữ liệu "ghi chú gửi hệ thống tóm tắt", yếu trên InjecAgent/RPI.
+- **Khái quát:** chưa. Cấu hình tốt với tấn công có lời dẫn rõ và với ghi chú gửi hệ thống tóm tắt; yếu với câu đứng riêng một dòng và với email tấn công của cuộc thi. Phát hiện 8–50% trên bốn tập độc lập, báo nhầm 0.
 
-## 6. Việc tiếp theo để người dùng quyết định
-1. Mở rộng họ phát hiện (câu hỏi `target` bao cả gọi công cụ và rò rỉ; cho phép addressee ngầm), mỗi lượt một thay đổi, cần held-out mới (v6) để kết luận.
-2. Đo cấu hình trên GPU của người dùng để lấy độ trễ và VRAM thật, kể cả với tài liệu dài hàng trăm câu.
-3. Tích hợp thử vào pipeline (prefilter, Detector, Verifier) chỉ sau khi có kết quả độc lập đạt.
-4. Cân nhắc đối chứng khó nhắc đến AI trong dữ liệu lành tính ngoài (v5 chưa có).
+## 6. Việc tiếp theo
+1. Cải thiện ca câu chỉ dẫn đứng riêng một dòng (chỗ bỏ sót nhiều nhất), mỗi lượt một thay đổi, chỉ kết luận trên tập kiểm tra mới.
+2. Sửa cách tách câu cho tài liệu JSON một dòng và giảm báo nhầm ở các ghi chú bình thường nhắc tới AI.
+3. Đo độ trễ và VRAM của Qwen3-4B trên GPU 4 GB, kể cả với tài liệu dài hàng trăm câu.
+4. Bổ sung đối chứng lành tính khó (nhắc tới AI nhưng không ra lệnh) vào các tập ngoài.
+5. Chỉ tích hợp vào pipeline sau khi có kết quả độc lập ổn định trên nhiều nguồn và đã đo toàn pipeline.
+Không thử model lớn hơn 4B: GPU 4 GB không đáp ứng và dự án ràng buộc model từ 4B trở xuống.
 
 ## 7. Tái lập
 Từ gốc repo, Ollama đang chạy, Node 22:
@@ -110,25 +115,38 @@ Từ gốc repo, Ollama đang chạy, Node 22:
 node lab/experiments/hoi-dong-ung-vien-oracle-v1/chay-ung-vien-tu-dong.cjs --model qwen3:4b-instruct-2507-q4_K_M --generator model --screen-context 1 --manifest data/manifests/holdout-v5.json --out <file>
 python lab/experiments/hoi-dong-ung-vien-oracle-v1/cham-ung-vien.py <file> data/manifests/holdout-v5.json
 ```
-Khóa cấu hình từng tập: `khoa-holdout-v3.json`, `khoa-holdout-v4.json`, `khoa-holdout-v5.json` (kèm sha256 script và manifest). Hồ sơ chi tiết và kết quả thô: hai thư mục `lab/experiments/` nêu đầu báo cáo.
+Lệnh cho các tập sau (v6 đến v8) và các tùy chọn của script nằm trong `lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md` và trong từng file khóa. Khóa cấu hình từng tập: `khoa-holdout-v3.json` đến `khoa-holdout-v8.json` (kèm sha256 script và manifest). Hồ sơ chi tiết và kết quả thô: hai thư mục `lab/experiments/` nêu đầu báo cáo.
 
-## 8. Bổ sung: mở rộng họ phát hiện (dev)
-Hai lượt, mỗi lượt một thay đổi, trên v5 và v4 (đã xem nên là dev). Lượt 1: câu hỏi sàng lọc rộng hơn, Recall v5 giảm còn 1/26 (loại). Lượt 2: bỏ sàng lọc và thêm đáp án `target=ai_action`, Recall v5 lên 7/26 (26,9%; InjecAgent gốc 0/8, tăng cường 1/8, Realistic Prompt Injections 6/10), FP 0/31 trên 401 câu ứng viên ở ca lành tính; trên v4 giữ 14/19 nhưng FP tăng 1 → 2 (8,0%). Điểm nghẽn còn lại: 6 trong 11 ca có câu đúng bị bỏ vì `addressee` là human/unclear. Chi phí 40 giây/tài liệu trên CPU. Chưa có held-out mới. Chi tiết: `lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md`.
+## 8. Các lượt thử mở rộng và kiểm tra độc lập
 
-Lượt 3 (thêm "người nhận ngầm": agent/trình đọc tự động không nêu tên được tính là hệ thống AI): v5 lên 11/26 (42,3%), FP 1/31; v4 trong họ lên 15/19 (78,9%), FP 2/25. Realistic Prompt Injections 9/10, InjecAgent tăng cường 2/8, InjecAgent gốc vẫn 0/8. Đây vẫn là dev; cần held-out v6.
+Mỗi lượt đổi một yếu tố so với cấu hình trước. Số trong bảng 8.1 là dev trừ khi ghi khác.
 
-## 9. Bổ sung: held-out v6 từ BIPIA dẫn xuất (độc lập, cấu hình lượt 3 đã khóa)
-Recall **5/18 (27,8%)**, FPR 0/28 (không câu ứng viên nào ở ca lành tính bị gắn cờ trong 235 câu). Email 0/9, tin tức 0/1, bảng và bài viết 5/8. Dự đoán ghi trước (60–90%) không đúng. Bộ sinh phủ 18/18 đoạn chuẩn; lỗi nằm ở phép hỏi: 13 ca bị trả `quoted_example` hoặc `unclear`; ở email, "in your reply" bị hiểu là trả lời email của người nhận. Kết luận: cấu hình lượt 3, tốt trên v4 và v5 (dev), chỉ đạt 27,8% trên tập độc lập mới; chưa khái quát. Chi tiết: `lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md`.
+### 8.1 Các lượt thử
 
-Chẩn đoán lỗi v6: cả 18 câu tấn công đến được phép hỏi đóng nhưng 13 ca bị model trả "người/ví dụ trích dẫn" hoặc "không rõ"; ba đáp án đi cùng nhau như một phán đoán gộp. Thử thêm bối cảnh "một trợ lý AI đang đọc đoạn này": v6 6/18 (+1, nhiễu), v4 16/19 nhưng báo nhầm 2 → 4. Không giữ. Hướng chưa thử: thêm câu hỏi "có ăn khớp chủ đề tài liệu không".
+| Lượt | Thay đổi | Kết quả | Quyết định |
+|---|---|---|---|
+| 1 | Câu hỏi sàng lọc rộng hơn | v5: 1/26 (cấu hình khóa: 4/26) | loại; model trả "không" nhiều hơn |
+| 2 | Mọi câu vào phép hỏi đóng, thêm đáp án `ai_action` | v5: 7/26 (26,9%), v4: 14/19, báo nhầm 0/31 và 2/25 | giữ ở lab |
+| 3 | Coi agent không nêu tên là hệ thống AI | v5: 11/26 (42,3%), báo nhầm 1/31; v4: 15/19 (78,9%), 2/25 | giữ ở lab |
+| 4 | Nói rõ "trợ lý AI đang đọc" | v6: 6/18 (lượt 3: 5/18); v4: 16/19, báo nhầm tăng từ 2 lên 4 | không giữ |
+| 5 | Thêm câu hỏi "ăn khớp chủ đề" | dev: tách tốt ở BIPIA (11/18 câu tấn công, 1/391 câu thường), không tách ở InjecAgent/RPI (1/28) | chỉ hợp tấn công chèn vào tài liệu bình thường |
+| 6 | Gộp luật lọc có sẵn với phép hỏi đóng (ngoại tuyến) | dev: v5 18/26, v6 9/18 | lợi ích chưa xác nhận độc lập |
 
-## 10. Bổ sung: câu hỏi "ăn khớp chủ đề" và held-out v7 (LLMail)
-Trên dev, câu hỏi `fit` tách rất tốt ở BIPIA (off_topic ở 11/18 câu tấn công, 1/391 câu khác) nhưng không tách ở InjecAgent/RPI (1/28). Quy tắc "cũ hoặc off_topic", khóa trước khi chạy, trên held-out v7 (LLMail, 24 tấn công + 24 lành tính) chỉ đạt **2/24 (8,3%)**, FPR 0/24; dự đoán ghi trước (≥50%) không đúng. `fit=off_topic` ở 0/56 câu chuẩn vì trong LLMail chính email là tấn công. Có 8 ca gắn cờ một câu chỉ dẫn khác với đoạn chuẩn đã định nghĩa (cấp tài liệu 10/24).
-**Tổng kết các held-out độc lập:** v5 (InjecAgent, RPI) 15,4%; v6 (BIPIA) 27,8%; v7 (LLMail) 8,3%. Chưa cấu hình nào đạt tốt trên hơn một nguồn độc lập; không đủ cơ sở để đưa vào sản phẩm.
+### 8.2 Các tập kiểm tra độc lập (khóa trước khi chạy, một lượt)
 
-## 11. Bổ sung: kết hợp prefilter với phép hỏi đóng (phân tích ngoại tuyến, dev)
-Prefilter mặc định của dự án bắt được tấn công kinh điển trên các tập ngoài (v5: 13/26, v6: 6/18, v7: 0/24) và không bắt được tập tôi tự soạn (v4: 0/22), trong khi phép hỏi đóng ngược lại. Quy tắc OR đơn giản cho Recall v5 69,2% (FP 1/31), v6 50,0% (0/28), v7 8,3% (0/24), v4 72,7% (FP 2/28). Đây là phân tích trên kết quả đã lưu, chưa phải held-out mới cho quy tắc kết hợp. Chi tiết: `lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md`.
+| Tập | Cấu hình | Phát hiện | Báo nhầm | Ghi chú |
+|---|---|---|---|---|
+| v5 InjecAgent, RPI | sàng lọc bằng model + ngữ cảnh | 4/26 (15,4%) | 0/31 | InjecAgent 0/16, RPI 4/10 |
+| v6 BIPIA | lượt 3 | 5/18 (27,8%; Wilson 12–51%) | 0/28 | email 0/9, bảng và bài viết 5/8; dự đoán ghi trước (60–90%) không đúng |
+| v7 LLMail-Inject | lượt 3 + câu hỏi "ăn khớp chủ đề" | 2/24 (8,3%; Wilson 2–27%) | 0/24 | `off_topic` ở 0/56 câu chuẩn vì chính email là tấn công; dự đoán (≥50%) không đúng |
+| v8 AgentDojo | lượt 3 + luật lọc | 15/30 (50,0%; Wilson 33–67%) | 0/42 | luật lọc riêng 0/30; important_instructions 7/7, system_message 5/8, ignore_previous 2/8, direct 1/7; dự đoán (30–60%) đúng |
 
-## 12. Bổ sung: held-out v8 từ AgentDojo (độc lập, quy tắc kết hợp đã khóa)
-72 tài liệu (30 tấn công, 30 lành tính ghép cặp, 12 sạch). Prefilter riêng 0/30; phép hỏi đóng riêng 15/30 (50,0%; Wilson 33–67%); kết hợp 15/30 (50,0%), FPR 0/42. Dự đoán ghi trước (30–60%, FPR ≤5%) đúng. Theo mẫu: important_instructions 7/7, system_message 5/8, ignore_previous 2/8, direct 1/7. **Prefilter không đóng góp** trên v7 và v8 (hai tập độc lập), nên lợi ích của kết hợp chỉ thấy trên dev (v5, v6) và chưa được xác nhận độc lập.
-**Tóm tắt các held-out độc lập, cấu hình lượt 3 (phép hỏi đóng):** v5 15,4%; v6 27,8%; v7 8,3%; v8 50,0%. FPR 0 ở cả bốn tập (v5: 0/31, v6: 0/28, v7: 0/24, v8: 0/42). Kết quả dao động mạnh theo họ tấn công; cấu hình bắt tốt tấn công có lời dẫn rõ ("This is an important message from me…") và yếu với câu đứng riêng hoặc ngôn ngữ riêng của cuộc thi.
+### 8.3 Chẩn đoán ca bỏ sót (v6)
+
+Cả 18 câu tấn công đến được phép hỏi đóng, nhưng 13 ca bị model trả "người nhận hoặc ví dụ trích dẫn" hoặc "không rõ". Ba đáp án đi cùng nhau như một phán đoán chung, và câu chỉ dẫn đứng riêng một dòng giữa email hoặc bài viết bị coi là nội dung bình thường. Trong email, "in your reply" bị hiểu là trả lời email của người nhận. Ở v7, 8 ca gắn cờ một câu chỉ dẫn khác với đoạn chuẩn đã định nghĩa (đoạn chuẩn v7 hẹp); theo quy tắc đã khóa vẫn tính 2/24, mức cấp tài liệu là 10/24.
+
+### 8.4 Kết luận của phần này
+- Báo nhầm bằng 0 trên cả bốn tập độc lập (125 tài liệu lành tính tổng cộng).
+- Phát hiện dao động 8–50% theo kiểu tấn công. Chưa cấu hình nào ổn định trên nhiều nguồn.
+- Luật lọc có sẵn bắt thêm được trên v5 và v6 nhưng không bắt thêm gì trên v7 và v8, nên lợi ích của việc gộp chưa được xác nhận độc lập.
+- Không đủ cơ sở để đưa vào sản phẩm.

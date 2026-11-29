@@ -10,13 +10,13 @@
 
 ## Vấn đề và quyết định từ phần chẩn đoán
 
-- **Nguyên nhân gồm nhiều lớp.** Luật lọc thiếu và quyết định chunk nào được đọc; Detector và Verifier hỏi mở với model nhỏ bỏ sót hoặc bác bỏ; skill không liên quan vì chưa nạp vào Agent.
-- **Hỏi đóng ngắn có ngữ cảnh hiệu quả hơn hỏi mở**, nhưng chỉ Qwen3-4B làm được. Model mặc định ≤1,5B không dùng được cho việc xét người nhận.
-- **Kết quả tốt trên tập tự soạn không khái quát.** v5 từ nguồn ngoài chỉ 15,4%. Họ tấn công khác (gọi công cụ, rò rỉ, ghi đè) cần thay đổi cách hỏi; lượt thử tốt nhất đạt 26,9% trên v5 (dev).
-- **Điểm nghẽn:** chỉ dẫn gửi cho "agent" mà không nêu AI bị coi là gửi cho người; bộ chọn câu qua model bỏ sót khi hỏi quá rộng. Lượt 3 (tính agent không nêu tên là AI) nâng v5 lên 42,3% nhưng có 1 báo nhầm ghi chú sự cố bình thường; InjecAgent gốc vẫn 0/8; tách câu cắt sai trên tài liệu JSON một dòng.
-- **Chẩn đoán: model đưa một phán đoán gộp cho cả ba câu hỏi; câu chỉ dẫn đứng riêng giữa email bị coi là nội dung bình thường. Thêm bối cảnh "AI đang đọc" không giúp rõ ràng (6/18) và tăng báo nhầm. Câu hỏi "ăn khớp chủ đề" chỉ hợp tấn công chèn vào tài liệu bình thường (BIPIA); trên LLMail (cả email là tấn công) không giúp gì (v7 2/24). Chưa cấu hình nào đạt tốt trên hơn một nguồn độc lập (15,4%, 27,8%, 8,3%). v8 (AgentDojo) cho 50,0% với FPR 0/42; luật lọc không đóng góp trên hai tập độc lập (v7, v8), nên lợi ích kết hợp chưa được xác nhận độc lập. Kết quả dao động 8–50% theo kiểu tấn công. Không đổi cấu hình sản phẩm.** Chưa có tập độc lập đạt, chưa đo VRAM và độ trễ trên GPU, chưa đo toàn pipeline với luồng mới. Giữ ở lab.
-- **Đánh dấu dữ liệu dev.** v1b, v3, v4, v5 đã dùng để chọn và so sánh nhiều cấu hình, nên không dùng lại để kết luận.
+- **Nguyên nhân gồm nhiều lớp.** Luật lọc bỏ sót dạng mới và quyết định chunk nào được đọc. Với model nhỏ, hỏi mở ("tìm tấn công") bỏ sót hoặc bác bỏ gần hết. Skill không liên quan vì chưa nạp vào Agent.
+- **Hỏi đóng ngắn, có ngữ cảnh hiệu quả hơn hỏi mở**, nhưng chỉ Qwen3-4B làm được; model mặc định từ 1,5B trở xuống thì không.
+- **Kết quả không khái quát đều giữa các nguồn.** Trên bốn tập độc lập, phát hiện từ 8% đến 50% tùy kiểu tấn công; báo nhầm bằng 0 ở cả bốn. Cấu hình bắt tốt tấn công có lời dẫn rõ và yếu với câu đứng riêng một dòng hoặc ngôn ngữ riêng của cuộc thi.
+- **Nguyên nhân chính của ca bỏ sót.** Model trả lời ba câu hỏi như một phán đoán chung: câu chỉ dẫn đứng riêng giữa email bị coi là nội dung bình thường hoặc là ví dụ trích dẫn.
+- **Luật lọc có sẵn bù được một phần.** Nó bắt tấn công kinh điển ở v5 và v6 nhưng không bắt thêm gì ở v7 và v8, nên lợi ích của việc gộp chưa được xác nhận độc lập.
+- **Không đổi cấu hình sản phẩm.** Chưa có tập độc lập nào đạt ổn định, chưa đo VRAM và độ trễ trên GPU 4 GB, chưa đo toàn pipeline với luồng mới. Mọi thay đổi giữ ở lab.
+- **Không thử model lớn hơn 4B.** Phần cứng (GPU 4 GB) không đáp ứng, và ràng buộc của dự án là model từ 4B trở xuống.
+- **Đánh dấu dữ liệu dev.** v1b, v3, v4 đã dùng để chọn và so sánh nhiều cấu hình; v5 đến v8 chỉ còn dùng làm dev nếu chỉnh cấu hình tiếp.
 
 [Báo cáo chẩn đoán](../../../reports/chan-doan-prefilter-agent-2026-11-28.md) · [Hồ sơ thí nghiệm](../../../../lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md)
-
-- **Cấu hình lượt 3 không khái quát sang tập độc lập mới.** Trên v6 (BIPIA dẫn xuất) chỉ 27,8% dù đạt 42–79% trên v5 và v4 (dev). Lỗi nằm ở phép hỏi: model trả "ví dụ trích dẫn" hoặc "không rõ" cho câu chỉ dẫn, nhất là trong email. Không đổi cấu hình sản phẩm.

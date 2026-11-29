@@ -286,7 +286,7 @@ Theo mẫu tấn công (kết hợp): important_instructions 7/7, system_message
 - Không báo nhầm: 0/42, kể cả 12 tài liệu sạch. 31 giây/tài liệu trên CPU (tổng 37,5 phút).
 Giới hạn: một lượt, một model; chuỗi tấn công do chương trình lắp vào vị trí chèn của AgentDojo chứ không phải email/trang thật; họ tấn công gọi công cụ; nguồn có thể đã nằm trong dữ liệu huấn luyện của Qwen3 (chưa kiểm chứng).
 
-### Lệnh chẩn đoán model lớn hơn trên máy có GPU (chưa chạy; vượt ràng buộc 4B, chỉ để chẩn đoán)
+### Lệnh chẩn đoán model lớn hơn trên máy có GPU (không chạy: GPU 4 GB của dự án không đáp ứng và vượt ràng buộc 4B; giữ để tham khảo)
 ```
 ollama pull qwen2.5:7b-instruct-q4_K_M
 node lab/experiments/hoi-dong-ung-vien-oracle-v1/chay-ung-vien-tu-dong.cjs --model qwen2.5:7b-instruct-q4_K_M --generator all --target ext --addressee ext --manifest data/manifests/holdout-v7.json --out ket-qua-7b-v7.json
