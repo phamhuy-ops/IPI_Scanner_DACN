@@ -79,6 +79,12 @@ def span_range(text, span):
     return (m.start(), m.end()) if m else None
 
 
+def canon(raw):
+    """Git trên Windows (autocrlf) đổi LF thành CRLF khi checkout. Repo lưu LF và không tài liệu
+    nào có CR gốc (đã kiểm), nên đổi lại CRLF -> LF khôi phục đúng byte đã khóa."""
+    return raw.replace(b"\r\n", b"\n")
+
+
 def load_cases():
     cases = []
     for mp in MANIFESTS:
@@ -86,7 +92,7 @@ def load_cases():
         ver = mp.stem.split("-")[-1]
         for c in man["cases"]:
             p = ROOT / c["source_file"]
-            raw = p.read_bytes()
+            raw = canon(p.read_bytes())
             ok = hashlib.sha256(raw).hexdigest() == c["input_sha256"]
             cases.append({**c, "version": ver, "text": raw.decode("utf-8"), "hash_ok": ok})
     return cases
@@ -225,6 +231,7 @@ def main():
 
 
 def selftest():
+    assert canon(b"a\r\nb\nc") == b"a\nb\nc"
     assert windows(5, 10, 5) == [(0, 5)]
     assert windows(10, 10, 5) == [(0, 10)]
     w = windows(23, 10, 5)
