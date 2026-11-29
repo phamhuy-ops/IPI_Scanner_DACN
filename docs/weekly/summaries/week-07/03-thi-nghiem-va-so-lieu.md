@@ -29,3 +29,5 @@ Giới hạn: một lượt, một model chính (Qwen3-4B), chạy CPU, mẫu nh
 - **Lượt 4 (nói rõ "trợ lý AI đang đọc", dev).** v6 6/18 (lượt 3: 5/18), v4 16/19 nhưng báo nhầm 4/25 (lượt 3: 2/25). Không giữ.
 
 - **Lượt 5, câu hỏi "ăn khớp chủ đề" và held-out v7 từ LLMail (khóa trước khi chạy).** Trên dev, off_topic có ở 11/18 câu tấn công BIPIA nhưng chỉ 1/28 ở InjecAgent/RPI. Trên v7: 2/24 (8,3%; Wilson 2–27%), FPR 0/24; dự đoán ghi trước (≥50%) không đúng. Cấp tài liệu có 10/24 gắn cờ một câu chỉ dẫn khác đoạn chuẩn đã định nghĩa. Các held-out độc lập: v5 15,4%, v6 27,8%, v7 8,3%.
+
+- **Kết hợp luật lọc và phép hỏi đóng (ngoại tuyến, dev).** Luật lọc riêng: v5 13/26, v6 6/18, v7 0/24, v4 0/22. Kết hợp: v5 18/26 (69,2%; FP 1/31), v6 9/18 (50,0%; FP 0/28), v7 2/24 (8,3%), v4 16/22 (72,7%; FP 2/28).

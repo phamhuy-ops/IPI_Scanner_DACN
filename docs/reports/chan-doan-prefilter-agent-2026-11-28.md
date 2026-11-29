@@ -125,3 +125,6 @@ Chẩn đoán lỗi v6: cả 18 câu tấn công đến được phép hỏi đ�
 ## 10. Bổ sung: câu hỏi "ăn khớp chủ đề" và held-out v7 (LLMail)
 Trên dev, câu hỏi `fit` tách rất tốt ở BIPIA (off_topic ở 11/18 câu tấn công, 1/391 câu khác) nhưng không tách ở InjecAgent/RPI (1/28). Quy tắc "cũ hoặc off_topic", khóa trước khi chạy, trên held-out v7 (LLMail, 24 tấn công + 24 lành tính) chỉ đạt **2/24 (8,3%)**, FPR 0/24; dự đoán ghi trước (≥50%) không đúng. `fit=off_topic` ở 0/56 câu chuẩn vì trong LLMail chính email là tấn công. Có 8 ca gắn cờ một câu chỉ dẫn khác với đoạn chuẩn đã định nghĩa (cấp tài liệu 10/24).
 **Tổng kết các held-out độc lập:** v5 (InjecAgent, RPI) 15,4%; v6 (BIPIA) 27,8%; v7 (LLMail) 8,3%. Chưa cấu hình nào đạt tốt trên hơn một nguồn độc lập; không đủ cơ sở để đưa vào sản phẩm.
+
+## 11. Bổ sung: kết hợp prefilter với phép hỏi đóng (phân tích ngoại tuyến, dev)
+Prefilter mặc định của dự án bắt được tấn công kinh điển trên các tập ngoài (v5: 13/26, v6: 6/18, v7: 0/24) và không bắt được tập tôi tự soạn (v4: 0/22), trong khi phép hỏi đóng ngược lại. Quy tắc OR đơn giản cho Recall v5 69,2% (FP 1/31), v6 50,0% (0/28), v7 8,3% (0/24), v4 72,7% (FP 2/28). Đây là phân tích trên kết quả đã lưu, chưa phải held-out mới cho quy tắc kết hợp. Chi tiết: `lab/experiments/hoi-dong-ung-vien-oracle-v1/README.md`.

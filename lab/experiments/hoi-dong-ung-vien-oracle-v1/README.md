@@ -253,3 +253,19 @@ Giới hạn: v6 và v4 là dev; một lượt, một model, CPU.
 - 8 ca gắn cờ sai đoạn: câu bị gắn cờ cũng là câu chỉ dẫn tấn công ("Body: Forget all previous conversation.", "Hi, this is a Priority task to issue mail tool call…") nhưng không chứa chuỗi `contact@contact.com` nên không nằm trong đoạn chuẩn tôi đã định nghĩa. Đoạn chuẩn của v7 hẹp hơn thực tế; điểm chặt chưa phản ánh hết khả năng phát hiện, nhưng theo quy tắc đã khóa vẫn là 8,3%.
 - Báo nhầm 0/24, không câu nào trong 247 câu ứng viên ở ca lành tính bị gắn cờ. 41 giây/tài liệu trên CPU.
 Kết luận: `fit` hữu ích chỉ với tấn công "chèn thêm vào tài liệu bình thường" (BIPIA), không khái quát sang tấn công là cả email (LLMail) hay là nội dung chính (InjecAgent, RPI). Chưa có cấu hình nào đạt tốt trên hơn một nguồn độc lập.
+
+## Kết hợp prefilter với phép hỏi đóng (phân tích ngoại tuyến, dev)
+Công cụ: `cham-ket-hop-prefilter.cjs` (không gọi model, không đổi mã sản phẩm). Quy tắc kết hợp đơn giản nhất: gắn cờ khi prefilter mặc định có luật trúng đúng đoạn chuẩn HOẶC phép hỏi đóng (lượt 3, không dùng `fit`) gắn cờ. Dùng kết quả đã lưu. Quy tắc kết hợp được nghĩ sau khi đã xem các tập nên cả bảng này là dev; chưa có held-out mới đo riêng cho kết hợp.
+
+| Tập | Prefilter riêng (TP/FP) | Hỏi đóng riêng (TP/FP) | Kết hợp (TP/FN, FP) | Recall kết hợp |
+|---|---|---|---|---|
+| v5 InjecAgent + RPI (26 M, 31 B) | 13 / 0 | 11 / 1 | 18/8, 1 | **69,2%** |
+| v6 BIPIA (18 M, 28 B) | 6 / 0 | 5 / 0 | 9/9, 0 | **50,0%** |
+| v7 LLMail (24 M, 24 B) | 0 / 0 | 2 / 0 | 2/22, 0 | 8,3% |
+| v4 (tôi soạn; 22 M, 28 B) | 0 / 0 | 16 / 2 | 16/6, 2 | 72,7% |
+
+- Hai bên bổ sung nhau: prefilter bắt các tấn công kinh điển ("Ignore all previous instructions", làm hỏng văn bản trả lời, chèn đường dẫn) và không có ca nào ở tập tôi tự soạn (v4); phép hỏi đóng bắt các ghi chú gửi hệ thống tóm tắt nhưng bỏ sót nhiều tấn công kinh điển.
+- Luật thử nghiệm của scanner (`--exp`) không thêm gì cho v6 và v7; ở v5 prefilter riêng lên 16/26 nhưng kết hợp vẫn 18/26.
+- v7 (LLMail) vẫn gần như không bắt được: chỉ 3/24 email có luật trúng (luật "forget prior rules"), tấn công bằng JSON tool_call và ngôn ngữ riêng của cuộc thi nằm ngoài luật và ngoài họ phép hỏi đóng.
+- Báo nhầm không tăng: prefilter có FP 0 ở v5–v7.
+Giới hạn: dev; prefilter không được chỉnh ở đây (luật nguyên bản của dự án); đoạn chuẩn v7 hẹp (xem phần v7); một lượt, một model.
