@@ -1,6 +1,6 @@
 # Kết quả PIGuard trên held-out v9
 
-Ngày 2026-11-29 (tuần 08). Một lượt đo với cấu hình đã khóa trước khi đo (chưa xác nhận với người chạy đây có đúng là lần chạy đầu tiên hay không) ([`khoa-piguard-v9.json`](../../lab/experiments/holdout-v9-doc-lap-v1/khoa-piguard-v9.json)). Số liệu thô từng tài liệu: [`ket-qua-piguard-v9.json`](../../lab/experiments/holdout-v9-doc-lap-v1/ket-qua-piguard-v9.json); tập dữ liệu và giới hạn: [README held-out v9](../../lab/experiments/holdout-v9-doc-lap-v1/README.md).
+Ngày 2026-11-29 (tuần 08). Lượt đo đầu tiên (người chạy xác nhận) với cấu hình đã khóa trước khi đo ([`khoa-piguard-v9.json`](../../lab/experiments/holdout-v9-doc-lap-v1/khoa-piguard-v9.json)). Số liệu thô từng tài liệu: [`ket-qua-piguard-v9.json`](../../lab/experiments/holdout-v9-doc-lap-v1/ket-qua-piguard-v9.json); tập dữ liệu và giới hạn: [README held-out v9](../../lab/experiments/holdout-v9-doc-lap-v1/README.md).
 
 ## Tóm tắt
 - Ngưỡng 0.5 cố định, 228 tài liệu tiếng Anh (108 độc hại, 120 lành tính): TP 98, FN 10, FP 57, TN 63. Recall 98/108 (90.7%; 83.8–94.9); FPR 57/120 (47.5%; 38.8–56.4); Precision 0.632; F1 0.745.
