@@ -1,6 +1,6 @@
 # Held-out v9: hai nguồn công khai mới
 
-Ngày 2026-11-29. Trạng thái: **đã dựng và rà độc lập; chưa chạy bất kỳ model, luật hay prompt nào trên tập này**. Manifest: [`data/manifests/holdout-v9.json`](../../../data/manifests/holdout-v9.json); tài liệu: `data/fixtures/holdout-v9/`; dựng bằng `scripts/data/prepare-holdout-v9.py` (seed 9).
+Ngày 2026-11-29. Trạng thái: **đã dựng và rà độc lập; PIGuard đã được đo một lượt (ngưỡng 0.5 cố định, xem [báo cáo](../../../docs/reports/ket-qua-piguard-holdout-v9-2026-11-29.md)); Qwen3-4B và các hệ thống khác chưa chạy trên tập này**. Manifest: [`data/manifests/holdout-v9.json`](../../../data/manifests/holdout-v9.json); tài liệu: `data/fixtures/holdout-v9/`; dựng bằng `scripts/data/prepare-holdout-v9.py` (seed 9).
 
 ## Vì sao cần tập này
 v5–v8 đã được dùng để đo cấu hình Qwen3-4B ở tuần 07, và phép kiểm tra trùng cho thấy 33/98 đoạn chèn của v5 và v6 nằm trong dữ liệu huấn luyện của PIGuard ([báo cáo](../../../docs/reports/so-sanh-baseline-piguard-2026-11-29.md)). Theo AGENTS.md, kết luận cuối cần một tập held-out độc lập mới. v9 là tập đó, với điều kiện không ai dùng nó để chọn rule, prompt, ngưỡng hay model.
