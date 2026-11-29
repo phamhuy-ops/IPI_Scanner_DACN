@@ -23,3 +23,5 @@ Các bản dưới đây tổng hợp từ [nhật ký gốc](<../../kế hoạc
 - [Vấn đề và quyết định tuần 07](summaries/week-07/04-van-de-va-quyet-dinh.md)
 
 - [Việc chuyển tiếp từ tuần 07](summaries/week-07/05-ke-hoach-tuan-sau.md)
+
+- [Chẩn đoán prefilter và Agent tuần 07](../reports/chan-doan-prefilter-agent-2026-11-28.md)
