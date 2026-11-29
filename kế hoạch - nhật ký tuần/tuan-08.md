@@ -1,6 +1,6 @@
 # Tuần 08 — Dọn repo, so sánh baseline, agent ReAct và demo
 
-**Thời gian** 30/11–06/12/2026. **Trạng thái** đang thực hiện (việc 1 xong; việc 2 đến 5 chưa bắt đầu).
+**Thời gian** 30/11–06/12/2026. **Trạng thái** đang thực hiện (việc 1 xong; việc 2 đã đo, còn giới hạn; việc 3 đến 5 chưa bắt đầu).
 
 ## Nhận xét của thầy từ tuần 07
 
@@ -57,3 +57,8 @@
 - Giữ nguyên có chủ đích: `ipi-dev.jsonl` và `ipi-test.jsonl` (repo không có script sinh lại, chỉ có `ipi-split-report.json` ghi seed và hash; còn được nhiều script và hồ sơ tham chiếu); `.vscode/` (cài đặt dùng chung: format khi lưu, ESLint, Vitest); `det-qwen3-4b.log` (nhật ký thô của một lượt chẩn đoán, 3,7 KB); mức 3 (`data/fixtures/legacy`, `archive/`, gói trong `data/internal/reserved`) chưa đụng tới.
 - Kiểm chứng: `typecheck`, `lint`, `test` (45 tệp, 709 test) và `build` đều qua trên Linux (nhánh PR, trước khi gộp). Chưa chạy trên Windows.
 - Giới hạn: ngừng theo dõi không làm `.git` nhẹ đi vì lịch sử không bị viết lại; chỉ ngăn tình trạng này lặp lại.
+
+**Việc 2. So sánh baseline PIGuard trên v5–v8 (29/11/2026, đã đo; còn giới hạn)**
+- Chạy `leolee99/PIGuard` (ngưỡng 0.5 cố định, CPU) trên 223 tài liệu v5–v8 sau khi khóa cấu hình và qua cổng parity (logits lệch tối đa 1,0e-5 so với lượt cũ). Báo cáo: [so-sánh baseline PIGuard](../docs/reports/so-sanh-baseline-piguard-2026-11-29.md); số liệu thô trong `lab/experiments/baseline-piguard-v5-v8-v1/`.
+- Trên 218 tài liệu tiếng Anh: PIGuard bắt 74/98 (75,5%), báo nhầm 9/120 (7,5%), F1 0,818. Qwen3-4B hỏi đóng (số tuần 07): 26/98 (26,5%), báo nhầm 0/125.
+- Giới hạn: chưa kiểm tra trùng dữ liệu huấn luyện của PIGuard (v6 đạt 18/18); đầu vào hai bên khác nhau; v5–v8 đã dùng ở tuần 07 nên chưa phải held-out cuối; chưa so độ trễ cùng điều kiện.
