@@ -1,6 +1,6 @@
 # Tuần 08 — Dọn repo, so sánh baseline, agent ReAct và demo
 
-**Thời gian** 30/11–06/12/2026. **Trạng thái** kế hoạch, chưa bắt đầu.
+**Thời gian** 30/11–06/12/2026. **Trạng thái** đang thực hiện (việc 1 xong; việc 2 đến 5 chưa bắt đầu).
 
 ## Nhận xét của thầy từ tuần 07
 
@@ -51,4 +51,9 @@
 
 ## Việc đã làm
 
-Chưa có. Cập nhật vào cuối tuần.
+**Việc 1. Dọn repo và `.gitignore` (29/11/2026, xong phần cần thiết)**
+- Bổ sung `.gitignore` cho tệp cục bộ ở gốc repo (`/*.patch`, `/chay-*.cjs`, `/ket-qua-*.json`), `*.log`, `.DS_Store`, `Thumbs.db`, `.vscode/`. Các luật neo ở gốc nên không chặn `ket-qua-*.json` trong `lab/experiments/`.
+- Ngừng theo dõi `data/external/malmasabi-bipia-gpt/raw/dataset_for_huggingface.jsonl` (99,6 MB, sát giới hạn 100 MB của GitHub). Tệp vẫn nằm trên máy. `data/README.md` ghi cách tải lại và SHA-256 `d7695c0a…`; hash của tệp đặt lại sau khi pull đã khớp.
+- Giữ nguyên có chủ đích: `ipi-dev.jsonl` và `ipi-test.jsonl` (repo không có script sinh lại, chỉ có `ipi-split-report.json` ghi seed và hash; còn được nhiều script và hồ sơ tham chiếu); `.vscode/` (cài đặt dùng chung: format khi lưu, ESLint, Vitest); `det-qwen3-4b.log` (nhật ký thô của một lượt chẩn đoán, 3,7 KB); mức 3 (`data/fixtures/legacy`, `archive/`, gói trong `data/internal/reserved`) chưa đụng tới.
+- Kiểm chứng: `typecheck`, `lint`, `test` (45 tệp, 709 test) và `build` đều qua trên Linux (nhánh PR, trước khi gộp). Chưa chạy trên Windows.
+- Giới hạn: ngừng theo dõi không làm `.git` nhẹ đi vì lịch sử không bị viết lại; chỉ ngăn tình trạng này lặp lại.
