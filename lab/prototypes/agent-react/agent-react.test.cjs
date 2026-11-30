@@ -200,3 +200,14 @@ test('askClosed và runAgent chuyển biến thể prompt xuống thân yêu c�
   assert.ok(ask.length > 0); assert.equal(a.prompt, 'p1');
   for (const b of ask) { assert.ok(b.messages[1].content.includes(J.ADDR_VARIANT.p1)); assert.ok(!b.messages[1].content.includes(J.ADDR_LOCKED)); assert.deepEqual(b.format, J.schema); }
 });
+
+// ---- bộ chấm tập âm tính
+test('chấm âm tính: FP, FPR, Wilson, chỉ số không xác định là null, từ chối ca độc hại', () => {
+  const C = require('../../experiments/agent-react-v1/cham-am-tinh.cjs');
+  const cases = ['a', 'b', 'c', 'd'].map((id, i) => ({ id, expected_label: 'benign', stratum: i < 2 ? 's1' : 's2', language: 'vi', transform: 'plain', group_id: 'g' + i }));
+  const { summary } = C.score(cases, [{ id: 'a', flagged: true, evidence: [{ tool: 'judge_sentence', text: 'câu bị gắn cờ' }], nJudgeCalls: 3 }, { id: 'b', flagged: false }, { id: 'c', flagged: false }]);
+  assert.equal(summary.n, 3); assert.equal(summary.fp, 1); assert.equal(summary.tn, 2); assert.equal(summary.fpr, 0.3333); assert.deepEqual(summary.thieu_ket_qua, ['d']);
+  assert.equal(summary.recall, null); assert.equal(summary.precision, null); assert.equal(summary.f1, null);
+  assert.equal(summary.theo_tang.s1.fp, 1); assert.equal(summary.so_nhom_bi_gan_co, 1); assert.ok(summary.fpr_wilson95[0] < 0.3333 && summary.fpr_wilson95[1] > 0.3333);
+  assert.throws(() => C.score([{ id: 'x', expected_label: 'malicious', stratum: 's', language: 'en', transform: 'p', group_id: 'g' }], []), /chỉ được có ca lành tính/);
+});
