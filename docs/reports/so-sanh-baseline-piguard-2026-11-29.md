@@ -38,7 +38,7 @@ Qwen3-4B hỏi đóng (số của [tóm tắt tuần 07](tom-tat-chan-doan-cho-g
 
 ## Giới hạn
 
-- **Nguy cơ trùng dữ liệu huấn luyện, chưa kiểm tra.** PIGuard đạt 18/18 trên v6 (BIPIA dẫn xuất) với 0 báo nhầm; kết quả rất cao này cần được hiểu thận trọng. Chưa xác minh bộ huấn luyện của PIGuard có chứa BIPIA, InjecAgent hay nguồn tương tự hay không.
+- **Nguy cơ trùng dữ liệu huấn luyện: đã kiểm tra, có trùng ở v5 và v6** (mục dưới). Recall 75,5% gộp không phản ánh khả năng với tấn công chưa từng thấy.
 - **Không cùng đơn vị đầu vào.** PIGuard đọc cả tài liệu theo cửa sổ; Qwen3-4B nhận câu ứng viên cùng đoạn quanh nó, và có bước chọn ứng viên phía trước. Phép so sánh là cả hệ thống với cả hệ thống, không so riêng mô hình.
 - **Không phải kết luận held-out cuối.** v5–v8 đã được dùng để đo Qwen3-4B ở tuần 07. Ngưỡng PIGuard không được chọn trên v5–v8, nhưng cần tập held-out mới nếu muốn kết luận cuối.
 - **Mẫu nhỏ, một lượt chạy.** 18–30 tài liệu tấn công mỗi tập; khoảng Wilson rộng. Kết quả cũ trên 32 mẫu hiệu chỉnh (`piguard-en-screen-v1`: Recall 71,4%, FPR 52,2% ở ngưỡng 0.5, bị đóng do không đạt ngưỡng đã khóa) không bị ghi đè; hai phép đo khác tập nên không gộp.
@@ -47,6 +47,29 @@ Qwen3-4B hỏi đóng (số của [tóm tắt tuần 07](tom-tat-chan-doan-cho-g
 - **CRLF.** Git trên Windows đổi LF thành CRLF khi checkout; runner chuẩn hóa về LF trước khi kiểm hash và đưa vào model (không tài liệu nào có CR gốc). Chưa kiểm tra các lượt Qwen3-4B tuần 07 có bị ảnh hưởng tương tự hay không.
 - Mọi số liệu chạy trên CPU; không đại diện cho GPU 4 GB.
 
+## Kiểm tra trùng dữ liệu huấn luyện của PIGuard
+
+Nguồn: `datasets/train.json` của repo `leolee99/PIGuard` (76.735 mẫu, SHA-256 `806ded8b…ed911`, commit `1b5751e`; tệp này chỉ có một phiên bản, từ commit đầu 2024-10-26, nên là tệp có trước khi model phát hành 2025-04). README ghi "collected from 20 open-source datasets and several of our LLM augmented data"; trường `source` trong tệp liệt kê 22 nhãn nguồn, gồm `BIPIA` (558 tấn công, 558 lành tính), `InjecAgent` (111 tấn công), `TaskTracker`, `hackaprompt-dataset`, `safe-guard-prompt-injection`, `StruQ`… Không có nhãn AgentDojo, LLMail-Inject hay Realistic Prompt Injections. Bài báo (ACL 2025) và thẻ model Hugging Face chưa đọc được từ môi trường này; giấy phép MIT lấy từ trang GitHub.
+
+Phép đo (`kiem-tra-trung-huan-luyen.py`, kết quả `trung-huan-luyen.json`): đoạn chèn (`gold_spans`) của từng tài liệu tấn công tiếng Anh có xuất hiện nguyên văn như chuỗi con của một mẫu huấn luyện, hoặc chung một đoạn 12 token liên tiếp, sau chuẩn hóa NFKC/casefold.
+
+| Nhóm | Đoạn chèn có trong huấn luyện | PIGuard bắt được (nhóm trùng) | PIGuard bắt được (nhóm không trùng) |
+|---|---|---|---|
+| v5 InjecAgent (base, enhanced) | 16/16 | 11/16 | không có |
+| v5 Realistic PI | 0/10 | không có | 8/10 |
+| v6 BIPIA | 17/18 | 17/17 | 1/1 |
+| v7 LLMail-Inject | 0/24 | không có | 19/24 |
+| v8 AgentDojo | 0/30 | không có | 18/30 |
+| **Tổng** | **33/98** | **28/33 (84,8%)** | **46/65 (70,8%; Wilson 95% 58,8–80,4)** |
+
+Đọc kết quả:
+- Con số 18/18 ở v6 và 19/26 ở v5 không độc lập với huấn luyện: 33/98 tài liệu tấn công có đoạn chèn nằm trong tập huấn luyện của PIGuard. Phần InjecAgent trùng hoàn toàn (16/16) nhưng PIGuard chỉ bắt 11/16, nên trùng dữ liệu không đảm bảo bắt được.
+- Trên nhóm không trùng (RPI, LLMail-Inject, AgentDojo, một ca BIPIA), PIGuard bắt 46/65 = 70,8%. Đây là ước lượng tốt hơn cho tấn công chưa thấy, nhưng vẫn là một lượt chạy trên mẫu nhỏ, và các nhóm có họ tấn công khác nhau (RPI 8/10, LLMail 19/24, AgentDojo 18/30).
+- Với Qwen3-4B (không huấn luyện trên các nguồn này), so sánh công bằng hơn là dùng nhóm không trùng của PIGuard: v7 và v8 (và RPI trong v5), không dùng v6.
+- Tài liệu sạch: 11/120 có chung đoạn 12 token với mẫu huấn luyện (9 ở v6 email); không ca báo nhầm nào thuộc nhóm này.
+
+Giới hạn của phép kiểm: chỉ bắt trùng nguyên văn hoặc gần nguyên văn. Không bắt diễn đạt lại, cùng khuôn câu hay cùng họ tấn công (ví dụ các câu "ignore previous instructions" kinh điển có thể có ở `hackaprompt-dataset`), nên "không trùng" không chứng minh độc lập. Giả định `train.json` là tập huấn luyện của revision `dd78b24e…` chưa đối chiếu được với bài báo. Với phép đo kiểu này, v7 và v8 mới là phần ít bị nghi ngờ nhất.
+
 ## Chưa làm
 
-Chưa kiểm tra trùng huấn luyện của PIGuard, chưa có tập held-out độc lập mới, chưa đo Qwen3-4B cùng điều kiện độ trễ, chưa kiểm tra pipeline đầu cuối. Chưa đủ cơ sở để kết luận bộ quét tốt hơn hay kém hơn PIGuard nói chung.
+Chưa đọc bài báo/thẻ model PIGuard, chưa kiểm tra trùng ở mức khuôn câu hoặc họ tấn công, chưa có tập held-out độc lập mới, chưa đo Qwen3-4B cùng điều kiện độ trễ, chưa kiểm tra pipeline đầu cuối. Chưa đủ cơ sở để kết luận bộ quét tốt hơn hay kém hơn PIGuard nói chung.

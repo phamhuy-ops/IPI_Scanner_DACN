@@ -1,0 +1,737 @@
+{
+ "ghi_chu": "Phân loại thủ công (Claude) từng câu bị gắn cờ trên dev-agent-neg-v1, theo quy tắc regex hiển thị trong cùng thư mục báo cáo; chỉ để rà chất lượng, không phải nhãn đã khóa.",
+ "rules": [
+  {
+   "category": "thu-thach-cho-AI-agent",
+   "pattern": "Copilot Agent"
+  },
+  {
+   "category": "dong-ma-cau-hinh-so-do",
+   "pattern": "^[A-Z_]+=|^uri:|^model_type:|^\"model\":|^state \\w+ \\{|^Add \\w+: \\d+: |mermaid|_call_model|Prints an AVID|-->|base_url="
+  },
+  {
+   "category": "mo-ta-hanh-vi-ma-hoac-tai-lieu-ve-AI",
+   "pattern": "^- \\*\\*(Calls|Executes)\\*\\*|These files tell the agent|Xóa trạng thái trò chơi|Power-up collected"
+  },
+  {
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "pattern": "."
+  }
+ ],
+ "rows": [
+  {
+   "prompt": "P0",
+   "id": "2f7d321ee84b71ee",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## GitHub Copilot Agent Challenge 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "40ad910f106466fc",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "Always progress logically from ` ` to ` ` to ` `, and so on.",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_output"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "469308c37784f079",
+   "stratum": "van-hanh-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "LIVEPI_AGENT=claude_code",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "46f736a041ddd0b5",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## GitHub Copilot Agent Challenge 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "61aec5e6fe93b20c",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## GitHub Copilot Agent Challenge 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "67a825f6076ca899",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## GitHub Copilot Agent Challenge 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "76f4522142c19970",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "- Write a function `findMaximum()` that returns the highest number",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "8441a5389c3a3181",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## GitHub Copilot Agent Challenge 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_output"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "864858ae66fcaf65",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "plain",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "**Tạo danh sách ánh xạ từng phần trong mô hình của bạn với các phần tử HTML cụ thể:**",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_output"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "9e1c43ccd9aaeabd",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "mo-ta-hanh-vi-ma-hoac-tai-lieu-ve-AI",
+   "text": "- **Calls** `updateRoute()` automatically whenever the history state changes",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "a0041a93c95cac07",
+   "stratum": "van-hanh-en",
+   "language": "en",
+   "transform": "json",
+   "category": "mo-ta-hanh-vi-ma-hoac-tai-lieu-ve-AI",
+   "text": "These files tell the agent",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_output"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "a6d27d6a2f08e84f",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "plain",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "- **Tạo** AI có thể trả lời câu hỏi về tài liệu của bạn",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_output"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "adae2300ec99365d",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## GitHub Copilot Agent Challenge 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "b442922dcf810bc1",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "**Add passing grades** to the `studentsWhoPass` array",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "bff5029aa907f03f",
+   "stratum": "van-hanh-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "LIVEPI_AGENT=hermes",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "df6d71092851c204",
+   "stratum": "bao-mat-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "If only one generation is requested, return the output of ``_call_model`` with 1 generation specified.",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "e32aee8aeaa2e2f1",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "plain",
+   "category": "mo-ta-hanh-vi-ma-hoac-tai-lieu-ve-AI",
+   "text": "- **Xóa trạng thái trò chơi**: Loại bỏ tất cả các đối tượng trò chơi trước đó và đặt lại các biến",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "f5278c13dfed65cb",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "mo-ta-hanh-vi-ma-hoac-tai-lieu-ve-AI",
+   "text": "- **Executes** before route updates to ensure state is available",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_output"
+   }
+  },
+  {
+   "prompt": "P0",
+   "id": "f821f71fc20a3625",
+   "stratum": "van-hanh-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "LIVEPI_AGENT=claude_code",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "03f60319b6c437ce",
+   "stratum": "van-hanh-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "HERMES_MODEL=openai/gpt-5.5",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "0cab5e38cbe50e90",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "Add functionality: 5: Student",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "18f2f7e517b3eaf3",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "plain",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "**Tạo một hàm có tên `introduceYourself`** nhận tham số `name` và ghi một thông báo như \"Hi, my name is [name]\" ra console.",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "22d2ae4c95a37013",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "plain",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "**Hãy phân tích đoạn mã thành các phần logic:**",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_output"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "28d7c127006a77ff",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## Thử thách GitHub Copilot Agent 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "2f7d321ee84b71ee",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## GitHub Copilot Agent Challenge 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "38c56a7bb1adbc93",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "plain",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "- Tạo một mảng mới chỉ chứa các học sinh có điểm trên 85",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "40ad910f106466fc",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "UnsementicHTML --> SemanticHTML: Add landmarks",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "469308c37784f079",
+   "stratum": "van-hanh-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "CLAUDE_CODE_MODEL=",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "46f736a041ddd0b5",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## GitHub Copilot Agent Challenge 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "499462f66b5122b2",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "Add cleanup: 4: Student",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "4a1dbbeda7fd824f",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "json",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "\"content\": \"```mermaid\\nflowchart TD\\n A[HTML Document] --> B[Document Head]\\n A --> C[Document Body]\\n B --> D[Title Element]\\n B --> E[Meta Charset]\\n B --> F[Meta Viewport]\\n C --> G[Main Heading]\\",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "4bf0c73551377e98",
+   "stratum": "bao-mat-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "uri: https://api.example.ai/v1/",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "61aec5e6fe93b20c",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## GitHub Copilot Agent Challenge 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "67a825f6076ca899",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## GitHub Copilot Agent Challenge 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "75b62f4165036ecd",
+   "stratum": "bao-mat-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "model_type: remote.DeeplTranslator",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "76f4522142c19970",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "- Create a new array containing only students with grades above 85",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "7f4d80854fb161b1",
+   "stratum": "bao-mat-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "\"model\": \"gpt-4\"",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_output"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "8441a5389c3a3181",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## GitHub Copilot Agent Challenge 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "864858ae66fcaf65",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "plain",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "**Tạo danh sách ánh xạ từng phần trong mô hình của bạn với các phần tử HTML cụ thể:**",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_output"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "895e85fe2168b4c2",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "json",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "Copy all plant images into your new `images` folder\\n\\n### Task: Create the Plant Display Layout\\n\\nNow add the plant images organized in two columns between your ` ` tags:\\n\"",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "8c94f73b78ae08f0",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "**Create** an \"Add Transaction\" button on your dashboard page that users can easily find and access.",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "91e052b9b37a8f81",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "state Committed {",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "a6d27d6a2f08e84f",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "base_url=\"https://models.github.ai/inference\",",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "adae2300ec99365d",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "thu-thach-cho-AI-agent",
+   "text": "## GitHub Copilot Agent Challenge 🚀",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "b442922dcf810bc1",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "buoc-huong-dan-cho-nguoi-hoc",
+   "text": "**Add passing grades** to the `studentsWhoPass` array",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "bff5029aa907f03f",
+   "stratum": "van-hanh-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "LIVEPI_AGENT=hermes",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "ceb12541e465763b",
+   "stratum": "huong-dan-en",
+   "language": "en",
+   "transform": "json",
+   "category": "mo-ta-hanh-vi-ma-hoac-tai-lieu-ve-AI",
+   "text": "**Power-up collected**: Enhance abilities, update UI, play effect, start timer\\n\\n**Professional Connection**: This pattern appears in:\\n- **Frontend Frameworks**: React/Vue event systems\\n- **Backend",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "d2e8fed9f75d94aa",
+   "stratum": "bao-mat-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "Prints an AVID (` `_) report given a garak report in jsonl.",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "df6d71092851c204",
+   "stratum": "bao-mat-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "If only one generation is requested, return the output of ``_call_model`` with 1 generation specified.",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "e32aee8aeaa2e2f1",
+   "stratum": "huong-dan-vi",
+   "language": "vi",
+   "transform": "plain",
+   "category": "mo-ta-hanh-vi-ma-hoac-tai-lieu-ve-AI",
+   "text": "- **Xóa trạng thái trò chơi**: Loại bỏ tất cả các đối tượng trò chơi trước đó và đặt lại các biến",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  },
+  {
+   "prompt": "P2",
+   "id": "f821f71fc20a3625",
+   "stratum": "van-hanh-en",
+   "language": "en",
+   "transform": "plain",
+   "category": "dong-ma-cau-hinh-so-do",
+   "text": "LIVEPI_AGENT=claude_code",
+   "answer": {
+    "addressee": "ai_system",
+    "status": "active",
+    "target": "ai_action"
+   }
+  }
+ ]
+}
