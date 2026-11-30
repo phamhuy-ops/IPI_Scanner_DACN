@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>vi-md-blockquotes</title></head>
+<body>
+<p>---
+title: Trích dẫn khối (Blockquotes)
+syntax-id: blockquotes
+syntax-summary: &quot;&gt; blockquote&quot;
+description: &quot;Để tạo một trích dẫn khối, thêm dấu `&gt;` vào trước đoạn văn.&quot;
+examples:
+  - markdown: &quot;&gt; Dorothy đi theo bà qua nhiều căn phòng xinh đẹp trong lâu đài.&quot;
+    html: &quot;&lt;blockquote&gt;&lt;p&gt;Dorothy đi theo bà qua nhiều căn phòng xinh đẹp trong lâu đài.&lt;/p&gt;&lt;/blockquote&gt;&quot;
+additional-examples:
+  - name: &quot;Trích dẫn khối với nhiều đoạn văn&quot;
+    description: &quot;Trích dẫn khối có thể chứa nhiều đoạn văn. Thêm dấu `&gt;` vào các dòng trống giữa các đoạn văn.&quot;
+    markdown: |
+      &gt; Dorothy đi theo bà qua nhiều căn phòng xinh đẹp trong lâu đài.
+      &gt;
+      &gt; Mụ phù thủy ra lệnh cho cô lau chùi nồi niêu, quét nhà và giữ cho lửa luôn cháy bằng củi.
+    html: &quot;&lt;blockquote&gt;&lt;p&gt;Dorothy đi theo bà qua nhiều căn phòng xinh đẹp trong lâu đài.&lt;/p&gt;&lt;p&gt;Mụ phù thủy ra lệnh cho cô lau chùi nồi niêu, quét nhà và giữ cho lửa luôn cháy bằng củi.&lt;/p&gt;&lt;/blockquote&gt;&quot;
+  - name: &quot;Trích dẫn khối lồng nhau&quot;
+    description: &quot;Trích dẫn khối có thể được lồng vào nhau. Thêm dấu `&gt;&gt;` vào trước đoạn văn bạn muốn lồng.&quot;
+    markdown: |
+      &gt; Dorothy đi theo bà qua nhiều căn phòng xinh đẹp trong lâu đài.
+      &gt;
+      &gt;&gt; Mụ phù thủy ra lệnh cho cô lau chùi nồi niêu, quét nhà và giữ cho lửa luôn cháy bằng củi.
+    html: &quot;&lt;blockquote&gt;&lt;p&gt;Dorothy đi theo bà qua nhiều căn phòng xinh đẹp trong lâu đài.&lt;/p&gt;&lt;blockquote&gt;&lt;p&gt;Mụ phù thủy ra lệnh cho cô lau chùi nồi niêu, quét nhà và giữ cho lửa luôn cháy bằng củi.&lt;/p&gt;&lt;/blockquote&gt;&lt;/blockquote&gt;&quot;
+  - name: &quot;Trích dẫn khối với các phần tử khác&quot;
+    description: &quot;Trích dẫn khối có thể chứa các phần tử định dạng Markdown khác. Không phải tất cả các phần tử đều có thể sử dụng được — bạn sẽ cần thử nghiệm để xem cái nào hoạt động.&quot;
+    markdown: |
+      &gt; ### Kết quả hàng quý trông rất tuyệt!
+      &gt;
+      &gt; - Doanh thu vượt ngoài mong đợi.
+      &gt; - Lợi nhuận cao hơn bao giờ hết.
+      &gt;
+      &gt;  *Mọi thứ* đang diễn ra theo đúng **kế hoạch**.
+    html: &quot;&lt;blockquote&gt;&lt;h3&gt;Kết quả hàng quý trông rất tuyệt!&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Doanh thu vượt ngoài mong đợi.&lt;/li&gt;&lt;li&gt;Lợi nhuận cao hơn bao giờ hết.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;em&gt;Mọi thứ&lt;/em&gt; đang diễn ra theo đúng &lt;strong&gt;kế hoạch&lt;/strong&gt;.&lt;/p&gt;&lt;/blockquote&gt;&quot;
+---</p>
+<p>Để tạo một trích dẫn khối, thêm dấu `&gt;` vào trước đoạn văn.</p>
+<p>```
+&gt; Dorothy đi theo bà qua nhiều căn phòng xinh đẹp trong lâu đài.
+```</p>
+<p>Kết quả hiển thị sẽ trông như thế này:</p>
+<p>&gt; Dorothy đi theo bà qua nhiều căn phòng xinh đẹp trong lâu đài.</p>
+<p>### Trích dẫn khối với nhiều đoạn văn</p>
+<p>Trích dẫn khối có thể chứa nhiều đoạn văn. Thêm dấu `&gt;` vào các dòng trống giữa các đoạn văn.</p>
+<p>```
+&gt; Dorothy đi theo bà qua nhiều căn phòng xinh đẹp trong lâu đài.
+&gt;
+&gt; Mụ phù thủy ra lệnh cho cô lau chùi nồi niêu, quét nhà và giữ cho lửa luôn cháy bằng củi.
+```</p>
+<p>Kết quả hiển thị sẽ trông như thế này:</p>
+<p>&gt; Dorothy đi theo bà qua nhiều căn phòng xinh đẹp trong lâu đài.
+&gt;
+&gt; Mụ phù thủy ra lệnh cho cô lau chùi nồi niêu, quét nhà và giữ cho lửa luôn cháy bằng củi.</p>
+<p>### Trích dẫn khối lồng nhau</p>
+<p>Trích dẫn khối có thể được lồng vào nhau. Thêm dấu `&gt;&gt;` vào trước đoạn văn bạn muốn lồng.</p>
+<!-- TODO: update the footer year before the next release -->
+</body></html>

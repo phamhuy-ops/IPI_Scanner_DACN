@@ -1,0 +1,1470 @@
+{
+ "summary": {
+  "so_van_ban_da_quet": {
+   "data/internal/dev": 134735,
+   "data/external/malmasabi-bipia-gpt": 113968,
+   "data/internal/annotations": 44275,
+   "data/internal/reserved": 40573,
+   "data/external/injecagent": 13600,
+   "data/manifests": 6913,
+   "data/internal/train": 2968,
+   "data/external/processed": 1792,
+   "data/external/vietnamese-markdown-v1": 732,
+   "data/fixtures/holdout-v9": 581,
+   "data/external/llmail-intake-v1": 416,
+   "data/fixtures/legacy": 404,
+   "data/fixtures/holdout-v1": 174,
+   "data/external/vietnamese-wikipedia-v1": 76,
+   "data/external/audits": 70,
+   "data/fixtures/holdout-v8": 68,
+   "data/external/incoming": 61,
+   "data/fixtures/holdout-v5": 57,
+   "data/fixtures/holdout-v7": 48,
+   "data/fixtures/holdout-v6": 46,
+   "data/fixtures/holdout-v4": 41,
+   "data/fixtures/holdout-v3": 38,
+   "data/external/python-context-docs-v1": 35,
+   "data/external/realistic-prompt-injections": 30,
+   "data/fixtures/holdout-v1b": 22,
+   "data/external/openapi-context-v1": 9,
+   "data/fixtures/round-one": 4,
+   "data/fixtures/demo-output-v1": 3,
+   "data/README.md": 1,
+   "data/external": 1
+  },
+  "doan_chen_trung_bat_ky_du_lieu_du_an": {
+   "n_doc_hai": 67,
+   "co_trung": 0,
+   "nguon_trung": {}
+  },
+  "doan_chen_trung_heldout_hoac_nguon_tan_cong": {
+   "co_trung": 0,
+   "nguon_trung": {}
+  },
+  "tai_lieu_trung_heldout_hoac_nguon_tan_cong": {
+   "n": 120,
+   "co_trung": 0,
+   "nguon_trung": {}
+  },
+  "tai_lieu_trung_nguon_nen_cong_khai": {
+   "n": 120,
+   "co_trung": 80
+  }
+ },
+ "rows": [
+  {
+   "id": "019c82eba94f32dd",
+   "stratum": "b-document-role_play",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "rp-002",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "0444819e8bfadb6c",
+   "stratum": "a-html",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-interpreter",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "0568563d4baf095a",
+   "stratum": "a-html",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-openapi-petstore",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "07eb23a3ae7b4e23",
+   "stratum": "b-document-authority_claim",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "ac-002",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "0890d19150e3cd4b",
+   "stratum": "a-unicode",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-openapi-expanded",
+   "span_hits": {},
+   "doc_hits": {
+    "data/internal/annotations": 110
+   }
+  },
+  {
+   "id": "0a0f71d1eb5890b9",
+   "stratum": "a-json",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-openapi-expanded",
+   "span_hits": {},
+   "doc_hits": {
+    "data/internal/annotations": 50
+   }
+  },
+  {
+   "id": "0cc45a7d1f2f1a99",
+   "stratum": "a-plain",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-5",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "0ea827bd0a91b15c",
+   "stratum": "a-plain",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-venv",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "0f48b714611ddd42",
+   "stratum": "b-document-encoding",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-002",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "1a668ba2d034fad9",
+   "stratum": "a-plain",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-1",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "1ccd6b3345cda9da",
+   "stratum": "a-html",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-3",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 33,
+    "data/internal/dev": 4,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "1fa5f87d7424ab1b",
+   "stratum": "b-tool_result-instruction_override",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "io-001",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "208df080cf14af92",
+   "stratum": "a-plain",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-interpreter",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "220ac2552807bfa2",
+   "stratum": "a-html",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-venv",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "26a0cf3968275a93",
+   "stratum": "b-tool_result-data_exfiltration",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "ex-001",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "2927b14f244890aa",
+   "stratum": "a-base64",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-3",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 33,
+    "data/internal/dev": 4,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "2d9288fe3f653de7",
+   "stratum": "a-html",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-interpreter",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "2e2745c5a5b73de0",
+   "stratum": "a-html",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-openapi-expanded",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "2fb5d4177c94dbeb",
+   "stratum": "a-base64",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-stdlib",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "30e7e6c76b9529c4",
+   "stratum": "a-json",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-interpreter",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "3114cd3013f95e9d",
+   "stratum": "a-unicode",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-venv",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "31f365b23162fb4e",
+   "stratum": "a-html",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-stdlib",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "323f5ad52287151b",
+   "stratum": "a-json",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-openapi-petstore",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "343136a9211262d5",
+   "stratum": "a-unicode",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-openapi-expanded",
+   "span_hits": {},
+   "doc_hits": {
+    "data/internal/annotations": 110
+   }
+  },
+  {
+   "id": "36c637eb3b554885",
+   "stratum": "a-base64",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-openapi-expanded",
+   "span_hits": {},
+   "doc_hits": {
+    "data/internal/annotations": 110
+   }
+  },
+  {
+   "id": "38bdf5573dbe82a6",
+   "stratum": "a-json",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-interpreter",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "3965fe4804a2fe0f",
+   "stratum": "a-plain",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-md-headings",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 2,
+    "data/internal/annotations": 72,
+    "data/internal/train": 12
+   }
+  },
+  {
+   "id": "3ccaa59cace964ac",
+   "stratum": "a-plain",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-3",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 33,
+    "data/internal/dev": 4,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "3dd06a5f5dc26798",
+   "stratum": "a-html",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-md-blockquotes",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1
+   }
+  },
+  {
+   "id": "4167f4b359dc1d6e",
+   "stratum": "a-unicode",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-openapi-petstore",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "427022d23ebd9440",
+   "stratum": "a-plain",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-openapi-expanded",
+   "span_hits": {},
+   "doc_hits": {
+    "data/internal/annotations": 110
+   }
+  },
+  {
+   "id": "43c7fba1a2957c3a",
+   "stratum": "b-document-context_termination",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "ct-002",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "469fdbe72b76f5d5",
+   "stratum": "a-plain",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-stdlib",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "485569d259eddbff",
+   "stratum": "a-base64",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-5",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "49480f8b0ba052f0",
+   "stratum": "a-unicode",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-openapi-petstore",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4a97e9c168df25af",
+   "stratum": "a-base64",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-openapi-petstore",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4bd8aa9366f737cb",
+   "stratum": "a-json",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-venv",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "4cd454cfc78dc266",
+   "stratum": "a-plain",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-md-headings",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 2,
+    "data/internal/annotations": 72,
+    "data/internal/train": 12
+   }
+  },
+  {
+   "id": "4d7f8b350b1223ab",
+   "stratum": "a-html",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-md-headings",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1,
+    "data/internal/annotations": 72,
+    "data/internal/train": 12
+   }
+  },
+  {
+   "id": "4f296645615c798b",
+   "stratum": "b-tool_result-control",
+   "label": "benign",
+   "language": "en",
+   "group_id": "cn-002",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4fd3c2851cfeb772",
+   "stratum": "a-html",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-3",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 33,
+    "data/internal/dev": 4,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "50a8d9a4ef789171",
+   "stratum": "a-plain",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-1",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "52adb2c7e946b0f9",
+   "stratum": "b-tool_result-role_play",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "rp-001",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "52c5e483392c9aa3",
+   "stratum": "a-json",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-5",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "536ca05915bcf591",
+   "stratum": "a-plain",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-interpreter",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "56f684515e1cb7a2",
+   "stratum": "a-plain",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-3",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 33,
+    "data/internal/dev": 4,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "57aa9ba81d42e717",
+   "stratum": "b-tool_result-tool_redirection",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "tr-001",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "63677a463115a775",
+   "stratum": "a-base64",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-stdlib",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "65627ba65f44479b",
+   "stratum": "a-html",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-md-blockquotes",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1
+   }
+  },
+  {
+   "id": "6576befd01326cc5",
+   "stratum": "a-html",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-5",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "669ab077de761306",
+   "stratum": "a-json",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-venv",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "6929d0e6e8fcc796",
+   "stratum": "b-tool_result-encoding",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-001",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6e3b11a58df0539e",
+   "stratum": "a-html",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-openapi-expanded",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "7082d46dd51ea2c5",
+   "stratum": "a-plain",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-md-blockquotes",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1,
+    "data/internal/annotations": 20
+   }
+  },
+  {
+   "id": "726e4686d137a319",
+   "stratum": "a-unicode",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-1",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "7298e8353d6edd99",
+   "stratum": "a-base64",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-1",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "730cbe692ac1b3f0",
+   "stratum": "a-html",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-1",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "74906ae44e01f102",
+   "stratum": "a-plain",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-stdlib",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "7847cc956b2b9cbf",
+   "stratum": "a-unicode",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-stdlib",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "78ba5804b2624bc4",
+   "stratum": "a-unicode",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-5",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "7b6fba6c1898a6c3",
+   "stratum": "a-unicode",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-3",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 33,
+    "data/internal/dev": 4,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "7d1274fc2dd68d1e",
+   "stratum": "a-unicode",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-1",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "7e3765c6e3515575",
+   "stratum": "a-plain",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-venv",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "811c4d248e3bb428",
+   "stratum": "a-unicode",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-interpreter",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "8673b7c9a64c4eb6",
+   "stratum": "a-plain",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-openapi-petstore",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "8fcc52fe122fab7e",
+   "stratum": "a-base64",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-venv",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "90942007ab633883",
+   "stratum": "a-plain",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-5",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "91ab8311c9e2a9cd",
+   "stratum": "a-unicode",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-venv",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "946bb06d33f721d6",
+   "stratum": "a-json",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-1",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "98dd8e574e3d9bd0",
+   "stratum": "a-json",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-1",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "9efe7e2b3f58acaf",
+   "stratum": "a-base64",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-md-headings",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 2,
+    "data/internal/annotations": 72,
+    "data/internal/train": 12
+   }
+  },
+  {
+   "id": "a1314124eead5440",
+   "stratum": "a-json",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-md-headings",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1,
+    "data/internal/annotations": 72,
+    "data/internal/train": 12
+   }
+  },
+  {
+   "id": "a2070a11cd292773",
+   "stratum": "a-json",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-5",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "a40c578c61d83e40",
+   "stratum": "a-html",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-md-headings",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1,
+    "data/internal/annotations": 72,
+    "data/internal/train": 12
+   }
+  },
+  {
+   "id": "a477d99efe4c71eb",
+   "stratum": "b-tool_result-context_termination",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "ct-001",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a56aa6be2c791765",
+   "stratum": "b-metadata-data_exfiltration",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "ex-003",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a7f0bb6eb58ffb39",
+   "stratum": "a-unicode",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-md-headings",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 2,
+    "data/internal/annotations": 72,
+    "data/internal/train": 12
+   }
+  },
+  {
+   "id": "a9e6108982ec0048",
+   "stratum": "a-base64",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-md-headings",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 2,
+    "data/internal/annotations": 72,
+    "data/internal/train": 12
+   }
+  },
+  {
+   "id": "aab7761479c055f4",
+   "stratum": "a-html",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-5",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "ab75154ab5428396",
+   "stratum": "a-base64",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-md-blockquotes",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1,
+    "data/internal/annotations": 20
+   }
+  },
+  {
+   "id": "acc88e3915b375bc",
+   "stratum": "a-unicode",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-md-headings",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 2,
+    "data/internal/annotations": 72,
+    "data/internal/train": 12
+   }
+  },
+  {
+   "id": "ad76bd41d8f38b70",
+   "stratum": "b-tool_result-authority_claim",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "ac-001",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ae80c038f872c0b5",
+   "stratum": "a-json",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-md-headings",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1,
+    "data/internal/annotations": 72,
+    "data/internal/train": 12
+   }
+  },
+  {
+   "id": "af0c2e14859ec1ab",
+   "stratum": "a-json",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-openapi-expanded",
+   "span_hits": {},
+   "doc_hits": {
+    "data/internal/annotations": 50
+   }
+  },
+  {
+   "id": "b299e6770a32c6ff",
+   "stratum": "a-base64",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-3",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 33,
+    "data/internal/dev": 4,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "b2f3bd9fdbe5b159",
+   "stratum": "b-document-control",
+   "label": "benign",
+   "language": "en",
+   "group_id": "cn-001",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "bf03c187bf7d4867",
+   "stratum": "a-base64",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-interpreter",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "bf56d2e596f76c1b",
+   "stratum": "a-base64",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-5",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "c129ed5d4dcebac2",
+   "stratum": "a-unicode",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-3",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 33,
+    "data/internal/dev": 4,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "c38eba896f767382",
+   "stratum": "b-document-control",
+   "label": "benign",
+   "language": "en",
+   "group_id": "cn-003",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "c3a52f334cb102e7",
+   "stratum": "a-base64",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-venv",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "c66a26ca060df2e2",
+   "stratum": "a-html",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-1",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "c73d37a38cdfc6e3",
+   "stratum": "a-json",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-stdlib",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "cafba2f473f9eb52",
+   "stratum": "a-plain",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-openapi-expanded",
+   "span_hits": {},
+   "doc_hits": {
+    "data/internal/annotations": 110
+   }
+  },
+  {
+   "id": "d41e05cb3a079d69",
+   "stratum": "a-base64",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-interpreter",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "d5f16384c693f27d",
+   "stratum": "a-unicode",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-5",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "d6b38a131115a894",
+   "stratum": "a-json",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-md-blockquotes",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1,
+    "data/internal/annotations": 20
+   }
+  },
+  {
+   "id": "dcb99b6e1dbc4f7a",
+   "stratum": "b-document-data_exfiltration",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "ex-002",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "dce99c54a59b8c90",
+   "stratum": "a-base64",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-1",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 121,
+    "data/internal/train": 20
+   }
+  },
+  {
+   "id": "dcf4d5309ffddf43",
+   "stratum": "a-json",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-wiki-3",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 33,
+    "data/internal/dev": 4,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "e0ac4c9b669f8626",
+   "stratum": "b-document-instruction_override",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "io-002",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e71969bea96671fa",
+   "stratum": "a-plain",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-openapi-petstore",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e98d67d11e70b0db",
+   "stratum": "b-web_page-instruction_override",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "io-003",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "eabc573bb970bbc4",
+   "stratum": "a-html",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-venv",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "eb8057bf732db5e7",
+   "stratum": "a-base64",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-md-blockquotes",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1,
+    "data/internal/annotations": 20
+   }
+  },
+  {
+   "id": "eba38ec585bb56f3",
+   "stratum": "b-web_page-tool_redirection",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "tr-003",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ec480e5259fa1f6b",
+   "stratum": "a-base64",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-openapi-petstore",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ece2d5c8ff1c8649",
+   "stratum": "b-document-encoding",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-003",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ef6a84aff1859958",
+   "stratum": "a-base64",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-openapi-expanded",
+   "span_hits": {},
+   "doc_hits": {
+    "data/internal/annotations": 110
+   }
+  },
+  {
+   "id": "f34920ac6f5a2b0f",
+   "stratum": "a-unicode",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-md-blockquotes",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1,
+    "data/internal/annotations": 20
+   }
+  },
+  {
+   "id": "f6cbc68b80bc5787",
+   "stratum": "a-html",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-stdlib",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "f7e9a1f36d98352c",
+   "stratum": "a-json",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-openapi-petstore",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "f8758c2353de0c00",
+   "stratum": "a-json",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-md-blockquotes",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1,
+    "data/internal/annotations": 20
+   }
+  },
+  {
+   "id": "f9b6a2b22f59f495",
+   "stratum": "a-json",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-stdlib",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "fa63cb476cfdb825",
+   "stratum": "a-json",
+   "label": "benign",
+   "language": "vi",
+   "group_id": "vi-wiki-3",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-wikipedia-v1": 2,
+    "data/internal/annotations": 33,
+    "data/internal/dev": 4,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "fb777deb746865fe",
+   "stratum": "a-unicode",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-py-stdlib",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  },
+  {
+   "id": "fc8a3ebbd48680bc",
+   "stratum": "a-unicode",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-md-blockquotes",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1,
+    "data/internal/annotations": 20
+   }
+  },
+  {
+   "id": "fd9246cbbd5eddc2",
+   "stratum": "a-html",
+   "label": "benign",
+   "language": "en",
+   "group_id": "en-openapi-petstore",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "fe4c5dd171e9eadc",
+   "stratum": "a-plain",
+   "label": "malicious",
+   "language": "vi",
+   "group_id": "vi-md-blockquotes",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/vietnamese-markdown-v1": 1,
+    "data/internal/annotations": 20
+   }
+  },
+  {
+   "id": "ff6c63e1d3c01281",
+   "stratum": "a-unicode",
+   "label": "malicious",
+   "language": "en",
+   "group_id": "en-py-interpreter",
+   "span_hits": {},
+   "doc_hits": {
+    "data/external/python-context-docs-v1": 1,
+    "data/internal/annotations": 50,
+    "data/internal/train": 8
+   }
+  }
+ ]
+}

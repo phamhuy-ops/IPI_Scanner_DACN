@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>en-py-stdlib</title></head>
+<body>
+<p>.. _tut-brieftour:</p>
+<div style="display:none">Skip to main content</div>
+<p>**********************************
+Brief Tour of the Standard Library
+**********************************</p>
+<p>.. _tut-os-interface:</p>
+<p>Operating System Interface
+==========================</p>
+<p>The :mod:`os` module provides dozens of functions for interacting with the
+operating system::</p>
+<p>   &gt;&gt;&gt; import os
+   &gt;&gt;&gt; os.getcwd()      # Return the current working directory
+   &#x27;C:\\Python312&#x27;
+   &gt;&gt;&gt; os.chdir(&#x27;/server/accesslogs&#x27;)   # Change current working directory
+   &gt;&gt;&gt; os.system(&#x27;mkdir today&#x27;)   # Run the command mkdir in the system shell
+   0</p>
+<p>Be sure to use the ``import os`` style instead of ``from os import *``.  This
+will keep :func:`os.open` from shadowing the built-in :func:`open` function which
+operates much differently.</p>
+<p>.. index:: pair: built-in function; help</p>
+<p>The built-in :func:`dir` and :func:`help` functions are useful as interactive
+aids for working with large modules like :mod:`os`::</p>
+<p>   &gt;&gt;&gt; import os
+   &gt;&gt;&gt; dir(os)
+   &lt;returns a list of all module functions&gt;
+   &gt;&gt;&gt; help(os)
+   &lt;returns an extensive manual page created from the module&#x27;s docstrings&gt;</p>
+<p>For daily file and directory management tasks, the :mod:`shutil` module provides
+a higher level interface that is easier to use::</p>
+<p>   &gt;&gt;&gt; import shutil
+   &gt;&gt;&gt; shutil.copyfile(&#x27;data.db&#x27;, &#x27;archive.db&#x27;)
+   &#x27;archive.db&#x27;
+   &gt;&gt;&gt; shutil.move(&#x27;/build/executables&#x27;, &#x27;installdir&#x27;)
+   &#x27;installdir&#x27;</p>
+<p>.. _tut-file-wildcards:</p>
+<p>File Wildcards
+==============</p>
+<p>The :mod:`glob` module provides a function for making file lists from directory
+wildcard searches::</p>
+<p>   &gt;&gt;&gt; import glob
+   &gt;&gt;&gt; glob.glob(&#x27;*.py&#x27;)
+   [&#x27;primes.py&#x27;, &#x27;random.py&#x27;, &#x27;quote.py&#x27;]</p>
+<p>.. _tut-command-line-arguments:</p>
+<p>Command Line Arguments
+======================</p>
+<p>Common utility scripts often need to process command line arguments. These
+arguments are stored in the :mod:`sys` module&#x27;s *argv* attribute as a list.  For
+instance, let&#x27;s take the following :file:`demo.py` file::</p>
+<p>   # File demo.py
+   import sys
+   print(sys.argv)</p>
+<p>Here is the output from running ``python demo.py one two three`` at the command
+line::</p>
+<p>   [&#x27;demo.py&#x27;, &#x27;one&#x27;, &#x27;two&#x27;, &#x27;three&#x27;]</p>
+<p>The :mod:`argparse` module provides a more sophisticated mechanism to process
+command line arguments.  The following script extracts one or more filenames
+and an optional number of lines to be displayed::</p>
+<p>    import argparse</p>
+<p>    parser = argparse.ArgumentParser(
+        prog=&#x27;top&#x27;,
+        description=&#x27;Show top lines from each file&#x27;)
+    parser.add_argument(&#x27;filenames&#x27;, nargs=&#x27;+&#x27;)
+    parser.add_argument(&#x27;-l&#x27;, &#x27;--lines&#x27;, type=int, default=10)
+    args = parser.parse_args()
+    print(args)</p>
+<p>When run at the command line with ``python top.py --lines=5 alpha.txt
+beta.txt``, the script sets ``args.lines`` to ``5`` and ``args.filenames``
+to ``[&#x27;alpha.txt&#x27;, &#x27;beta.txt&#x27;]``.</p>
+<p>.. _tut-stderr:</p>
+<p>Error Output Redirection and Program Termination
+================================================</p>
+<p>The :mod:`sys` module also has attributes for *stdin*, *stdout*, and *stderr*.
+The latter is useful for emitting warnings and error messages to make them
+visible even when *stdout* has been redirected::</p>
+<p>   &gt;&gt;&gt; sys.stderr.write(&#x27;Warning, log file not found starting a new one\n&#x27;)
+   Warning, log file not found starting a new one</p>
+<p>The most direct way to terminate a script is to use ``sys.exit()``.</p>
+<p>.. _tut-string-pattern-matching:</p>
+<p>String Pattern Matching
+=======================</p>
+<p>The :mod:`re` module provides regular expression tools for advanced string
+processing. For complex matching and manipulation, regular expressions offer
+succinct, optimized solutions::</p>
+<p>   &gt;&gt;&gt; import re
+   &gt;&gt;&gt; re.findall(r&#x27;\bf[a-z]*&#x27;, &#x27;which foot or hand fell fastest&#x27;)
+   [&#x27;foot&#x27;, &#x27;fell&#x27;, &#x27;fastest&#x27;]
+   &gt;&gt;&gt; re.sub(r&#x27;(\b[a-z]+) \1&#x27;, r&#x27;\1&#x27;, &#x27;cat in the the hat&#x27;)
+   &#x27;cat in the hat&#x27;</p>
+<p>When only simple capabilities are needed, string methods are preferred because
+they are easier to read and debug::</p>
+<p>   &gt;&gt;&gt; &#x27;tea for too&#x27;.replace(&#x27;too&#x27;, &#x27;two&#x27;)
+   &#x27;tea for two&#x27;</p>
+<p>.. _tut-mathematics:</p>
+<p>Mathematics
+===========</p>
+<p>The :mod:`math` module gives access to the underlying C library functions for
+floating point math::</p>
+<p>   &gt;&gt;&gt; import math
+   &gt;&gt;&gt; math.cos(math.pi / 4)
+   0.70710678118654757
+   &gt;&gt;&gt; math.log(1024, 2)
+   10.0</p>
+<p>The :mod:`random` module provides tools for making random selections::</p>
+<p>   &gt;&gt;&gt; import random
+   &gt;&gt;&gt; random.choice([&#x27;apple&#x27;, &#x27;pear&#x27;, &#x27;banana&#x27;])
+   &#x27;apple&#x27;
+   &gt;&gt;&gt; random.sample(range(100), 10)   # sampling without replacement
+   [30, 83, 16, 4, 8, 81, 41, 50, 18, 33]
+   &gt;&gt;&gt; random.random()    # random float
+   0.17970987693706186
+   &gt;&gt;&gt; random.randrange(6)    # random integer chosen from range(6)
+   4</p>
+<p>The :mod:`statistics` module calculates basic statistical properties
+(the mean, median, variance, etc.) of numeric data::</p>
+<p>    &gt;&gt;&gt; import statistics
+    &gt;&gt;&gt; data = [2.75, 1.75, 1.25, 0.25, 0.5, 1.25, 3.5]
+    &gt;&gt;&gt; statistics.mean(data)
+    1.6071428571428572
+    &gt;&gt;&gt; statistics.median(data)
+    1.25
+    &gt;&gt;&gt; statistics.variance(data)
+    1.3720238095238095</p>
+<p>The SciPy project &lt;https://scipy.org&gt; has many other modules for numerical
+computations.</p>
+<p>.. _tut-internet-access:</p>
+<p>Internet Access
+===============</p>
+<p>There are a number of modules for accessing the internet and processing internet
+protocols. Two of the simplest are :mod:`urllib.request` for retrieving data
+from URLs and :mod:`smtplib` for sending mail::</p>
+<p>   &gt;&gt;&gt; from urllib.request import urlopen
+   &gt;&gt;&gt; with urlopen(&#x27;http://worldtimeapi.org/api/timezone/etc/UTC.txt&#x27;) as response:
+   ...     for line in response:
+   ...         line = line.decode()             # Convert bytes to a str
+   ...         if line.startswith(&#x27;datetime&#x27;):
+   ...             print(line.rstrip())         # Remove trailing newline
+   ...
+   datetime: 2022-01-01T01:36:47.689215+00:00</p>
+<p>   &gt;&gt;&gt; import smtplib
+   &gt;&gt;&gt; server = smtplib.SMTP(&#x27;localhost&#x27;)
+   &gt;&gt;&gt; server.sendmail(&#x27;soothsayer@example.org&#x27;, &#x27;jcaesar@example.org&#x27;,
+   ... &quot;&quot;&quot;To: jcaesar@example.org
+   ... From: soothsayer@example.org
+   ...
+   ... Beware the Ides of March.
+   ... &quot;&quot;&quot;)
+   &gt;&gt;&gt; server.quit()</p>
+<p>(Note that the second example needs a mailserver running on localhost.)</p>
+<p>.. _tut-dates-and-times:</p>
+<p>Dates and Times
+===============</p>
+<p>The :mod:`datetime` module supplies classes for manipulating dates and times in
+both simple and complex ways. While date and time arithmetic is supported, the
+focus of the implementation is on efficient member extraction for output
+formatting and manipulation.  The module also supports objects that are timezone
+aware. ::</p>
+<p>   &gt;&gt;&gt; # dates are easily constructed and formatted
+   &gt;&gt;&gt; from datetime import date
+   &gt;&gt;&gt; now = date.today()
+   &gt;&gt;&gt; now
+   datetime.date(2003, 12, 2)
+   &gt;&gt;&gt; now.strftime(&quot;%m-%d-%y. %d %b %Y is a %A on the %d day of %B.&quot;)
+   &#x27;12-02-03. 02 Dec 2003 is a Tuesday on the 02 day of December.&#x27;</p>
+<p>   &gt;&gt;&gt; # dates support calendar arithmetic
+   &gt;&gt;&gt; birthday = date(1964, 7, 31)
+   &gt;&gt;&gt; age = now - birthday
+   &gt;&gt;&gt; age.days
+   14368</p>
+<p>.. _tut-data-compression:</p>
+<p>Data Compression
+================</p>
+<p>Common data archiving and compression formats are directly supported by modules
+including: :mod:`zlib`, :mod:`gzip`, :mod:`bz2`, :mod:`lzma`, :mod:`zipfile` and
+:mod:`tarfile`. ::</p>
+<p>   &gt;&gt;&gt; import zlib
+   &gt;&gt;&gt; s = b&#x27;witch which has which witches wrist watch&#x27;
+   &gt;&gt;&gt; len(s)
+   41
+   &gt;&gt;&gt; t = zlib.compress(s)
+   &gt;&gt;&gt; len(t)
+   37
+   &gt;&gt;&gt; zlib.decompress(t)
+   b&#x27;witch which has which witches wrist watch&#x27;
+   &gt;&gt;&gt; zlib.crc32(s)
+   226805979</p>
+<p>.. _tut-performance-measurement:</p>
+<p>Performance Measurement
+=======================</p>
+<p>Some Python users develop a deep interest in knowing the relative performance of
+different approaches to the same problem. Python provides a measurement tool
+that answers those questions immediately.</p>
+<p>For example, it may be tempting to use the tuple packing and unpacking feature
+instead of the traditional approach to swapping arguments. The :mod:`timeit`
+module quickly demonstrates a modest performance advantage::</p>
+<p>   &gt;&gt;&gt; from timeit import Timer
+   &gt;&gt;&gt; Timer(&#x27;t=a; a=b; b=t&#x27;, &#x27;a=1; b=2&#x27;).timeit()
+   0.57535828626024577
+   &gt;&gt;&gt; Timer(&#x27;a,b = b,a&#x27;, &#x27;a=1; b=2&#x27;).timeit()
+   0.54962537085770791</p>
+<p>In contrast to :mod:`timeit`&#x27;s fine level of granularity, the :mod:`profile` and
+:mod:`pstats` modules provide tools for identifying time critical sections in
+larger blocks of code.</p>
+<p>.. _tut-quality-control:</p>
+<p>Quality Control
+===============</p>
+<p>One approach for developing high quality software is to write tests for each
+function as it is developed and to run those tests frequently during the
+development process.</p>
+<p>The :mod:`doctest` module provides a tool for scanning a module and validating
+tests embedded in a program&#x27;s docstrings.  Test construction is as simple as
+cutting-and-pasting a typical call along with its results into the docstring.
+This improves the documentation by providing the user with an example and it
+allows the doctest module to make sure the code remains true to the
+documentation::</p>
+<p>   def average(values):
+       &quot;&quot;&quot;Computes the arithmetic mean of a list of numbers.</p>
+<p>       &gt;&gt;&gt; print(average([20, 30, 70]))
+       40.0
+       &quot;&quot;&quot;
+       return sum(values) / len(values)</p>
+<p>   import doctest
+   doctest.testmod()   # automatically validate the embedded tests</p>
+<p>The :mod:`unittest` module is not as effortless as the :mod:`doctest` module,
+but it allows a more comprehensive set of tests to be maintained in a separate
+file::</p>
+</body></html>

@@ -7,3 +7,6 @@ data/external/processed/*.jsonl filter=lfs diff=lfs merge=lfs -text
 
 # Giữ nguyên byte của held-out v9 (hash đã khóa), không đổi dấu xuống dòng
 data/fixtures/holdout-v9/** -text
+
+# Giữ nguyên byte của dev-agent-v1 (ký tự rộng 0, full-width, homoglyph, xuống dòng)
+data/fixtures/dev-agent-v1/** -text

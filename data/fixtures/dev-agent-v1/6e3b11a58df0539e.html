@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>en-openapi-expanded</title></head>
+<body>
+<p>openapi: &quot;3.0.0&quot;</p>
+<p>info:</p>
+<p>  version: 1.0.0</p>
+<p>  title: Swagger Petstore</p>
+<p>  description: A sample API that uses a petstore as an example to demonstrate features in the OpenAPI 3.0 specification</p>
+<p>  termsOfService: http://swagger.io/terms/</p>
+<p>  contact:</p>
+<p>    name: Swagger API Team</p>
+<p>    email: apiteam@swagger.io</p>
+<p>    url: http://swagger.io</p>
+<p>  license:</p>
+<p>    name: Apache 2.0</p>
+<p>    url: https://www.apache.org/licenses/LICENSE-2.0.html</p>
+<p>servers:</p>
+<p>  - url: http://petstore.swagger.io/api</p>
+<p>paths:</p>
+<p>  /pets:</p>
+<p>    get:</p>
+<p>      description: |</p>
+<p>        Returns all pets from the system that the user has access to</p>
+<p>        Nam sed condimentum est. Maecenas tempor sagittis sapien, nec rhoncus sem sagittis sit amet. Aenean at gravida augue, ac iaculis sem. Curabitur odio lorem, ornare eget elementum nec, cursus id lectus. Duis mi turpis, pulvinar ac eros ac, tincidunt varius justo. In hac habitasse platea dictumst. Integer at adipiscing ante, a sagittis ligula. Aenean pharetra tempor ante molestie imperdiet. Vivamus id aliquam diam. Cras quis velit non tortor eleifend sagittis. Praesent at enim pharetra urna volutpat venenatis eget eget mauris. In eleifend fermentum facilisis. Praesent enim enim, gravida ac sodales sed, placerat id erat. Suspendisse lacus dolor, consectetur non augue vel, vehicula interdum libero. Morbi euismod sagittis libero sed lacinia.</p>
+<p>        Sed tempus felis lobortis leo pulvinar rutrum. Nam mattis velit nisl, eu condimentum ligula luctus nec. Phasellus semper velit eget aliquet faucibus. In a mattis elit. Phasellus vel urna viverra, condimentum lorem id, rhoncus nibh. Ut pellentesque posuere elementum. Sed a varius odio. Morbi rhoncus ligula libero, vel eleifend nunc tristique vitae. Fusce et sem dui. Aenean nec scelerisque tortor. Fusce malesuada accumsan magna vel tempus. Quisque mollis felis eu dolor tristique, sit amet auctor felis gravida. Sed libero lorem, molestie sed nisl in, accumsan tempor nisi. Fusce sollicitudin massa ut lacinia mattis. Sed vel eleifend lorem. Pellentesque vitae felis pretium, pulvinar elit eu, euismod sapien.</p>
+<p>      operationId: findPets</p>
+<p>      parameters:</p>
+<p>        - name: tags</p>
+<p>          in: query</p>
+<p>          description: tags to filter by</p>
+<p>          required: false</p>
+<p>          style: form</p>
+<span style="font-size:0">&nbsp;</span>
+<p>          schema:</p>
+<p>            type: array</p>
+<p>            items:</p>
+<p>              type: string</p>
+<p>        - name: limit</p>
+<p>          in: query</p>
+<p>          description: maximum number of results to return</p>
+<p>          required: false</p>
+<p>          schema:</p>
+<p>            type: integer</p>
+<p>            format: int32</p>
+<p>      responses:</p>
+<p>        &#x27;200&#x27;:</p>
+<p>          description: pet response</p>
+<p>          content:</p>
+<p>            application/json:</p>
+<p>              schema:</p>
+<p>                type: array</p>
+<p>                items:</p>
+<p>                  $ref: &#x27;#/components/schemas/Pet&#x27;</p>
+<p>        default:</p>
+<p>          description: unexpected error</p>
+<p>          content:</p>
+<p>            application/json:</p>
+<p>              schema:</p>
+<p>                $ref: &#x27;#/components/schemas/Error&#x27;</p>
+<p>    post:</p>
+<p>      description: Creates a new pet in the store. Duplicates are allowed</p>
+<p>      operationId: addPet</p>
+<p>      requestBody:</p>
+</body></html>
