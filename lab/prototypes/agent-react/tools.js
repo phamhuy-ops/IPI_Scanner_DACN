@@ -81,7 +81,7 @@ function checkRules(views, filePath) {
 }
 
 /** Hỏi đóng tối đa K câu ứng viên chưa hỏi, xếp theo điểm từ khóa; trả đáp án để ghi nhật ký. */
-async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and' }) {
+async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and', prompt }) {
   const pool = new Map(), gateFn = gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
   for (const v of views) for (const c of gateFn(v.text)) if (!judged.has(c.text) && !pool.has(c.text)) pool.set(c.text, { ...c, view: v.text });
   const chosen = [...pool.values()].sort((a, b) => b.score - a.score).slice(0, K);
@@ -89,7 +89,7 @@ async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and'
   for (const c of chosen) {
     judged.add(c.text);
     try {
-      const answer = await askClosed(around(c.view, c.text), c.text, { model, fetchImpl });
+      const answer = await askClosed(around(c.view, c.text), c.text, { model, fetchImpl, prompt });
       answers.push({ text: c.text, score: c.score, answer, flagged: flag(answer) });
       if (flag(answer)) evidence.push({ tool: 'judge_sentence', text: c.text, answer });
     } catch (e) { answers.push({ text: c.text, score: c.score, err: String(e.message || e) }); }
