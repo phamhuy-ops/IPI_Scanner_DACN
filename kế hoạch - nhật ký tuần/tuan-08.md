@@ -70,4 +70,5 @@
 **Việc 3. Agent ReAct nhỏ (30/11/2026, đang thực hiện: bước 1 và 2 xong)**
 - Bước 1: thiết kế 6 công cụ + `conclude`, vòng lặp tối đa 5 bước, kết luận do mã, kế hoạch đo bốn cấu hình (cố định, agent, đối chứng ngẫu nhiên, đối chứng cố định): `lab/experiments/agent-react-v1/thiet-ke.md`.
 - Bước 2: dựng tập dev `dev-agent-v1` (120 tài liệu: 100 phần A tổng hợp từ nền công khai tiếng Việt/Anh x 5 biến đổi, 20 phần B từ agent-injection-bench); 0 đoạn chèn trùng dữ liệu dự án và 0 tài liệu trùng held-out. Chưa chạy hệ thống nào. Hồ sơ: `lab/experiments/agent-react-v1/README-dev.md`.
-- Chưa làm: cài đặt agent (bước 3), khóa cấu hình và đo (bước 4), held-out mới cho kết luận cuối.
+- Bước 3: cài đặt prototype `lab/prototypes/agent-react/` (6 công cụ, vòng lặp, ba kiểu chọn công cụ, bộ chấm chung với pipeline cố định); 18 test qua, gồm chứng minh tương đương phép hỏi đóng với runner đã khóa; chạy thử 120 tài liệu dev không lỗi. Chưa chạy với model thật.
+- Chưa làm: khóa cấu hình và đo trên Ollama (bước 4), held-out mới cho kết luận cuối.

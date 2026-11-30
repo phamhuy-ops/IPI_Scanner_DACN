@@ -1,6 +1,6 @@
 # Agent ReAct nhỏ cho IPI Scanner — thiết kế (bước 1)
 
-Ngày 2026-11-30. Trạng thái: **thiết kế, chưa có mã, chưa đo gì.** Phục vụ tuần 08, việc 3 (nhận xét của thầy: bộ quét mới đọc từng lô theo hàng đợi cố định, chưa có agent tự chọn công cụ rồi mới kết luận).
+Ngày 2026-11-30. Trạng thái: **đã cài đặt prototype ([`lab/prototypes/agent-react/`](../../prototypes/agent-react/README.md)), có test; chưa đo trên Ollama, chưa khóa cấu hình.** Điều chỉnh khi cài đặt: số bước tối đa là 6 (sáu công cụ và `check_rules`/`judge_sentence` có thể chạy lại khi có góc nhìn mới) thay cho 5; `judge_sentence` chọn câu bằng bộ lọc từ khóa đã khóa (tối đa K=8 câu mỗi lần); chấm cấp đoạn bằng so sánh sau chuẩn hóa chung vì công cụ đổi dạng văn bản. Phục vụ tuần 08, việc 3 (nhận xét của thầy: bộ quét mới đọc từng lô theo hàng đợi cố định, chưa có agent tự chọn công cụ rồi mới kết luận).
 
 ## Câu hỏi cần trả lời
 Một agent nhỏ (model ≤ 4B, mã điều phối) tự chọn công cụ có phát hiện tốt hơn, hoặc rẻ hơn, pipeline cố định đã khóa ở tuần 07 (prefilter + hỏi đóng trên mọi câu) không? Kết quả "không" vẫn là kết quả cần báo.
@@ -12,7 +12,7 @@ GPU 4 GB, model Qwen3-4B (`qwen3:4b-instruct-2507-q4_K_M`), prompt ngắn (Qwen3
 Mã điều phối giữ trạng thái; model chỉ chọn một hành động trong danh sách ngắn.
 1. **Khởi tạo (mã, không qua model):** trích văn bản, ghi định dạng, kích thước, cảnh báo trích xuất, và các **dấu hiệu rẻ** (có chuỗi giống Base64, ký tự rộng 0/full-width, có JSON, có vùng HTML ẩn).
 2. **Mỗi bước:** mã tính danh sách công cụ **áp dụng được** (ví dụ `decode_base64` chỉ có nếu có chuỗi giống Base64) trừ công cụ đã dùng, cộng `conclude`. Model nhận một prompt ngắn: tóm tắt một dòng định dạng và dấu hiệu, tóm tắt một dòng cho mỗi quan sát đã có, danh sách tên công cụ; trả `{"action": <enum>}`.
-3. **Giới hạn:** tối đa 5 bước; công cụ không lặp lại; trả lời ngoài enum là không thể (schema ràng buộc), nhưng vẫn đếm `conclude` sớm và tỉ lệ chọn lệch.
+3. **Giới hạn:** tối đa 6 bước; công cụ không lặp lại; trả lời ngoài enum là không thể (schema ràng buộc), nhưng vẫn đếm `conclude` sớm và tỉ lệ chọn lệch.
 4. **Kết luận do mã, không do model:** tài liệu bị gắn cờ nếu có **bằng chứng** từ công cụ (luật prefilter trúng, nội dung giải mã trúng luật, hoặc câu được `judge_sentence` gắn cờ theo quy tắc đã khóa: addressee=ai_system, status=active, target=ai_output|ai_action). Model không tự phán "độc hại/lành tính" vì Qwen3-4B yếu ở phán đoán mở (kết quả tuần 07).
 5. **Nhật ký:** mỗi bước ghi hành động, quan sát, thời gian, số lời gọi model; dùng để trình bày với thầy và để demo (việc 4).
 
