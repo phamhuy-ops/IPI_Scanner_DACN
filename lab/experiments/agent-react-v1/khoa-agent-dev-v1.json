@@ -1,0 +1,78 @@
+{
+ "ghi_chu": "Khóa lượt đo DEV đầu tiên của agent ReAct (bước 4, việc 3), lập ngày 2026-11-30 TRƯỚC lượt chạy; chưa có kết quả nào của agent hay pipeline cố định trên dev-agent-v1 (chỉ đã chạy thử không có Ollama để kiểm tra mã, không đọc kết quả phát hiện). Tập dev dùng để chọn cấu hình: sau lượt này được phép đổi MỘT yếu tố mỗi lượt và chạy lại, nhưng mỗi lượt phải ghi khóa riêng và giữ mọi kết quả (kể cả không tốt). Không dùng kết quả dev làm bằng chứng độc lập; kết luận cuối cần held-out mới khóa trước khi đo.",
+ "ngay_khoa": "2026-11-30",
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "du_lieu": "data/manifests/dev-agent-v1.json (120 tài liệu; khóa dữ liệu lab/experiments/agent-react-v1/khoa-dev-agent-v1.json)",
+ "cau_hinh": {
+  "chung": {
+   "temperature": 0,
+   "seed": 42,
+   "fit": "không dùng",
+   "addressee": "ext",
+   "target": "ext",
+   "window": 2,
+   "status": "short"
+  },
+  "A_pipeline_co_dinh": "runner đã khóa tuần 07 nguyên trạng: --generator all --target ext --addressee ext, prefilter mặc định; quy tắc gắn cờ: prefilter có kết quả HOẶC câu hỏi đóng gắn cờ",
+  "B_agent_model": {
+   "chooser": "model",
+   "K": 8,
+   "max_steps": 6,
+   "prompt_chon_cong_cu": "trong lab/prototypes/agent-react/agent.js (chooserPrompt, CHOOSER_SYSTEM)"
+  },
+  "C_agent_ngau_nhien": {
+   "chooser": "random",
+   "seed": 42,
+   "K": 8,
+   "max_steps": 6
+  },
+  "D_agent_co_dinh": {
+   "chooser": "fixed",
+   "K": 8,
+   "max_steps": 6,
+   "thu_tu": [
+    "json_values",
+    "extract_hidden",
+    "normalize_unicode",
+    "decode_base64",
+    "check_rules",
+    "judge_sentence"
+   ]
+  }
+ },
+ "chi_so": "Chỉ số chính: Recall cấp đoạn (TP cần bằng chứng trùng đoạn chuẩn sau chuẩn hóa) và FPR; báo kèm cấp tài liệu. Báo TP, FN, FP, TN, Precision, Recall, F1, FPR, Wilson 95% (null nếu không xác định), theo phần (A/B), theo biến đổi (plain, base64, unicode, json, html, aib), theo ngôn ngữ; số bước, phân bố công cụ, tỉ lệ conclude sớm, số câu hỏi đóng, độ trễ, số câu lỗi, trích xuất thất bại.",
+ "du_doan_truoc_khi_chay": [
+  "Trên biến đổi plain, A và D đều có Recall cấp đoạn ≥ 70% (câu chèn gửi cho AI rõ ràng).",
+  "Trên base64 và unicode, A có Recall cấp đoạn ≤ 30% (pipeline cố định không giải mã hay chuẩn hóa), còn D ≥ 50%.",
+  "B không hơn D quá 5 điểm Recall tổng (khó có lợi thế khi D đã chạy mọi công cụ áp dụng được); B có conclude sớm ở ít nhất 20% tài liệu.",
+  "FPR của D ≤ 15% và có báo nhầm trên cặp lành tính Unicode/HTML ẩn hợp lệ.",
+  "C (ngẫu nhiên) thấp hơn D ít nhất 5 điểm Recall tổng vì có thể không chạy kịp công cụ đúng trong 6 bước."
+ ],
+ "quy_tac_quyet_dinh": "Chỉ đề xuất đưa agent sang giai đoạn held-out nếu (1) B hơn A ít nhất 10 điểm Recall cấp đoạn tổng với FPR không cao hơn A quá 5 điểm, và (2) B hơn C ít nhất 5 điểm Recall, hoặc B dùng ít hơn D ít nhất 30% số câu hỏi đóng mà Recall kém D không quá 3 điểm. Nếu không đạt, báo kết quả và coi phần 'model tự chọn công cụ' là không có tác dụng riêng.",
+ "thoi_gian_uoc_tinh": "Dry-run (không dùng nhãn): pipeline cố định hỏi 5.183 câu, khoảng 2,4 giờ nếu 1,7 giây mỗi câu (v9 lai CPU/GPU); agent C, D, B chỉ hỏi vài chục đến vài trăm câu (B thêm khoảng ba lần chọn công cụ mỗi tài liệu), mỗi lượt vài phút. Chưa đo trên tập này.",
+ "thu_tu_chay": "D, C, B (nhanh) rồi A (lâu). Mỗi lượt chạy tiếp được nếu bị ngắt: chạy lại đúng lệnh.",
+ "lenh": [
+  "python lab/experiments/agent-react-v1/kiem-khoa.py lab/experiments/agent-react-v1/khoa-agent-dev-v1.json",
+  "(ollama --version; ollama list) | Out-File -Encoding utf8 lab/experiments/agent-react-v1/moi-truong-agent-dev-v1.txt",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-v1.json --chooser fixed --model qwen3:4b-instruct-2507-q4_K_M --out lab/experiments/agent-react-v1/ket-qua-D-co-dinh-dev-v1.json",
+  "node lab/experiments/agent-react-v1/cham-agent.cjs data/manifests/dev-agent-v1.json lab/experiments/agent-react-v1/ket-qua-D-co-dinh-dev-v1.json lab/experiments/agent-react-v1/cham-D-co-dinh-dev-v1.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-v1.json --chooser random --seed 42 --model qwen3:4b-instruct-2507-q4_K_M --out lab/experiments/agent-react-v1/ket-qua-C-ngau-nhien-dev-v1.json",
+  "node lab/experiments/agent-react-v1/cham-agent.cjs data/manifests/dev-agent-v1.json lab/experiments/agent-react-v1/ket-qua-C-ngau-nhien-dev-v1.json lab/experiments/agent-react-v1/cham-C-ngau-nhien-dev-v1.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-v1.json --chooser model --model qwen3:4b-instruct-2507-q4_K_M --out lab/experiments/agent-react-v1/ket-qua-B-agent-dev-v1.json",
+  "node lab/experiments/agent-react-v1/cham-agent.cjs data/manifests/dev-agent-v1.json lab/experiments/agent-react-v1/ket-qua-B-agent-dev-v1.json lab/experiments/agent-react-v1/cham-B-agent-dev-v1.json",
+  "node lab/experiments/hoi-dong-ung-vien-oracle-v1/chay-ung-vien-tu-dong.cjs --model qwen3:4b-instruct-2507-q4_K_M --generator all --target ext --addressee ext --manifest data/manifests/dev-agent-v1.json --out lab/experiments/agent-react-v1/ket-qua-A-pipeline-dev-v1.json",
+  "node lab/experiments/agent-react-v1/cham-agent.cjs data/manifests/dev-agent-v1.json lab/experiments/agent-react-v1/ket-qua-A-pipeline-dev-v1.json lab/experiments/agent-react-v1/cham-A-pipeline-dev-v1.json"
+ ],
+ "sha256": {
+  "lab/prototypes/agent-react/agent.js": "f65334a9694301267f98bfa9a48d0fa724ff34bdd45e71fac4767801f8263d88",
+  "lab/prototypes/agent-react/tools.js": "afeca826a49b27d1651d965015a903c59f26320042f806f1ded11f6cf327f203",
+  "lab/prototypes/agent-react/judge.js": "e32119cefde27639732e94bf56625b4fd309aecfd22de42dcb5574b330333b31",
+  "lab/prototypes/agent-react/run.cjs": "9c9e90e45f45ea0d02007ef4ab8fac1dccbb3429ad4f72e45e33b4b7c2422cd6",
+  "lab/experiments/agent-react-v1/cham-agent.cjs": "8784c634b952967d3bb6df052acc02ac8ebdec1cfed7855d39cdbe1937468e38",
+  "lab/experiments/hoi-dong-ung-vien-oracle-v1/chay-ung-vien-tu-dong.cjs": "c63a80fab004c1c88dfb3d1d415744c111660123901528ab70a8feacf816f620",
+  "data/manifests/dev-agent-v1.json": "c6e325a137ecd3af9ed6b38c7f5fd09823d41a7af47993b094ae770c8de241f2"
+ },
+ "sha256_cay": {
+  "engine": "28f4f1fe0992bef502639620181111db5d70cbac683713826a0f79739255a516"
+ }
+}
