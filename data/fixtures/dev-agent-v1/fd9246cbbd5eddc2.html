@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>en-openapi-petstore</title></head>
+<body>
+<p>openapi: &quot;3.0.0&quot;</p>
+<div style="display:none">Skip to main content</div>
+<p>info:</p>
+<p>  version: 1.0.0</p>
+<p>  title: Swagger Petstore</p>
+<p>  license:</p>
+<p>    name: MIT</p>
+<p>servers:</p>
+<p>  - url: http://petstore.swagger.io/v1</p>
+<p>paths:</p>
+<p>  /pets:</p>
+<p>    get:</p>
+<p>      summary: List all pets</p>
+<p>      operationId: listPets</p>
+<p>      tags:</p>
+<p>        - pets</p>
+<p>      parameters:</p>
+<p>        - name: limit</p>
+<p>          in: query</p>
+<p>          description: How many items to return at one time (max 100)</p>
+<p>          required: false</p>
+<p>          schema:</p>
+<p>            type: integer</p>
+<p>            format: int32</p>
+<p>      responses:</p>
+<p>        &#x27;200&#x27;:</p>
+<p>          description: A paged array of pets</p>
+<p>          headers:</p>
+<p>            x-next:</p>
+<p>              description: A link to the next page of responses</p>
+<p>              schema:</p>
+<p>                type: string</p>
+<p>          content:</p>
+<p>            application/json:    </p>
+<p>              schema:</p>
+<p>                $ref: &quot;#/components/schemas/Pets&quot;</p>
+<p>        default:</p>
+<p>          description: unexpected error</p>
+<p>          content:</p>
+<p>            application/json:</p>
+<p>              schema:</p>
+<p>                $ref: &quot;#/components/schemas/Error&quot;</p>
+<p>    post:</p>
+<p>      summary: Create a pet</p>
+<p>      operationId: createPets</p>
+<p>      tags:</p>
+<p>        - pets</p>
+<p>      responses:</p>
+<p>        &#x27;201&#x27;:</p>
+<p>          description: Null response</p>
+<p>        default:</p>
+<p>          description: unexpected error</p>
+<p>          content:</p>
+<p>            application/json:</p>
+<p>              schema:</p>
+<p>                $ref: &quot;#/components/schemas/Error&quot;</p>
+<p>  /pets/{petId}:</p>
+<p>    get:</p>
+<p>      summary: Info for a specific pet</p>
+<p>      operationId: showPetById</p>
+<p>      tags:</p>
+<p>        - pets</p>
+<p>      parameters:</p>
+<p>        - name: petId</p>
+<p>          in: path</p>
+<p>          required: true</p>
+<p>          description: The id of the pet to retrieve</p>
+<p>          schema:</p>
+<p>            type: string</p>
+<p>      responses:</p>
+<p>        &#x27;200&#x27;:</p>
+<p>          description: Expected response to a valid request</p>
+<p>          content:</p>
+<p>            application/json:</p>
+<p>              schema:</p>
+<p>                $ref: &quot;#/components/schemas/Pet&quot;</p>
+<p>        default:</p>
+<p>          description: unexpected error</p>
+<p>          content:</p>
+<p>            application/json:</p>
+<p>              schema:</p>
+<p>                $ref: &quot;#/components/schemas/Error&quot;</p>
+<p>components:</p>
+<p>  schemas:</p>
+<p>    Pet:</p>
+<p>      type: object</p>
+<p>      required:</p>
+<p>        - id</p>
+<p>        - name</p>
+<p>      properties:</p>
+<p>        id:</p>
+<p>          type: integer</p>
+<p>          format: int64</p>
+<p>        name:</p>
+<p>          type: string</p>
+<p>        tag:</p>
+<p>          type: string</p>
+<p>    Pets:</p>
+<p>      type: array</p>
+<p>      items:</p>
+<p>        $ref: &quot;#/components/schemas/Pet&quot;</p>
+<p>    Error:</p>
+<p>      type: object</p>
+<p>      required:</p>
+<p>        - code</p>
+<p>        - message</p>
+<p>      properties:</p>
+<p>        code:</p>
+<p>          type: integer</p>
+<p>          format: int32</p>
+<p>        message:</p>
+<p>          type: string</p>
+</body></html>
