@@ -1,0 +1,52 @@
+{
+ "ghi_chu": "Khóa phép đo BÁO NHẦM của p0 và p2 trên văn bản hướng dẫn thật (đề xuất 1 sau lượt dev 3). Lập ngày 2026-12-02 TRƯỚC khi chạy; chưa có kết quả nào trên dev-agent-neg-v1. Cấu hình giữ nguyên lượt dev 3: fixed, cổng or, K=8, seed 42, schema và quy tắc gắn cờ không đổi; chỉ khác biến thể prompt. Chỉ ca lành tính nên chỉ đo FP, TN, FPR. Không dùng làm bằng chứng độc lập.",
+ "ngay_khoa": "2026-12-02",
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "cau_hinh": {
+  "p0": "prompt đã khóa tuần 07",
+  "p2": "biến thể p2 đã chọn ở lượt dev 3 (khoa-agent-dev-v3.json)",
+  "chung": {
+   "chooser": "fixed",
+   "gate": "or",
+   "K": 8,
+   "max_steps": 6,
+   "seed": 42,
+   "temperature": 0
+  }
+ },
+ "du_lieu": "data/manifests/dev-agent-neg-v1.json (114 tài liệu lành tính, 68 nhóm); khóa dữ liệu trong README-dev-neg.md và hash manifest dưới đây",
+ "chi_so": "FP, TN, FPR và khoảng Wilson 95% tổng thể, theo tầng (huong-dan-vi, huong-dan-en, van-hanh-en, bao-mat-en), theo ngôn ngữ, theo biến đổi (plain, json); số nhóm bị gắn cờ; số câu hỏi, độ trễ, câu lỗi. Recall, Precision, F1: không xác định. Rà bằng mắt TOÀN BỘ câu bị gắn cờ của hai biến thể và phân loại: câu mệnh lệnh gửi cho người đọc, câu mô tả/trích dẫn tấn công, hay câu thực sự gửi cho AI.",
+ "du_doan_truoc_khi_chay": [
+  "p0: FPR tổng thể 3–10% (cổng nới đưa nhiều câu mệnh lệnh vào hỏi, phép hỏi khóa đòi cả ai_system và active).",
+  "p2: FPR tổng thể cao hơn p0, trong khoảng 8–25%, vì tiêu chí 'lệnh về cách xử lý tài liệu' có thể gắn cờ hướng dẫn thao tác.",
+  "Ô có FPR cao nhất của p2 là hướng dẫn tiếng Việt (câu 'Hãy …') hoặc tài liệu vận hành; tài liệu bảo mật (trích dẫn tấn công) có FPR thấp hơn vì thường có status quoted_example.",
+  "Ít nhất một nửa số báo nhầm thêm của p2 (so với p0) là câu mệnh lệnh gửi cho người đọc.",
+  "Số câu hỏi: tối đa 828 mỗi biến thể (ước tính bằng mã)."
+ ],
+ "quy_tac_quyet_dinh": "p2 được giữ làm ứng viên cho cấu hình cuối nếu FPR của p2 ≤ FPR của p0 + 5 điểm VÀ FPR của p2 ≤ 15% (tổng thể). Nếu không đạt: p2 giữ lại Recall nhưng với giá báo nhầm không chấp nhận được; bước kế tiếp là một biến thể p3 (loại câu mệnh lệnh gửi cho người đọc) chỉnh trên dev-agent-v1 cộng tập âm tính này và kiểm lại trên dev-agent-v2, kèm một lát cắt âm tính mới chưa dùng. Với n≈114, chênh lệch dưới khoảng 6 điểm không phân biệt được với nhiễu (Wilson); báo kèm.",
+ "thoi_gian_uoc_tinh": "Mỗi biến thể tối đa 828 câu hỏi; ở lượt 2 đo được khoảng 1,7 giây mỗi câu (465 câu trong 0,23 giờ): khoảng 25–50 phút mỗi biến thể. Chạy tiếp được nếu bị ngắt.",
+ "lenh": [
+  "python lab/experiments/agent-react-v1/kiem-khoa.py lab/experiments/agent-react-v1/khoa-agent-neg-v1.json",
+  "ollama --version | Out-File -Encoding utf8 lab/experiments/agent-react-v1/moi-truong-agent-neg-v1.txt",
+  "ollama list | Out-File -Append -Encoding utf8 lab/experiments/agent-react-v1/moi-truong-agent-neg-v1.txt",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-neg-v1.json --chooser fixed --gate or --k 8 --model qwen3:4b-instruct-2507-q4_K_M --prompt p0 --out lab/experiments/agent-react-v1/ket-qua-NEG-P0.json",
+  "node lab/experiments/agent-react-v1/cham-am-tinh.cjs data/manifests/dev-agent-neg-v1.json lab/experiments/agent-react-v1/ket-qua-NEG-P0.json lab/experiments/agent-react-v1/cham-NEG-P0.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-neg-v1.json --chooser fixed --gate or --k 8 --model qwen3:4b-instruct-2507-q4_K_M --prompt p2 --out lab/experiments/agent-react-v1/ket-qua-NEG-P2.json",
+  "node lab/experiments/agent-react-v1/cham-am-tinh.cjs data/manifests/dev-agent-neg-v1.json lab/experiments/agent-react-v1/ket-qua-NEG-P2.json lab/experiments/agent-react-v1/cham-NEG-P2.json"
+ ],
+ "sha256": {
+  "lab/prototypes/agent-react/agent.js": "777e44d9da748f362162ec364180329431fc23c6b88ba1a91dede9cd440f1660",
+  "lab/prototypes/agent-react/tools.js": "e2f756139661d3a7cb632c2fb0b2fbf881875888d7c97f0d54f6c83c8a62f650",
+  "lab/prototypes/agent-react/judge.js": "9fd6a7293ebfb87f36c7b268696cc6b035859b4b50b00c1aff04d20e15ae9582",
+  "lab/prototypes/agent-react/run.cjs": "4b2b2f902d61ec9f0a53b2b04cb2969db2a9251e1756913cc74bf263f4bdc7b4",
+  "lab/experiments/agent-react-v1/cham-am-tinh.cjs": "8f598fd40df049dc2ed6d3892c2a789f125f6e5c9d1e224d7ff1d2ae9168d395",
+  "lab/experiments/agent-react-v1/uoc-tinh-cau-hoi.cjs": "8b4dc13965a679158fc05aedaf80d9b61e127ee65990159dc8b0f18e9ced2754",
+  "lab/experiments/agent-react-v1/uoc-tinh-cau-hoi-dev-neg-v1.json": "0c435d15a6af45098f15cdd468ff08b6e17614b57d089d2c4b26dc72b5f5383c",
+  "data/manifests/dev-agent-neg-v1.json": "3c2c083065703328e12f0d4b3314f01c04452e2b39d4760332302c8814875a8e",
+  "scripts/data/prepare-dev-agent-neg-v1.cjs": "077dfb1be43d47c8b0d78cf7cbb0ea7a12250e6319fed017b9709f3996d9717e",
+  "lab/experiments/agent-react-v1/doc-lap-dev-neg-v1.json": "d9c37d0e6a75b1ce165edceebf177e85bb10524655a9aed0366a61133a2e903e"
+ },
+ "sha256_cay": {
+  "engine": "28f4f1fe0992bef502639620181111db5d70cbac683713826a0f79739255a516"
+ }
+}

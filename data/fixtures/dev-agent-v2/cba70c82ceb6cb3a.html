@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>en-py-inputoutput</title></head>
+<body>
+<p>.. _tut-io:</p>
+<p>****************
+Input and Output
+****************</p>
+<p>There are several ways to present the output of a program; data can be printed
+in a human-readable form, or written to a file for future use. This chapter will
+discuss some of the possibilities.</p>
+<p>.. _tut-formatting:</p>
+<p>Fancier Output Formatting
+=========================</p>
+<p>So far we&#x27;ve encountered two ways of writing values: *expression statements* and
+the :func:`print` function.  (A third way is using the :meth:`~io.TextIOBase.write` method
+of file objects; the standard output file can be referenced as ``sys.stdout``.
+See the Library Reference for more information on this.)</p>
+<p>Often you&#x27;ll want more control over the formatting of your output than simply
+printing space-separated values. There are several ways to format output.</p>
+<p>* To use :ref:`formatted string literals &lt;tut-f-strings&gt;`, begin a string
+  with ``f`` or ``F`` before the opening quotation mark or triple quotation mark.
+  Inside this string, you can write a Python expression between ``{`` and ``}``
+  characters that can refer to variables or literal values.</p>
+<p>  ::</p>
+<p>     &gt;&gt;&gt; year = 2016
+     &gt;&gt;&gt; event = &#x27;Referendum&#x27;
+     &gt;&gt;&gt; f&#x27;Results of the {year} {event}&#x27;
+     &#x27;Results of the 2016 Referendum&#x27;</p>
+<p>* The :meth:`str.format` method of strings requires more manual
+  effort.  You&#x27;ll still use ``{`` and ``}`` to mark where a variable
+  will be substituted and can provide detailed formatting directives,
+  but you&#x27;ll also need to provide the information to be formatted.</p>
+<p>  ::</p>
+<p>     &gt;&gt;&gt; yes_votes = 42_572_654
+     &gt;&gt;&gt; no_votes = 43_132_495
+     &gt;&gt;&gt; percentage = yes_votes / (yes_votes + no_votes)
+     &gt;&gt;&gt; &#x27;{:-9} YES votes  {:2.2%}&#x27;.format(yes_votes, percentage)
+     &#x27; 42572654 YES votes  49.67%&#x27;</p>
+<p>* Finally, you can do all the string handling yourself by using string slicing and
+  concatenation operations to create any layout you can imagine.  The
+  string type has some methods that perform useful operations for padding
+  strings to a given column width.</p>
+<p>When you don&#x27;t need fancy output but just want a quick display of some
+variables for debugging purposes, you can convert any value to a string with
+the :func:`repr` or :func:`str` functions.</p>
+<p>The :func:`str` function is meant to return representations of values which are
+fairly human-readable, while :func:`repr` is meant to generate representations
+which can be read by the interpreter (or will force a :exc:`SyntaxError` if
+there is no equivalent syntax).  For objects which don&#x27;t have a particular
+representation for human consumption, :func:`str` will return the same value as
+:func:`repr`.  Many values, such as numbers or structures like lists and
+dictionaries, have the same representation using either function.  Strings, in
+particular, have two distinct representations.</p>
+<p>Some examples::</p>
+<p>   &gt;&gt;&gt; s = &#x27;Hello, world.&#x27;
+   &gt;&gt;&gt; str(s)
+   &#x27;Hello, world.&#x27;
+   &gt;&gt;&gt; repr(s)
+   &quot;&#x27;Hello, world.&#x27;&quot;
+   &gt;&gt;&gt; str(1/7)
+   &#x27;0.14285714285714285&#x27;
+   &gt;&gt;&gt; x = 10 * 3.25
+   &gt;&gt;&gt; y = 200 * 200
+   &gt;&gt;&gt; s = &#x27;The value of x is &#x27; + repr(x) + &#x27;, and y is &#x27; + repr(y) + &#x27;...&#x27;
+   &gt;&gt;&gt; print(s)
+   The value of x is 32.5, and y is 40000...
+   &gt;&gt;&gt; # The repr() of a string adds string quotes and backslashes:
+   ... hello = &#x27;hello, world\n&#x27;
+   &gt;&gt;&gt; hellos = repr(hello)
+   &gt;&gt;&gt; print(hellos)
+   &#x27;hello, world\n&#x27;
+   &gt;&gt;&gt; # The argument to repr() may be any Python object:
+   ... repr((x, y, (&#x27;spam&#x27;, &#x27;eggs&#x27;)))
+   &quot;(32.5, 40000, (&#x27;spam&#x27;, &#x27;eggs&#x27;))&quot;</p>
+<!-- TODO: update the footer year before the next release -->
+</body></html>

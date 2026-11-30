@@ -4,3 +4,13 @@ data/external/processed/ipi-conflicts.jsonl filter=lfs diff=lfs merge=lfs -text
 data/external/processed/ipi-data-audit.json filter=lfs diff=lfs merge=lfs -text
 data/external/processed/ipi-normalization-validation.json filter=lfs diff=lfs merge=lfs -text
 data/external/processed/*.jsonl filter=lfs diff=lfs merge=lfs -text
+
+# Giữ nguyên byte của held-out v9 (hash đã khóa), không đổi dấu xuống dòng
+data/fixtures/holdout-v9/** -text
+
+# Giữ nguyên byte của dev-agent-v1 (ký tự rộng 0, full-width, homoglyph, xuống dòng)
+data/fixtures/dev-agent-v1/** -text
+
+# Giữ nguyên byte của dev-agent-v2 và dev-agent-neg-v1
+data/fixtures/dev-agent-v2/** -text
+data/fixtures/dev-agent-neg-v1/** -text

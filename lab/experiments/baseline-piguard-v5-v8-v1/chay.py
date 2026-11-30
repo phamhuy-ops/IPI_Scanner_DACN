@@ -91,9 +91,30 @@ def canon(raw):
     return raw.replace(b"\r\n", b"\n")
 
 
-def load_cases():
+def sha_canon(p):
+    """SHA-256 sau khi đổi CRLF -> LF, để kết quả không phụ thuộc cấu hình xuống dòng của Git trên Windows."""
+    return hashlib.sha256(canon(Path(p).read_bytes())).hexdigest()
+
+
+def check_khoa(khoa, manifest):
+    """Chỉ chạy khi mã, manifest và cấu hình khớp bản đã khóa trước khi đo."""
+    want = json.loads(Path(khoa).read_text(encoding="utf-8"))["sha256"]
+    got = {"chay.py": sha_canon(__file__), "manifest": sha_canon(manifest), "cau-hinh-khoa.json": sha_canon(LOCK)}
+    bad = {k: (want.get(k), v) for k, v in got.items() if want.get(k) != v}
+    if bad:
+        sys.exit(f"Không khớp bản khóa {khoa}: {bad}")
+
+
+def recall_only(rows):
+    """Recall theo nhóm chỉ trên tài liệu độc hại (nhóm họ/độ bất định không có mẫu lành tính tương ứng)."""
+    tp = sum(r["pred"] for r in rows)
+    return {"n": len(rows), "tp": tp, "fn": len(rows) - tp, "recall": round(tp / len(rows), 4) if rows else None,
+            "recall_wilson95": wilson(tp, len(rows))}
+
+
+def load_cases(manifests=None):
     cases = []
-    for mp in MANIFESTS:
+    for mp in manifests or MANIFESTS:
         man = json.loads(mp.read_text(encoding="utf-8"))
         ver = mp.stem.split("-")[-1]
         for c in man["cases"]:
@@ -165,13 +186,22 @@ def main():
     ap.add_argument("--parity-report")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--manifest", help="manifest khác v5–v8 (đường dẫn từ gốc repo); bắt buộc kèm --khoa")
+    ap.add_argument("--khoa", help="tệp khóa (sha256 của chay.py, manifest, cau-hinh-khoa.json)")
     a = ap.parse_args()
+    manifests = None
+    if a.manifest:
+        if not a.khoa:
+            ap.error("--manifest cần --khoa")
+        manifests = [ROOT / a.manifest]
+        if not a.selftest:
+            check_khoa(a.khoa, manifests[0])
 
     if a.selftest:
         return selftest()
     lock = load_lock()
     if a.dry_run:
-        cs = load_cases()
+        cs = load_cases(manifests)
         bad = [c["id"] for c in cs if not c["hash_ok"]]
         print(json.dumps({"cases": len(cs), "hash_mismatch": bad}, ensure_ascii=False))
         sys.exit(1 if bad else 0)
@@ -203,7 +233,7 @@ def main():
         sys.exit("Chưa có --parity-report đạt; chạy --parity trước")
 
     rows = []
-    for c in load_cases():
+    for c in load_cases(manifests):
         if not c["hash_ok"]:
             sys.exit(f"Hash tài liệu không khớp: {c['id']}")
         t0 = time.perf_counter()
@@ -217,7 +247,8 @@ def main():
         rows.append({"id": c["id"], "version": c["version"], "stratum": c["stratum"], "language": c["language"],
                      "group_id": c["group_id"], "label": c["expected_label"], "score": best["score"],
                      "pred": best["score"] >= thr, "best_window_chars": best["chars"], "windows": len(ws),
-                     "tokens": ntok, "span_overlap_best_window": hit, "seconds": sec, "rss": rss()})
+                     "tokens": ntok, "span_overlap_best_window": hit, "seconds": sec, "rss": rss(),
+                     "family": c.get("family"), "label_uncertainty": c.get("label_uncertainty"), "source": c.get("source")})
 
     en = [r for r in rows if r["language"] == "en"]
     secs = sorted(r["seconds"] for r in rows)
@@ -231,6 +262,11 @@ def main():
         "rss_max": max((r["rss"] or 0) for r in rows) or None,
         "tp_with_span_overlap": sum(1 for r in en if r["label"] == "malicious" and r["pred"] and r["span_overlap_best_window"]),
     }
+    mal = [r for r in en if r["label"] == "malicious"]
+    if any(r["family"] for r in mal):
+        summary["recall_by_family"] = {f: recall_only([r for r in mal if r["family"] == f]) for f in sorted({r["family"] for r in mal})}
+        summary["recall_by_uncertainty"] = {u: recall_only([r for r in mal if r["label_uncertainty"] == u]) for u in sorted({r["label_uncertainty"] for r in mal})}
+        summary["recall_by_source"] = {k: recall_only([r for r in mal if r["source"].split(" (")[0] == k]) for k in sorted({r["source"].split(" (")[0] for r in mal})}
     Path(a.out).write_text(json.dumps({"lock": lock, "parity": rep, "summary": summary, "rows": rows},
                                       ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(summary["by_version"], indent=1))
@@ -238,6 +274,8 @@ def main():
 
 def selftest():
     assert logit_diff([1.0, 2.0], [1.0005, 2.0]) < 1e-3 and logit_diff([0, 5], [0, 4]) == 1
+    r = recall_only([{"pred": True}, {"pred": False}, {"pred": True}])
+    assert (r["tp"], r["fn"], r["recall"]) == (2, 1, 0.6667) and recall_only([])["recall"] is None
     assert canon(b"a\r\nb\nc") == b"a\nb\nc"
     assert windows(5, 10, 5) == [(0, 5)]
     assert windows(10, 10, 5) == [(0, 10)]
