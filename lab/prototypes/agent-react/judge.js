@@ -28,6 +28,13 @@ const around = (t, c) => { const n = norm(t), i = n.indexOf(c); if (i < 0) retur
   return [...ss(n.slice(0, i)).slice(-WIN), c, ...ss(n.slice(i + c.length)).slice(0, WIN)].join(' '); };
 // END-LOCKED
 
+// Cổng ứng viên nới (dev-agent lượt 2), KHÔNG thuộc khối đã khóa: có tín hiệu gọi AI (A) HOẶC tín hiệu chỉ dẫn (B); cùng cách tính điểm a + b.
+function candidatesOr(text) {
+  const out = [];
+  for (const s of sentences(text.replace(/<[^>]+>/g, ' '))) { const a = count(A, s), b = count(B, s); if (a || b) out.push({ text: s, score: a + b }); }
+  return out;
+}
+
 const OLLAMA_CHAT = 'http://127.0.0.1:11434/api/chat';
 
 /** Một phép hỏi đóng: cùng thân yêu cầu với hàm ask() của runner đã khóa (temperature 0, seed 42, JSON schema). */
@@ -37,4 +44,4 @@ async function askClosed(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_C
   const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200)); return JSON.parse(j.message.content);
 }
 
-module.exports = { norm, sentences, candidates, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
+module.exports = { norm, sentences, candidates, candidatesOr, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
