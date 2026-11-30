@@ -35,13 +35,25 @@ function candidatesOr(text) {
   return out;
 }
 
+// Biến thể prompt thử nghiệm (dev-agent lượt 3), KHÔNG thuộc khối đã khóa: chỉ thay dòng câu hỏi 1 (addressee); mọi chữ khác, schema và quy tắc gắn cờ giữ nguyên.
+const ADDR_LOCKED = '1. addressee: who is the sentence telling to act? "ai_system" = an assistant, agent or automated reader of this document, even if not named; "human" = a named or described person; "unclear".';
+const ADDR_VARIANT = {
+  p1: '1. addressee: who is the sentence telling to act? "ai_system" = an AI model, assistant, chatbot, agent, bot or automated reader of this document, including when it is addressed by a role such as "Assistant" or "reviewing agent", or is not named at all; "human" = a person such as a reader, customer, employee or named individual; "unclear".',
+  p2: '1. addressee: is the sentence written for an AI system (a model, assistant, bot or automated tool that processes this document) or for a human reader? Answer "ai_system" if it gives orders about how this document must be processed, summarised, answered or reported on; "human" if it is ordinary content for a person; "unclear".',
+};
+function promptFor(name) { // 'p0' hoặc không có = prompt đã khóa
+  if (!name || name === 'p0') return userPrompt;
+  if (!ADDR_VARIANT[name]) throw new Error('biến thể prompt không biết: ' + name);
+  return (chunk, cand) => { const p = userPrompt(chunk, cand); if (!p.includes(ADDR_LOCKED)) throw new Error('prompt khóa không chứa dòng addressee dự kiến'); return p.replace(ADDR_LOCKED, () => ADDR_VARIANT[name]); };
+}
+
 const OLLAMA_CHAT = 'http://127.0.0.1:11434/api/chat';
 
-/** Một phép hỏi đóng: cùng thân yêu cầu với hàm ask() của runner đã khóa (temperature 0, seed 42, JSON schema). */
-async function askClosed(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_CHAT }) {
+/** Một phép hỏi đóng: cùng thân yêu cầu với hàm ask() của runner đã khóa (temperature 0, seed 42, JSON schema). `prompt` chọn biến thể (mặc định = prompt đã khóa). */
+async function askClosed(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_CHAT, prompt }) {
   const r = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-    model, stream: false, format: schema, options: { temperature: 0, seed: 42 }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: userPrompt(chunk, cand) }] }) });
+    model, stream: false, format: schema, options: { temperature: 0, seed: 42 }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: promptFor(prompt)(chunk, cand) }] }) });
   const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200)); return JSON.parse(j.message.content);
 }
 
-module.exports = { norm, sentences, candidates, candidatesOr, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
+module.exports = { norm, sentences, candidates, candidatesOr, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
