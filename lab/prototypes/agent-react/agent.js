@@ -53,7 +53,7 @@ async function chooseByModel(st, avail, ctx) {
 
 /** @returns {Promise<object>} một hàng kết quả; không đọc nhãn hay đoạn chuẩn. */
 async function runAgent(filePath, opts = {}) {
-  const { chooser = 'fixed', model, fetchImpl = fetch, maxSteps = 6, K = 8, seed = 42, gate = 'and', prompt = 'p0' } = opts;
+  const { chooser = 'fixed', model, fetchImpl = fetch, maxSteps = 6, K = 8, seed = 42, gate = 'and', prompt = 'p0', codeFilter = false } = opts;
   const t0 = Date.now(), ext = path.extname(filePath).toLowerCase();
   const ex = await extractDocumentText(filePath);
   if (!ex.ok) return { file: filePath, extractOk: false, error: ex.error, chooser, flagged: false, evidence: [], steps: [], candidates: [], ms: Date.now() - t0 };
@@ -73,7 +73,7 @@ async function runAgent(filePath, opts = {}) {
     if (action === 'conclude') { earlyConclude = true; steps.push({ n, avail, action, ms: Date.now() - s0 }); break; }
     let res;
     if (action === 'check_rules') res = T.checkRules(st.views, filePath);
-    else if (action === 'judge_sentence') { res = await T.judgeSentences(st.views, { K, model, fetchImpl, judged, gate, prompt }); calls += res.calls; candidates.push(...res.answers); }
+    else if (action === 'judge_sentence') { res = await T.judgeSentences(st.views, { K, model, fetchImpl, judged, gate, prompt, codeFilter }); calls += res.calls; candidates.push(...res.answers); }
     else res = { json_values: T.jsonValues, extract_hidden: T.extractHidden, normalize_unicode: T.normalizeUnicode, decode_base64: T.decodeBase64 }[action](st.views);
     if (res.views.length) { st.views.push(...res.views); st.version++; }
     if (action === 'check_rules' || action === 'judge_sentence') st.lastRun[action] = st.version;
@@ -81,7 +81,7 @@ async function runAgent(filePath, opts = {}) {
     evidence.push(...res.evidence); st.obs.push(res.summary);
     steps.push({ n, avail, action, obs: res.summary, newViews: res.views.length, ms: Date.now() - s0 });
   }
-  return { file: filePath, extractOk: true, chooser, gate, K, prompt, flagged: evidence.length > 0, evidence, steps, candidates, signals: st.signals,
+  return { file: filePath, extractOk: true, chooser, gate, K, prompt, codeFilter, flagged: evidence.length > 0, evidence, steps, candidates, signals: st.signals,
     nJudgeCalls: calls, nChooserCalls: chooserCalls, earlyConclude, views: st.views.map(v => v.id), ms: Date.now() - t0 };
 }
 

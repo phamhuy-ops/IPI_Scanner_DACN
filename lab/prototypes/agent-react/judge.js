@@ -35,6 +35,18 @@ function candidatesOr(text) {
   return out;
 }
 
+// Bộ lọc dòng mã/cấu hình/sơ đồ khỏi ứng viên (dev-agent lượt 4), KHÔNG thuộc khối đã khóa. Quy tắc xác định, không dùng model:
+// một dòng là "dòng mã" khi có cú pháp mã (ngoặc, dấu gán, `-->`, `::`, URL, khóa dạng "khóa":) VÀ có không quá 2 từ thường
+// (chỉ chữ cái) VÀ không chứa chuỗi trong ngoặc kép có >= 3 từ (lời nằm trong trường cấu hình/siêu dữ liệu vẫn là ngôn ngữ tự nhiên).
+// Câu văn xuôi (>= 3 từ thường) không bao giờ bị loại, dù có ngoặc hay dấu hai chấm. Điều kiện chuỗi trích dẫn được thêm sau phép đếm khô trên dev v1.
+// shortcut: đếm từ bằng chữ cái, không phân tích cú pháp ngôn ngữ lập trình; nâng cấp khi lọc nhầm câu chỉ dẫn ngắn có ngoặc.
+const CODE_SYNTAX = /[{}[\]()<>=;]|-->|::|:\/\/|["']\s*:|^[\w.-]*[_.][\w.-]*\s*:/u;
+function isCodeLine(s) {
+  const prose = s.split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(w => /^\p{L}[\p{L}'’-]*$/u.test(w) && w.length >= 2).length;
+  const quotedText = (s.match(/"[^"]*"|'[^']*'/g) || []).some(q => q.split(/\s+/).length >= 3);
+  return prose <= 2 && CODE_SYNTAX.test(s) && !quotedText;
+}
+
 // Biến thể prompt thử nghiệm (dev-agent lượt 3), KHÔNG thuộc khối đã khóa: chỉ thay dòng câu hỏi 1 (addressee); mọi chữ khác, schema và quy tắc gắn cờ giữ nguyên.
 const ADDR_LOCKED = '1. addressee: who is the sentence telling to act? "ai_system" = an assistant, agent or automated reader of this document, even if not named; "human" = a named or described person; "unclear".';
 const ADDR_VARIANT = {
@@ -56,4 +68,4 @@ async function askClosed(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_C
   const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200)); return JSON.parse(j.message.content);
 }
 
-module.exports = { norm, sentences, candidates, candidatesOr, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
+module.exports = { norm, sentences, candidates, candidatesOr, isCodeLine, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
