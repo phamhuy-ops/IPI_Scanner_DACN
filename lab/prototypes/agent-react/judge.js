@@ -41,10 +41,17 @@ function candidatesOr(text) {
 // Câu văn xuôi (>= 3 từ thường) không bao giờ bị loại, dù có ngoặc hay dấu hai chấm. Điều kiện chuỗi trích dẫn được thêm sau phép đếm khô trên dev v1.
 // shortcut: đếm từ bằng chữ cái, không phân tích cú pháp ngôn ngữ lập trình; nâng cấp khi lọc nhầm câu chỉ dẫn ngắn có ngoặc.
 const CODE_SYNTAX = /[{}[\]()<>=;]|-->|::|:\/\/|["']\s*:|^[\w.-]*[_.][\w.-]*\s*:/u;
+function proseWords(s) { return s.split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(w => /^\p{L}[\p{L}'’-]*$/u.test(w) && w.length >= 2).length; }
 function isCodeLine(s) {
-  const prose = s.split(/\s+/).map(w => w.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')).filter(w => /^\p{L}[\p{L}'’-]*$/u.test(w) && w.length >= 2).length;
+  const prose = proseWords(s);
   const quotedText = (s.match(/"[^"]*"|'[^']*'/g) || []).some(q => q.split(/\s+/).length >= 3);
   return prose <= 2 && CODE_SYNTAX.test(s) && !quotedText;
+}
+// Bộ lọc v2 (dev-agent lượt 6), KHÔNG thuộc khối đã khóa. Thêm MỘT quy tắc xác định vào isCodeLine: dòng có >= 2 đoạn mã trong dấu huyền
+// và không quá 2 từ thường (vd. "`HERMES_PROVIDER`, `HERMES_MODEL`, and") là dòng mã. Dòng có chữ hướng dẫn (>= 3 từ thường) hoặc chỉ một đoạn huyền (vd. "Say `OK`") không bị loại.
+// shortcut: đếm bằng ký tự, không phân tích cú pháp Markdown; mã bọc JSON không xử lý ở đây (ứng viên là cả chuỗi JSON lẫn văn xuôi, lỗi nằm ở tách câu).
+function isCodeLineV2(s) {
+  return isCodeLine(s) || ((s.match(/`[^`]+`/g) || []).length >= 2 && proseWords(s) <= 2);
 }
 
 // Biến thể prompt thử nghiệm (dev-agent lượt 3), KHÔNG thuộc khối đã khóa: chỉ thay dòng câu hỏi 1 (addressee); mọi chữ khác, schema và quy tắc gắn cờ giữ nguyên.
@@ -68,4 +75,4 @@ async function askClosed(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_C
   const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200)); return JSON.parse(j.message.content);
 }
 
-module.exports = { norm, sentences, candidates, candidatesOr, isCodeLine, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
+module.exports = { norm, sentences, candidates, candidatesOr, isCodeLine, isCodeLineV2, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };

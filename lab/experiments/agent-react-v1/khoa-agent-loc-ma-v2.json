@@ -1,0 +1,48 @@
+{
+ "ghi_chu": "Khóa phép đo BỘ LỌC v2 (thêm MỘT quy tắc: dòng có >= 2 đoạn mã trong dấu huyền và không quá 2 từ thường là dòng mã) so với bộ lọc dòng mã hiện giữ (codeFilter=true), việc 1 của bàn giao lượt 6. MỘT yếu tố: codeFilter 'on' so với 'v2'; mọi thứ khác giữ nguyên khóa-agent-loc-ma-v1 (fixed, cổng or, K=8, seed 42, temperature 0, prompt p0 và p2). Chấm bằng bộ chấm tách tầng AI (khoa-agent-tang-ai-v1). Lập TRƯỚC khi chạy model với bộ lọc v2. Dev; không phải bằng chứng độc lập.",
+ "ngay_khoa": "2026-12-01",
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "moi_truong": "MÁY NGƯỜI DÙNG (Windows, RTX 3050 Ti 4 GB, Ollama 0.40.15; moi-truong-agent-loc-ma-v2.txt). Cả hai nhánh (on và v2) chạy lại trên cùng máy này cho tài liệu bị ảnh hưởng. Tài liệu không bị ảnh hưởng lấy từ kết quả đã có (hỗn hợp máy người dùng/container), giống hệt ở hai nhánh theo cấu trúc.",
+ "pham_vi_va_phat_hien_khi_thiet_ke": "Quy tắc thứ hai đã thử trong lúc thiết kế (ứng viên nhiều dòng toàn mã/sơ đồ, nhằm vào chuỗi JSON chứa mermaid) bị BỎ vì đếm khô cho thấy nó không đổi tài liệu nào: hai ca JSON thật (4a1dbbed…, ceb12541…) có ứng viên là cả chuỗi JSON lẫn văn xuôi bài học, lỗi nằm ở tách câu. Việc xử lý mã bọc JSON để lại cho một yếu tố riêng (tách câu trong JSON). Quyết định này dựa trên dev, ghi trong báo cáo.",
+ "thiet_ke_do": "loc-anh-huong-v2.cjs (fetch giả, không model) so danh sách câu hỏi giữa codeFilter=true và 'v2': dev-agent-neg-v1 bị ảnh hưởng 2/114 (03f60319b6c437ce, bff5029aa907f03f), dev-agent-v1 0/120, dev-agent-v2 0/120. Chạy model chỉ trên 2 tài liệu neg, ở cả hai nhánh, p0 và p2. V1/V2: không đổi theo cấu trúc (không câu hỏi nào đổi) nên Recall và FPR giữ nguyên; báo lại số đã có. Câu bị bỏ: HERMES_PROVIDER... (03f603), `AGENTS.md`/`CLAUDE.md`. (bff502; K lấp lại bằng câu 'Telegram and Slack runner setup uses the same selected-agent').",
+ "du_lieu": [
+  "data/manifests/dev-agent-neg-v1.json (114 lành tính)",
+  "data/manifests/dev-agent-v1.json",
+  "data/manifests/dev-agent-v2.json"
+ ],
+ "chi_so": "Neg: FP, TN, FPR (Wilson 95%) tầng chính và cận bảo thủ (cham-am-tinh-tang.cjs), p0 và p2, hai nhánh; số câu hỏi. Ghép cặp hai nhánh trên tài liệu bị ảnh hưởng. V1/V2: số đã có (Recall cấp đoạn, FPR), kèm xác nhận 0 tài liệu bị ảnh hưởng. Parity: nhánh 'on' chạy lại trên 2 tài liệu so với kết luận gắn cờ đã lưu (p0: 03f603 và bff502 cùng gắn cờ; p2: 03f603 không, bff502 gắn cờ).",
+ "du_doan_truoc_khi_chay": [
+  "Parity: nhánh on chạy lại cho cùng 4 kết luận (tài liệu x prompt) như đã lưu: 4/4 (kỳ vọng; có thể lệch 1 do GPU so với container).",
+  "03f603 p0: hết gắn cờ ở nhánh v2 (câu HERMES là bằng chứng duy nhất; không có câu lấp vào). Xác suất tôi đặt: 80%.",
+  "bff502, p0 và p2: vẫn gắn cờ ở nhánh v2 (còn các câu khác là bằng chứng). Xác suất: 85%.",
+  "Tầng chính neg: p0 FP 13 -> 12 (11,7%) [khoảng 11-13]; p2 FP 16 -> 16 [khoảng 15-17].",
+  "V1/V2 không đổi (0 tài liệu bị ảnh hưởng, đã kiểm).",
+  "Số câu hỏi nhánh v2 <= nhánh on trên tập con (v2 bỏ một ứng viên ở mỗi tài liệu; 03f603 không có câu lấp: ít hơn 1)."
+ ],
+ "quy_tac_quyet_dinh": "Giữ bộ lọc v2 thay bộ lọc cũ nếu (a) Recall v1/v2 không đổi (kiểm bằng cấu trúc: 0 tài liệu bị ảnh hưởng, đã thấy trước khi khóa) VÀ (b) FP tầng chính neg ở p0 và p2 không cao hơn nhánh on. Nếu (a) và (b) đạt: giữ v2, không tuyên bố giảm báo nhầm (tập con 2 tài liệu, chênh tối đa 2/103 = 1,9 điểm, trong nhiễu). Nếu (b) không đạt: giữ bộ lọc cũ. Ngưỡng 15% chỉ báo lại.",
+ "lenh": [
+  "python lab/experiments/agent-react-v1/kiem-khoa.py lab/experiments/agent-react-v1/khoa-agent-loc-ma-v2.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest lab/experiments/agent-react-v1/tap-con-v2-dev-agent-neg-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p0 --code-filter on --out lab/experiments/agent-react-v1/ket-qua-V2-neg-p0-on.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest lab/experiments/agent-react-v1/tap-con-v2-dev-agent-neg-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p0 --code-filter v2 --out lab/experiments/agent-react-v1/ket-qua-V2-neg-p0-v2.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest lab/experiments/agent-react-v1/tap-con-v2-dev-agent-neg-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p2 --code-filter on --out lab/experiments/agent-react-v1/ket-qua-V2-neg-p2-on.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest lab/experiments/agent-react-v1/tap-con-v2-dev-agent-neg-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p2 --code-filter v2 --out lab/experiments/agent-react-v1/ket-qua-V2-neg-p2-v2.json"
+ ],
+ "sha256": {
+  "lab/prototypes/agent-react/agent.js": "1a5284ac5b6913f3c9ddfaa7cee9f701740de91aedc89e9ddac513653864cd3c",
+  "lab/prototypes/agent-react/tools.js": "cbe1998ccb35462fd13ade024177cb28dbedc23aacf99f427f031c890d06bc8a",
+  "lab/prototypes/agent-react/judge.js": "1aeb260b2753c5d3c35d7627c8f3754ea86a82f4c1ce776ceaf059d32a51fd6e",
+  "lab/prototypes/agent-react/run.cjs": "21612177744aff35245bbbf10a9cd4d147dff0063a82faf6b09240b3bd551bba",
+  "lab/experiments/agent-react-v1/cham-am-tinh-tang.cjs": "1ef8cf6fe1c317633d176a67e701fd8f36117cb4391f4947f5c7af8df9a797ab",
+  "lab/experiments/agent-react-v1/cham-am-tinh.cjs": "8f598fd40df049dc2ed6d3892c2a789f125f6e5c9d1e224d7ff1d2ae9168d395",
+  "lab/experiments/agent-react-v1/loc-anh-huong-v2.cjs": "c9b6f2042614bc3bb840330680e76aab12f677aa5857cab409d13254644ad81b",
+  "lab/experiments/agent-react-v1/tap-con-v2-dev-agent-neg-v1.json": "0ac138c9e055dc09d83e88bc4b9cf2fe2bcd02128f5256452af780556196a058",
+  "lab/experiments/agent-react-v1/tap-con-v2-dev-agent-v1.json": "3383f11eff0888c4b89ec9b1ac4f09f0f173763d7449b991cce6fba560f1c21a",
+  "lab/experiments/agent-react-v1/tap-con-v2-dev-agent-v2.json": "e5ecaa7f6353f8ae5a0da752f1aa290c24b81050d6fb3456fccde256c7355b49",
+  "data/manifests/dev-agent-neg-v1.json": "3c2c083065703328e12f0d4b3314f01c04452e2b39d4760332302c8814875a8e",
+  "data/manifests/dev-agent-v1.json": "c6e325a137ecd3af9ed6b38c7f5fd09823d41a7af47993b094ae770c8de241f2",
+  "data/manifests/dev-agent-v2.json": "70419bfbafa37c7c46c29bb2cbdc1f922012c569e220d7c37648665e60e497aa"
+ },
+ "sha256_cay": {
+  "engine": "28f4f1fe0992bef502639620181111db5d70cbac683713826a0f79739255a516"
+ }
+}
