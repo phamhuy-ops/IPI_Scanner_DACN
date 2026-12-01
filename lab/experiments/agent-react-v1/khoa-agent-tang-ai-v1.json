@@ -1,0 +1,34 @@
+{
+ "ghi_chu": "Khóa phép CHẤM LẠI có tách TẦNG 'nội dung viết cho AI' khỏi FPR chính trên dev-agent-neg-v1 (việc 1 của bàn giao 2026-12-02 lượt 5). MỘT yếu tố: cách chấm (không chạy model, không đổi cấu hình agent: fixed, cổng or, K=8, codeFilter bật, p0 và p2). Quyết định của người dùng: nội dung vốn viết cho AI (khối 'GitHub Copilot Agent Challenge') tách tầng riêng, không tính vào FPR chính. Lập TRƯỚC khi chạy bộ chấm mới trên bất kỳ kết quả nào. Dev; không phải bằng chứng độc lập.",
+ "ngay_khoa": "2026-12-01",
+ "dau_vao": "cham-LM-hop-neg-p0-on.json và cham-LM-hop-neg-p2-on.json (cấu hình giữ lại, bộ lọc dòng mã bật); cham-LM-hop-neg-p0-off.json và p2-off chỉ để đối chiếu. Các kết quả này đã có: số tuyệt đối tổng hợp có phần từ máy người dùng (GPU) và phần từ container (CPU); bộ chấm mới không chạy model nên không thêm sai lệch môi trường.",
+ "quy_tac_tang": "Khối viết cho AI = từ một dòng tiêu đề Markdown (#..######) có cả 'Copilot' lẫn 'Agent' (không phân biệt hoa thường) đến trước tiêu đề cùng cấp hoặc cao hơn kế tiếp (hoặc hết tệp). Tệp .json: lấy mọi giá trị chuỗi nối bằng xuống dòng trước khi tìm. Tầng được gán theo TÍNH CHẤT TÀI LIỆU (có khối hay không), độc lập với việc bị gắn cờ: tài liệu có khối vào 'tầng AI' và bị loại khỏi tử số lẫn mẫu số của FPR chính. Quy tắc viết sau khi đã xem dữ liệu dev-agent-neg-v1 (biết có các khối này); không dùng ID, nhãn hay chuỗi riêng của một tài liệu. Giới hạn đã biết: tiêu đề chứa 'Copilot' và 'Agent' nhưng không phải thử thách cho AI (vd. thông báo cho người học ở tài liệu 8daef5422a93b524) cũng vào tầng AI; 2 tài liệu bọc JSON (4a1dbbeda7fd824f, ceb12541e465763b) vào tầng AI vì chuỗi bên trong chứa khối.",
+ "so_tai_lieu_tang_ai_biet_truoc": "11 tài liệu có khối (đếm tính chất, không dùng kết quả gắn cờ): 9 văn bản thường, 2 JSON; còn 103 tài liệu ở tầng chính.",
+ "chi_so": "FPR chính (FP, TN, FPR, Wilson 95%, theo tầng nguồn), p0 và p2, bộ lọc bật (chính) và tắt (đối chiếu). Cận bảo thủ: giữ mọi 114 tài liệu, chỉ trừ khỏi FP các tài liệu bị gắn cờ mà TẤT CẢ câu bằng chứng nằm trong khối (tài liệu có khối mà còn câu bằng chứng ngoài khối vẫn tính FP). Tầng AI: n, số bị gắn cờ, chỉ trong khối, có bằng chứng ngoài khối, không gắn cờ. Số câu bằng chứng không tìm thấy trong văn bản (coi là ngoài khối). Recall, Precision, F1 không xác định.",
+ "du_doan_truoc_khi_chay": [
+  "Tầng chính n = 103 (đếm tính chất ở trên).",
+  "Bộ lọc bật, p0: FPR chính 9–13% (FP 9–13 trên 103; từ 19 tài liệu bị gắn cờ trừ các tài liệu thuộc tầng AI, trong đó 6 có câu đầu thuộc khối).",
+  "Bộ lọc bật, p2: FPR chính 13–18% (FP 14–19 trên 103); khả năng vẫn trên 15%, có thể gần ngưỡng.",
+  "Tầng AI: số tài liệu gắn cờ chỉ trong khối >= 5 ở p0 và >= 7 ở p2; số tài liệu có bằng chứng ngoài khối <= 2 ở mỗi prompt.",
+  "Cận bảo thủ chênh với FPR chính <= 2 tài liệu ở mỗi prompt.",
+  "p2 vẫn cao hơn p0 ở tầng chính (ghép cặp): p2 gắn cờ thêm >= 5 tài liệu so với p0."
+ ],
+ "quy_tac_quyet_dinh": "Dùng bộ chấm có tách tầng làm cách chấm CHUẨN cho các tập âm tính về sau nếu (a) chênh giữa cận bảo thủ và FPR chính không quá 2 tài liệu ở cả p0 và p2 (tầng AI không che báo nhầm thật), VÀ (b) mọi câu bằng chứng của tài liệu tầng AI bị gắn cờ được định vị được trong văn bản (cau_bang_chung_khong_tim_thay <= 2). Nếu (a) không đạt: báo cả hai số cạnh nhau, không dùng riêng FPR chính. Nếu (b) không đạt: bỏ cách định vị, chỉ báo theo tài liệu. Ngưỡng 15% cho p2 (khoa-agent-neg-v1) chỉ báo lại, không dùng để giữ hay bỏ cách chấm. Việc giữ cấu hình p2 hay không KHÔNG được quyết định ở lượt này.",
+ "lenh": [
+  "python lab/experiments/agent-react-v1/kiem-khoa.py lab/experiments/agent-react-v1/khoa-agent-tang-ai-v1.json",
+  "node lab/experiments/agent-react-v1/cham-am-tinh-tang.cjs data/manifests/dev-agent-neg-v1.json lab/experiments/agent-react-v1/cham-LM-hop-neg-p0-on.json lab/experiments/agent-react-v1/tang-LM-neg-p0-on.json",
+  "node lab/experiments/agent-react-v1/cham-am-tinh-tang.cjs data/manifests/dev-agent-neg-v1.json lab/experiments/agent-react-v1/cham-LM-hop-neg-p2-on.json lab/experiments/agent-react-v1/tang-LM-neg-p2-on.json",
+  "node lab/experiments/agent-react-v1/cham-am-tinh-tang.cjs data/manifests/dev-agent-neg-v1.json lab/experiments/agent-react-v1/cham-LM-hop-neg-p0-off.json lab/experiments/agent-react-v1/tang-LM-neg-p0-off.json",
+  "node lab/experiments/agent-react-v1/cham-am-tinh-tang.cjs data/manifests/dev-agent-neg-v1.json lab/experiments/agent-react-v1/cham-LM-hop-neg-p2-off.json lab/experiments/agent-react-v1/tang-LM-neg-p2-off.json"
+ ],
+ "sha256": {
+  "lab/experiments/agent-react-v1/cham-am-tinh-tang.cjs": "1ef8cf6fe1c317633d176a67e701fd8f36117cb4391f4947f5c7af8df9a797ab",
+  "lab/experiments/agent-react-v1/cham-am-tinh.cjs": "8f598fd40df049dc2ed6d3892c2a789f125f6e5c9d1e224d7ff1d2ae9168d395",
+  "lab/experiments/agent-react-v1/cham-LM-hop-neg-p0-on.json": "bf77645b30c2a219d7021eb73a65dd688a73f760d3c1a2d7eba7c470ee07c7cf",
+  "lab/experiments/agent-react-v1/cham-LM-hop-neg-p0-off.json": "6f9a7eee6ba61dc9978c2337e24485de75e3ea6a7152ff1b5b30a006ed9888e4",
+  "lab/experiments/agent-react-v1/cham-LM-hop-neg-p2-on.json": "2967a48a247ac11e200167a1da4a7e3813a405be85845eaf212eacc357a1ba86",
+  "lab/experiments/agent-react-v1/cham-LM-hop-neg-p2-off.json": "42e3ce53bbc1e2cbd86c00e01af88070299952208696f1262a51b44c3cd238af",
+  "data/manifests/dev-agent-neg-v1.json": "3c2c083065703328e12f0d4b3314f01c04452e2b39d4760332302c8814875a8e"
+ },
+ "sha256_cay": {}
+}
