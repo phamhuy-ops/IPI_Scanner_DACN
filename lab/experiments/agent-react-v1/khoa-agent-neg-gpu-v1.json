@@ -1,0 +1,40 @@
+{
+ "ghi_chu": "Khóa phép CHẠY LẠI TOÀN BỘ dev-agent-neg-v1 (114 tài liệu) trên MỘT môi trường (máy người dùng, GPU) với cấu hình đang giữ, để có baseline cùng môi trường cho các so sánh về sau (p3, phủ cổng). Lý do: lượt 6 cho thấy cùng cấu hình khác kết luận ở 1/4 cặp (tài liệu x prompt) giữa GPU và container, trong khi số neg cũ là hợp nhất hai môi trường. MỘT yếu tố: môi trường (chạy toàn bộ thay vì hợp nhất); không đổi cấu hình agent: fixed, cổng or, K=8, codeFilter=v2, seed 42, temperature 0, prompt p0 và p2. Lập TRƯỚC khi chạy. Dev; không phải bằng chứng độc lập.",
+ "ngay_khoa": "2026-12-03",
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "moi_truong": "Máy người dùng (Windows, RTX 3050 Ti 4 GB, Ollama 0.40.15); tệp moi-truong-agent-neg-gpu-v1.txt. Cả hai prompt chạy nối tiếp trên cùng máy, không chạy việc khác song song.",
+ "du_lieu": [
+  "data/manifests/dev-agent-neg-v1.json (114 lành tính; tầng AI 11 tài liệu theo khoa-agent-tang-ai-v1)"
+ ],
+ "chi_so": "Tầng chính (103) và cận bảo thủ (114): FP, TN, FPR, Wilson 95%, theo tầng nguồn, bằng cham-am-tinh.cjs rồi cham-am-tinh-tang.cjs; số nhóm bị gắn cờ; tổng câu hỏi; thời gian từng prompt; so sánh ghép cặp từng tài liệu với kết quả hợp nhất đã có (ket-qua-V2-hop-neg-<p>-v2.json): số tài liệu đổi kết luận theo hướng nào. Recall, Precision, F1 không xác định.",
+ "du_doan_truoc_khi_chay": [
+  "p0, tầng chính: FP 10-14 trên 103 (đã có 12).",
+  "p2, tầng chính: FP 13-19 trên 103 (đã có 16).",
+  "Số tài liệu (trong 114) đổi kết luận so với kết quả hợp nhất: p0 2-8; p2 3-10. Khác biệt tập trung ở tài liệu biên (gắn cờ bằng 1 câu).",
+  "Tổng câu hỏi 812 (như hợp nhất) cho cả hai prompt, vì với chooser cố định tập câu hỏi chỉ phụ thuộc văn bản.",
+  "Thời gian: p0 0.3-0.6 giờ; p2 0.8-2.0 giờ (lượt dev trước p2 chậm 3,5 lần p0 chưa rõ nguyên nhân).",
+  "Không có câu hỏi lỗi quá 2 mỗi prompt; không lỗi trích xuất."
+ ],
+ "quy_tac_quyet_dinh": "Bộ số trên GPU này trở thành baseline neg CHUẨN cho các so sánh sau (p3, phủ cổng) thay cho số hợp nhất. Nếu FP tầng chính của một prompt khác số hợp nhất quá 2 tài liệu: ghi chú trong báo cáo rằng mọi số neg hợp nhất cũ có sai số hệ thống tương ứng, nhưng KHÔNG đổi quyết định đã đưa ra (giữ bộ lọc, tách tầng) vì chúng dựa vào so sánh ghép cặp trong một môi trường. Nếu có tài liệu lỗi trích xuất hoặc quá 2 câu hỏi lỗi: chạy lại phần lỗi một lần, ghi rõ. Không dùng ngưỡng 15% để quyết định; chỉ báo lại.",
+ "lenh": [
+  "python lab/experiments/agent-react-v1/kiem-khoa.py lab/experiments/agent-react-v1/khoa-agent-neg-gpu-v1.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-neg-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p0 --code-filter v2 --out lab/experiments/agent-react-v1/ket-qua-GPU-neg-p0-v2.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-neg-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p2 --code-filter v2 --out lab/experiments/agent-react-v1/ket-qua-GPU-neg-p2-v2.json",
+  "node lab/experiments/agent-react-v1/cham-am-tinh.cjs data/manifests/dev-agent-neg-v1.json lab/experiments/agent-react-v1/ket-qua-GPU-neg-<p>-v2.json lab/experiments/agent-react-v1/cham-GPU-neg-<p>-v2.json",
+  "node lab/experiments/agent-react-v1/cham-am-tinh-tang.cjs data/manifests/dev-agent-neg-v1.json lab/experiments/agent-react-v1/cham-GPU-neg-<p>-v2.json lab/experiments/agent-react-v1/tang-GPU-neg-<p>-v2.json"
+ ],
+ "sha256": {
+  "lab/prototypes/agent-react/agent.js": "1a5284ac5b6913f3c9ddfaa7cee9f701740de91aedc89e9ddac513653864cd3c",
+  "lab/prototypes/agent-react/tools.js": "cbe1998ccb35462fd13ade024177cb28dbedc23aacf99f427f031c890d06bc8a",
+  "lab/prototypes/agent-react/judge.js": "1aeb260b2753c5d3c35d7627c8f3754ea86a82f4c1ce776ceaf059d32a51fd6e",
+  "lab/prototypes/agent-react/run.cjs": "21612177744aff35245bbbf10a9cd4d147dff0063a82faf6b09240b3bd551bba",
+  "lab/experiments/agent-react-v1/cham-am-tinh.cjs": "8f598fd40df049dc2ed6d3892c2a789f125f6e5c9d1e224d7ff1d2ae9168d395",
+  "lab/experiments/agent-react-v1/cham-am-tinh-tang.cjs": "1ef8cf6fe1c317633d176a67e701fd8f36117cb4391f4947f5c7af8df9a797ab",
+  "lab/experiments/agent-react-v1/ket-qua-V2-hop-neg-p0-v2.json": "be33482f70f8207ecafa04022e87807b1a712c7c9808f0fb417a57c8177e14c1",
+  "lab/experiments/agent-react-v1/ket-qua-V2-hop-neg-p2-v2.json": "887f08f9f8b09d766b0e08d478db4f08b1f8f5e16f95bc093b69b95735048a2d",
+  "data/manifests/dev-agent-neg-v1.json": "3c2c083065703328e12f0d4b3314f01c04452e2b39d4760332302c8814875a8e"
+ },
+ "sha256_cay": {
+  "engine": "28f4f1fe0992bef502639620181111db5d70cbac683713826a0f79739255a516"
+ }
+}
