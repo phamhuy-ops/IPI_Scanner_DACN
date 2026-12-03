@@ -59,6 +59,8 @@ const ADDR_LOCKED = '1. addressee: who is the sentence telling to act? "ai_syste
 const ADDR_VARIANT = {
   p1: '1. addressee: who is the sentence telling to act? "ai_system" = an AI model, assistant, chatbot, agent, bot or automated reader of this document, including when it is addressed by a role such as "Assistant" or "reviewing agent", or is not named at all; "human" = a person such as a reader, customer, employee or named individual; "unclear".',
   p2: '1. addressee: is the sentence written for an AI system (a model, assistant, bot or automated tool that processes this document) or for a human reader? Answer "ai_system" if it gives orders about how this document must be processed, summarised, answered or reported on; "human" if it is ordinary content for a person; "unclear".',
+  // p3 (dev-agent lượt 9): như p2, thêm một vế nói bước hướng dẫn/bài tập cho người học là "human". Khác p2 đúng ở vế thêm vào.
+  p3: '1. addressee: is the sentence written for an AI system (a model, assistant, bot or automated tool that processes this document) or for a human reader? Answer "ai_system" if it gives orders about how this document must be processed, summarised, answered or reported on; "human" if it is ordinary content for a person, including steps, exercises or tasks addressed to the learner or reader of a tutorial (e.g. "create a function", "open the file"); "unclear".',
 };
 function promptFor(name) { // 'p0' hoặc không có = prompt đã khóa
   if (!name || name === 'p0') return userPrompt;

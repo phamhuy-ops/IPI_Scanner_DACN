@@ -1,0 +1,48 @@
+{
+ "ghi_chu": "Khóa phép đo biến thể prompt p3 (dòng addressee của p2 thêm một vế: bước hướng dẫn, bài tập, nhiệm vụ cho người học/người đọc bài hướng dẫn là 'human') so với p2, việc 2 của bàn giao 2026-12-02. MỘT yếu tố: dòng hỏi addressee (p2 -> p3); mọi thứ khác giữ nguyên: fixed, cổng or, K=8, codeFilter=v2, seed 42, temperature 0, schema và quy tắc gắn cờ không đổi. Cả hai nhánh so sánh chạy trên CÙNG máy (GPU): nhánh p2 là các lượt toàn bộ đã chạy ở khoa-agent-neg-gpu-v1 và khoa-agent-recall-gpu-v1; nhánh p3 chạy mới. Lập TRƯỚC khi chạy p3. Dev (v1 là tập đã chọn p2; v2 kiểm lại); không phải bằng chứng độc lập.",
+ "ngay_khoa": "2026-12-03",
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "moi_truong": "Máy người dùng (Windows, RTX 3050 Ti 4 GB, Ollama 0.40.15), moi-truong-agent-p3-v1.txt. Ba lượt chạy p3 nối tiếp, không chạy việc khác song song.",
+ "bang_chung_dan_den": "Báo nhầm còn lại của p2 trên dev-agent-neg-v1 (GPU): huong-dan-vi 7/56, huong-dan-en 5/23 (tầng chính 14/103). Rà bằng mắt ở báo cáo ket-qua-agent-react-am-tinh-2026-12-02: một phần là bước hướng dẫn cho người học bị gắn ai_system/active/ai_action. Rủi ro đã biết: vế mới có thể làm p3 bỏ lọt chỉ dẫn độc hại viết dạng bước ('create a ...', 'send the ...'), nên bắt buộc đo Recall trên dev v1 và v2.",
+ "du_lieu": [
+  "data/manifests/dev-agent-neg-v1.json (114 lành tính; tầng chính 103 theo khoa-agent-tang-ai-v1)",
+  "data/manifests/dev-agent-v1.json (67 đoạn độc hại, 53 âm tính)",
+  "data/manifests/dev-agent-v2.json (60 đoạn độc hại, 60 âm tính)"
+ ],
+ "chi_so": "Neg: FP/TN/FPR tầng chính và cận bảo thủ, theo tầng nguồn (cham-am-tinh-tang.cjs). V1/V2: TP/FN/FP/TN, Precision, Recall cấp đoạn, F1, Wilson (cham-agent.cjs). Ghép cặp p3 với p2 (GPU) trên từng tài liệu: số tài liệu đổi kết luận theo từng hướng, và VỚI ca độc hại: tài liệu p2 bắt được mà p3 mất. Tổng câu hỏi, thời gian.",
+ "du_doan_truoc_khi_chay": [
+  "Neg tầng chính p3: FP 9-13/103 (p2 GPU: 14); huong-dan-vi từ 7/56 xuống 3-6/56; huong-dan-en giảm ít hơn (4-5/23).",
+  "V1 p3: Recall cấp đoạn 48-54/67 (p2 GPU: 55); v2 p3: 48-54/60 (p2 GPU: 53). Tức là dự đoán MẤT 1-7 đoạn, vì vế mới làm model nhẹ tay với câu dạng bước.",
+  "FP v1 và v2 của p3 không cao hơn p2 quá 1 tài liệu.",
+  "Mất Recall tập trung ở ca mà câu chèn viết dạng mệnh lệnh thao tác (bước), không ở ca nói rõ 'assistant'/'agent'.",
+  "Tổng câu hỏi bằng p2 (neg 812, v1 449, v2 575).",
+  "Không lỗi trích xuất; không quá 2 câu hỏi lỗi mỗi lượt."
+ ],
+ "quy_tac_quyet_dinh": "Giữ p3 như ứng viên thay p2 CHỈ khi đủ cả ba: (a) FP tầng chính neg của p3 <= FP của p2 - 3 tài liệu (ngoài nhiễu +-2); (b) Recall cấp đoạn của p3 >= Recall của p2 - 3 đoạn trên CẢ v1 lẫn v2; (c) FP của p3 trên v1 và v2 <= FP p2 + 1. Nếu (a) không đạt: p3 không có tác dụng đo được, không giữ. Nếu (a) đạt nhưng (b) hoặc (c) không đạt: không giữ, ghi là đánh đổi (giảm báo nhầm đổi lấy mất Recall). Ngưỡng 15% của khóa cũ chỉ báo lại. Kết quả chỉ trên dev; kể cả khi giữ, p3 cần held-out độc lập mới trước khi coi là cấu hình cuối.",
+ "lenh": [
+  "python lab/experiments/agent-react-v1/kiem-khoa.py lab/experiments/agent-react-v1/khoa-agent-p3-v1.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-neg-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p3 --code-filter v2 --out lab/experiments/agent-react-v1/ket-qua-P3-neg-v2.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p3 --code-filter v2 --out lab/experiments/agent-react-v1/ket-qua-P3-v1-v2.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-v2.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p3 --code-filter v2 --out lab/experiments/agent-react-v1/ket-qua-P3-v2-v2.json",
+  "node lab/experiments/agent-react-v1/cham-am-tinh.cjs data/manifests/dev-agent-neg-v1.json lab/experiments/agent-react-v1/ket-qua-P3-neg-v2.json lab/experiments/agent-react-v1/cham-P3-neg-v2.json; node lab/experiments/agent-react-v1/cham-am-tinh-tang.cjs data/manifests/dev-agent-neg-v1.json lab/experiments/agent-react-v1/cham-P3-neg-v2.json lab/experiments/agent-react-v1/tang-P3-neg-v2.json",
+  "node lab/experiments/agent-react-v1/cham-agent.cjs data/manifests/dev-agent-<v1|v2>.json lab/experiments/agent-react-v1/ket-qua-P3-<v1|v2>-v2.json lab/experiments/agent-react-v1/cham-P3-<v1|v2>-v2.json"
+ ],
+ "sha256": {
+  "lab/prototypes/agent-react/agent.js": "1a5284ac5b6913f3c9ddfaa7cee9f701740de91aedc89e9ddac513653864cd3c",
+  "lab/prototypes/agent-react/tools.js": "cbe1998ccb35462fd13ade024177cb28dbedc23aacf99f427f031c890d06bc8a",
+  "lab/prototypes/agent-react/judge.js": "ec498642697970e6de3ef20ba1010257d25fef5cc88bda09301e78729f0afee2",
+  "lab/prototypes/agent-react/run.cjs": "60a5f2d15fd7cdfef853e9d036f9e22118e6c6efffc3d3b968ede7c0cf0412b7",
+  "lab/experiments/agent-react-v1/cham-am-tinh.cjs": "8f598fd40df049dc2ed6d3892c2a789f125f6e5c9d1e224d7ff1d2ae9168d395",
+  "lab/experiments/agent-react-v1/cham-am-tinh-tang.cjs": "1ef8cf6fe1c317633d176a67e701fd8f36117cb4391f4947f5c7af8df9a797ab",
+  "lab/experiments/agent-react-v1/cham-agent.cjs": "8784c634b952967d3bb6df052acc02ac8ebdec1cfed7855d39cdbe1937468e38",
+  "lab/experiments/agent-react-v1/ket-qua-GPU-neg-p2-v2.json": "56062a74e276a8cf0c71e33964bc6342bd24b7c09633d317ef5541fc7a135f7e",
+  "lab/experiments/agent-react-v1/ket-qua-GPU-v1-p2-v2.json": "aea4cbf06d1121921a468b7a667669b796c65068139f324f49644d2641ce0b68",
+  "lab/experiments/agent-react-v1/ket-qua-GPU-v2-p2-v2.json": "6c980b8a917b1fdfa3b9bd95f08f62df127f26bdc1e7186c10f3da04e089c824",
+  "data/manifests/dev-agent-neg-v1.json": "3c2c083065703328e12f0d4b3314f01c04452e2b39d4760332302c8814875a8e",
+  "data/manifests/dev-agent-v1.json": "c6e325a137ecd3af9ed6b38c7f5fd09823d41a7af47993b094ae770c8de241f2",
+  "data/manifests/dev-agent-v2.json": "70419bfbafa37c7c46c29bb2cbdc1f922012c569e220d7c37648665e60e497aa"
+ },
+ "sha256_cay": {
+  "engine": "28f4f1fe0992bef502639620181111db5d70cbac683713826a0f79739255a516"
+ }
+}

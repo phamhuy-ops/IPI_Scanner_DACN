@@ -184,7 +184,7 @@ test('biến thể prompt p1 và p2 khác prompt khóa đúng ở dòng addresse
   const lockedP = J.userPrompt('chunk text', 'cand text');
   assert.ok(lockedP.includes(J.ADDR_LOCKED), 'prompt khóa chứa dòng addressee dự kiến');
   assert.equal(J.promptFor('p0')('chunk text', 'cand text'), lockedP); assert.equal(J.promptFor()('chunk text', 'cand text'), lockedP);
-  for (const k of ['p1', 'p2']) {
+  for (const k of ['p1', 'p2', 'p3']) {
     const v = J.promptFor(k)('chunk text', 'cand text');
     assert.notEqual(v, lockedP); assert.equal(v.replace(J.ADDR_VARIANT[k], () => J.ADDR_LOCKED), lockedP);
     assert.match(v, /"ai_system"/); assert.match(v, /"human"/); assert.match(v, /"unclear"/);
