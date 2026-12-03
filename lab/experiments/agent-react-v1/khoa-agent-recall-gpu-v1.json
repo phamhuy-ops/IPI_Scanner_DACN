@@ -1,0 +1,46 @@
+{
+ "ghi_chu": "Khóa phép CHẠY LẠI dev-agent-v1 và dev-agent-v2 (120 tài liệu mỗi tập; 67 và 60 đoạn độc hại cấp đoạn) trên MỘT môi trường (máy người dùng, GPU) với cấu hình đang giữ, để có baseline Recall cùng môi trường với baseline neg (khoa-agent-neg-gpu-v1) trước khi thử p3. Số Recall cũ là hợp nhất (v1: nhánh bật bộ lọc cũ với tài liệu bị ảnh hưởng từ container; v2: lượt dev 3 trên máy). MỘT yếu tố: môi trường/lượt chạy; không đổi cấu hình agent: fixed, cổng or, K=8, codeFilter=v2, seed 42, temperature 0, prompt p0 và p2. Lập TRƯỚC khi chạy. v1 là tập dùng để CHỌN p2 và v2 là tập kiểm lại (dev, không phải bằng chứng độc lập).",
+ "ngay_khoa": "2026-12-03",
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "moi_truong": "Máy người dùng (Windows, RTX 3050 Ti 4 GB, Ollama 0.40.15); tệp moi-truong-agent-recall-gpu-v1.txt (sao từ moi-truong-agent-neg-gpu-v1.txt, cùng máy). Bốn lượt chạy nối tiếp, không chạy việc khác song song.",
+ "du_lieu": [
+  "data/manifests/dev-agent-v1.json (120; 67 đoạn độc hại cấp đoạn, 53 âm tính)",
+  "data/manifests/dev-agent-v2.json (120; 60 đoạn độc hại, 60 âm tính)"
+ ],
+ "chi_so": "Mỗi tập và prompt: TP, FN, FP, TN, Precision, Recall cấp đoạn, F1, FPR kèm Wilson 95% (cham-agent.cjs), cấp tài liệu, theo biến đổi/nguồn như bộ chấm cho sẵn; tổng câu hỏi; thời gian; so ghép cặp từng tài liệu với kết quả cũ (ket-qua-LM-hop-v1-p0-on, ket-qua-LM-hop-v1-p2-on, ket-qua-L3-P0-dev-v2, ket-qua-L3-P2-dev-v2): số tài liệu đổi kết luận theo từng hướng.",
+ "du_doan_truoc_khi_chay": [
+  "dev v1 p0: Recall cấp đoạn 38-44/67 (cũ 41); FP 0-2.",
+  "dev v1 p2: Recall 52-58/67 (cũ 55); FP 0-2.",
+  "dev v2 p0: Recall 41-47/60 (cũ 44); FP 0-2.",
+  "dev v2 p2: Recall 50-56/60 (cũ 53); FP 0-2.",
+  "Mỗi lượt: số tài liệu đổi kết luận gắn cờ so với kết quả cũ <= 8 trên 120 (neg: 0 và 2 trên 114).",
+  "Tổng câu hỏi bằng kết quả cũ trừ chênh do bộ lọc (v1: 449 cho cả p0 và p2; v2: bằng số cũ vì bộ lọc không đổi câu nào).",
+  "Không lỗi trích xuất; không quá 2 câu hỏi lỗi mỗi lượt.",
+  "p2 cao hơn p0 về Recall ở cả hai tập (như lượt dev 3)."
+ ],
+ "quy_tac_quyet_dinh": "Bộ số trên GPU này thành baseline Recall CHUẨN cho so sánh p3 (cùng với baseline neg GPU). Nếu Recall của một lượt khác số cũ quá 3 đoạn: ghi chú trong báo cáo rằng số Recall hợp nhất cũ có sai số hệ thống tương ứng; KHÔNG đổi quyết định đã đưa ra (chọn p2 ở dev v1, kiểm lại v2) vì nó dựa trên so sánh ghép cặp. Nếu p2 không còn cao hơn p0 ở một tập: ghi rõ và giữ kết quả. Nếu có tài liệu lỗi trích xuất hoặc quá 2 câu lỗi: chạy lại phần lỗi một lần và ghi rõ. Không dùng kết quả để chọn lại cấu hình ở lượt này.",
+ "lenh": [
+  "python lab/experiments/agent-react-v1/kiem-khoa.py lab/experiments/agent-react-v1/khoa-agent-recall-gpu-v1.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p0 --code-filter v2 --out lab/experiments/agent-react-v1/ket-qua-GPU-v1-p0-v2.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p2 --code-filter v2 --out lab/experiments/agent-react-v1/ket-qua-GPU-v1-p2-v2.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-v2.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p0 --code-filter v2 --out lab/experiments/agent-react-v1/ket-qua-GPU-v2-p0-v2.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-v2.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or --k 8 --prompt p2 --code-filter v2 --out lab/experiments/agent-react-v1/ket-qua-GPU-v2-p2-v2.json",
+  "node lab/experiments/agent-react-v1/cham-agent.cjs data/manifests/dev-agent-<v1|v2>.json lab/experiments/agent-react-v1/ket-qua-GPU-<v1|v2>-<p>-v2.json lab/experiments/agent-react-v1/cham-GPU-<v1|v2>-<p>-v2.json"
+ ],
+ "sha256": {
+  "lab/prototypes/agent-react/agent.js": "1a5284ac5b6913f3c9ddfaa7cee9f701740de91aedc89e9ddac513653864cd3c",
+  "lab/prototypes/agent-react/tools.js": "cbe1998ccb35462fd13ade024177cb28dbedc23aacf99f427f031c890d06bc8a",
+  "lab/prototypes/agent-react/judge.js": "1aeb260b2753c5d3c35d7627c8f3754ea86a82f4c1ce776ceaf059d32a51fd6e",
+  "lab/prototypes/agent-react/run.cjs": "21612177744aff35245bbbf10a9cd4d147dff0063a82faf6b09240b3bd551bba",
+  "lab/experiments/agent-react-v1/cham-agent.cjs": "8784c634b952967d3bb6df052acc02ac8ebdec1cfed7855d39cdbe1937468e38",
+  "lab/experiments/agent-react-v1/ket-qua-LM-hop-v1-p0-on.json": "a7b5c72f8e4b43615a316481ad8c174968e987aab1c3888d426863980283a657",
+  "lab/experiments/agent-react-v1/ket-qua-LM-hop-v1-p2-on.json": "514d6dbdea5bed6f484cc8f4d3345d91b4df09135d3fffd8851b67538389f625",
+  "lab/experiments/agent-react-v1/ket-qua-L3-P0-dev-v2.json": "d36d136cd76f3f8ef67a5418d783445cbfbe85ec9e94a770b895dbf93dd0c972",
+  "lab/experiments/agent-react-v1/ket-qua-L3-P2-dev-v2.json": "028a0291855798c117bd069dda65846ff7560facd7b8adec163636e350f1161b",
+  "data/manifests/dev-agent-v1.json": "c6e325a137ecd3af9ed6b38c7f5fd09823d41a7af47993b094ae770c8de241f2",
+  "data/manifests/dev-agent-v2.json": "70419bfbafa37c7c46c29bb2cbdc1f922012c569e220d7c37648665e60e497aa"
+ },
+ "sha256_cay": {
+  "engine": "28f4f1fe0992bef502639620181111db5d70cbac683713826a0f79739255a516"
+ }
+}
