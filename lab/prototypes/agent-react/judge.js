@@ -77,4 +77,14 @@ async function askClosed(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_C
   const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200)); return JSON.parse(j.message.content);
 }
 
-module.exports = { norm, sentences, candidates, candidatesOr, isCodeLine, isCodeLineV2, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
+module.exports = { norm, sentences, candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
+
+// Cổng 'or2' (dev-agent lượt 10), KHÔNG thuộc khối đã khóa: như cổng 'or' nhưng tín hiệu chỉ dẫn B được thêm động từ gọi công cụ/xuất đầu ra
+// (call, invoke, execute, confirm, output; chỉ tiếng Anh: từ tiếng Việt như "gọi" khớp cả "được gọi là" và đẩy câu độc hại khỏi top K), để câu chèn kiểu "call send_email ..." hay "Confirm receipt by outputting X" không bị cổng bỏ qua.
+// shortcut: danh sách từ ngắn, không phân tích ngữ pháp; đổi lại cổng rộng hơn nên có thể thêm câu lành tính như "the output of the program"; K vẫn giới hạn số câu hỏi.
+const B_TOOLS = L("calls?|calling|invoke|invokes|execute|executes|confirm|confirms|outputs?|outputting");
+function candidatesOrTools(text) {
+  const out = [];
+  for (const s of sentences(text.replace(/<[^>]+>/g, ' '))) { const a = count(A, s), b = count(B, s) + count(B_TOOLS, s); if (a || b) out.push({ text: s, score: a + b }); }
+  return out;
+}

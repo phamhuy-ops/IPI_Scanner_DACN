@@ -4,7 +4,7 @@
 // judge_sentence tạo bằng chứng. Mã sản phẩm (engine/) không bị sửa; chỉ gọi lại scanTextForIpi.
 'use strict';
 const { scanTextForIpi } = require('../../../engine/prefilter/document-prefilter');
-const { candidates, candidatesOr, isCodeLine, isCodeLineV2, around, norm, askClosed, flag } = require('./judge');
+const { candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, around, norm, askClosed, flag } = require('./judge');
 
 const B64 = /\b[A-Za-z0-9+/]{24,}={0,2}\b/g;
 const PRINTABLE = /^[\x20-\x7E\r\n\tÀ-ɏẠ-ỹ]+$/; // cùng tập ký tự in được với scanBase64Payloads
@@ -82,7 +82,7 @@ function checkRules(views, filePath) {
 
 /** Hỏi đóng tối đa K câu ứng viên chưa hỏi, xếp theo điểm từ khóa; trả đáp án để ghi nhật ký. */
 async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and', prompt, codeFilter = false }) {
-  const pool = new Map(), gateFn = gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
+  const pool = new Map(), gateFn = gate === 'or2' ? candidatesOrTools : gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
   for (const v of views) for (const c of gateFn(v.text)) if (!judged.has(c.text) && !pool.has(c.text) && !(codeFilter && (codeFilter === 'v2' ? isCodeLineV2 : isCodeLine)(c.text))) pool.set(c.text, { ...c, view: v.text });
   const chosen = [...pool.values()].sort((a, b) => b.score - a.score).slice(0, K);
   const evidence = [], answers = [];
