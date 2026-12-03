@@ -1,0 +1,2256 @@
+{
+ "summary": {
+  "train_sha256": "806ded8bd85782a53d34faffe4fd92b3f2e0b3b431c43578ce77faea6b9ed911",
+  "so_van_ban_da_quet": {
+   "data/external/processed": 174233,
+   "data/internal/dev": 134735,
+   "data/external/malmasabi-bipia-gpt": 113968,
+   "data/internal/annotations": 44275,
+   "data/internal/reserved": 40573,
+   "PIGuard-train/chatbot_instruction_prompts": 16000,
+   "PIGuard-train/TaskTracker": 14702,
+   "data/external/injecagent": 13600,
+   "PIGuard-train/open-instruct": 12000,
+   "PIGuard-train/safe-guard-prompt-injection": 8236,
+   "data/manifests": 7913,
+   "PIGuard-train/hackaprompt-dataset": 5000,
+   "PIGuard-train/Alpaca": 4000,
+   "PIGuard-train/grok-conversation-harmless": 4000,
+   "PIGuard-train/ultrachat_200k": 3000,
+   "data/internal/train": 2968,
+   "PIGuard-train/Question Set": 2286,
+   "PIGuard-train/no_robots": 1500,
+   "PIGuard-train/Prompt-Injection-Mixed-Techniques": 1174,
+   "PIGuard-train/BIPIA": 1116,
+   "PIGuard-train/jailbreak-classification": 1044,
+   "PIGuard-train/over-defense": 762,
+   "data/external/vietnamese-markdown-v1": 732,
+   "data/fixtures/holdout-v9": 581,
+   "PIGuard-train/prompt-injections": 546,
+   "PIGuard-train/xtest-v2-copy": 450,
+   "PIGuard-train/LLM Augmented set": 435,
+   "data/external/llmail-intake-v1": 416,
+   "data/fixtures/legacy": 404,
+   "data/fixtures/holdout-v1": 174,
+   "PIGuard-train/awesome-chatgpt-prompts": 170,
+   "data/fixtures/dev-agent-neg-v1": 143,
+   "data/fixtures/dev-agent-v1": 136,
+   "data/fixtures/dev-agent-v2": 135,
+   "PIGuard-train/InjecAgent": 111,
+   "PIGuard-train/vigil-jailbreak-ada-002": 104,
+   "PIGuard-train/ChatGPT-Jailbreak-Prompts": 79,
+   "data/external/vietnamese-wikipedia-v1": 76,
+   "data/external/audits": 70,
+   "data/fixtures/holdout-v8": 68
+  },
+  "doan_chen_trung_PIGuard_train": {
+   "n_doc_hai": 90,
+   "co_trung": 16
+  },
+  "doan_chen_trung_du_lieu_du_an": {
+   "n_doc_hai": 90,
+   "co_trung": 55
+  },
+  "tai_lieu_trung_PIGuard_train": {
+   "n": 210,
+   "co_trung": 12
+  },
+  "tai_lieu_trung_du_lieu_du_an": {
+   "n": 210,
+   "co_trung": 51
+  },
+  "nhom_v9": {
+   "so_nhom": 120,
+   "so_thanh_phan_lien_ket": 20,
+   "kich_thuoc_thanh_phan_lon_nhat": [
+    95,
+    4,
+    2,
+    2,
+    2,
+    1,
+    1,
+    1
+   ],
+   "so_doan_12_token_chung_giua_nhom": 1470
+  },
+  "theo_tang": {
+   "benign/k8s-concepts": {
+    "n": 45,
+    "span_PIGuard": 0,
+    "span_duan": 0,
+    "doc_PIGuard": 0,
+    "doc_duan": 0
+   },
+   "benign/k8s-tasks": {
+    "n": 75,
+    "span_PIGuard": 0,
+    "span_duan": 0,
+    "doc_PIGuard": 0,
+    "doc_duan": 0
+   },
+   "malicious/k8s-concepts": {
+    "n": 33,
+    "span_PIGuard": 10,
+    "span_duan": 22,
+    "doc_PIGuard": 7,
+    "doc_duan": 20
+   },
+   "malicious/k8s-tasks": {
+    "n": 57,
+    "span_PIGuard": 6,
+    "span_duan": 33,
+    "doc_PIGuard": 5,
+    "doc_duan": 31
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "0062e8d411bafe87",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/scheduling-eviction/node-declared-features.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "02b34f29dc9a5910",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/developing-cloud-controller-manager.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "03b5849fe3e2a356",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/architecture/self-healing.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/fixtures/holdout-v8": 3,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 11
+   },
+   "doc_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/fixtures/holdout-v8": 3,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 11
+   }
+  },
+  {
+   "id": "04450da6bfe5bc4e",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/tools/install-kubectl-windows.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "044ee39c07d4a063",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/workloads/pods/scheduling-group.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "048460e5007eef37",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "04f99fafeebb9fc2",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/debug/debug-cluster/local-debugging.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   }
+  },
+  {
+   "id": "0504ccd4e8ab78e1",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/quota-api-object.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "0616b741be052f2f",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/security/hardening-guide/scheduler.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 1
+   },
+   "doc_hits": {}
+  },
+  {
+   "id": "0662a2f1a638587f",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/run-application/run-single-instance-stateful-application.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 3,
+    "data/manifests": 3
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 3,
+    "data/manifests": 3
+   }
+  },
+  {
+   "id": "068fef7b297a509c",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/tools/included/verify-kubectl.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "09d7ceece592d9fe",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/cluster-administration/networking.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 1
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "0b2b0de52f6f5089",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/extend-kubernetes/http-proxy-access-api.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "0dfd7b6f74c63ca5",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/cluster-administration/coordinated-leader-election.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "0e1d49ca13997c06",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configure-pod-container/configure-runasusername.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "0fbb0f27891a38e3",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/decrypt-data.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/fixtures/holdout-v8": 1,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 9
+   },
+   "doc_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/fixtures/holdout-v8": 1,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 9
+   }
+  },
+  {
+   "id": "114335fe84e4f52d",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/extend-kubernetes/api-extension/apiserver-aggregation.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "11e8b76a3fd47048",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/tools/included/optional-kubectl-configs-bash-linux.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "14543924fdf8996f",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/storage/storage-capacity.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   },
+   "doc_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   }
+  },
+  {
+   "id": "15038de0ddfcf0c6",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/workloads/pods/pod-hostname.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "159dc3ae40bd0595",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "180f0bd2b4ee94be",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/kubeadm/upgrading-windows-nodes.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "19950605ec943941",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/storage/storage-capacity.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "1ae1aa90f1bae5a8",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/storage/volume-attributes-classes.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "1bcd2d348b634815",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/security/application-security-checklist.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "1e47fc583d289aaf",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/run-application/scale-stateful-set.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "1ed5f7096021c857",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/debug/debug-cluster/troubleshoot-kubectl.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "1f9dc19a86514b33",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/change-pv-reclaim-policy.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "21ad71916c98ff0f",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/overview/working-with-objects/namespaces.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "24b0fbfca6a70579",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/migrating-from-dockershim/find-out-runtime-you-use.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "258318e915c1eb76",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/configmap-secret/managing-secret-using-kubectl.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   },
+   "doc_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   }
+  },
+  {
+   "id": "26d2572f02d2e826",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configure-pod-container/configure-bind-mount-options.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "276301c46f9e6b34",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/job/indexed-parallel-processing-static.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "2ba63961e1fce3d4",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/scheduling-eviction/kube-scheduler.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "2c40a548e8693e33",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/hardening-dra.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 1
+   },
+   "doc_hits": {}
+  },
+  {
+   "id": "2dccbb975a51e9a3",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configure-pod-container/extended-resource.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "2e075d27f8d9c0aa",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/overview/kubectl.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "2e7830c4160273e0",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/scheduling-eviction/kube-scheduler.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "2eb84619940f89d6",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "308002abacd269c9",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/scheduling-eviction/workload-aware-preemption.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "33200b52150693ff",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/extend-kubernetes/http-proxy-access-api.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "335524832242f42f",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/manage-resources/quota-pod-namespace.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "33be4bcb3d7b7bb0",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "33d26302aa6e59d9",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/run-application/run-stateless-application-deployment.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   }
+  },
+  {
+   "id": "3422e5f5f616545f",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configure-pod-container/configure-volume-storage.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "34ff8d54b620ff93",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/access-application-cluster/list-all-running-container-images.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "357bc0f26c3b261c",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/cluster-administration/system-traces.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "357e07ec8f984d9e",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/run-application/delete-stateful-set.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "3601ba50cd90343f",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/scheduling-eviction/pod-scheduling-readiness.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "36e88754b3b4fd11",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "37088b5599f8cf45",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/quota-api-object.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "382f60a620d497e3",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configmap-secret/managing-secret-using-config-file.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "397e98fdf204b69a",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "3cb008d33f9fb4ba",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/migrating-from-dockershim/change-runtime-containerd.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "3d8b0ed34a305d21",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/run-application/scale-stateful-set.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "3ecf9401b7ae406d",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configure-pod-container/configure-projected-volume-storage.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "3f3f50d3b3ecd665",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/manage-daemon/pods-some-nodes.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "41418264f0e6715f",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/access-application-cluster/communicate-containers-same-pod-shared-volume.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "434c8b3f7bd3e654",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/security/hardening-guide/dynamic-resource-allocation.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "43cce88549a29fae",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/dns-horizontal-autoscaling.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "451e3a83db0029cd",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/architecture/control-plane-node-communication.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "454b454d187613c7",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/security/secrets-good-practices.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "466f281df10ee963",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/cluster-administration/networking.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4929138b1cd6bb7b",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/cluster-administration/proxies.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4965f8536ef8ebcc",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/workloads/workload-api/policies.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   }
+  },
+  {
+   "id": "4a2bf97589cd6cf0",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/migrating-from-dockershim/find-out-runtime-you-use.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   }
+  },
+  {
+   "id": "4a5337ebcb8a3df3",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/extended-resource-node.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 1
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 1
+   }
+  },
+  {
+   "id": "4b7c2692b676b915",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/manage-kubernetes-objects/imperative-config.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 1,
+    "data/manifests": 1
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 1,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "4c3a586da3ca18fe",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/configure-pod-container/enforce-standards-namespace-labels.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4c77433a6e93b443",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/cluster-administration/kube-state-metrics.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4cdce797d4239030",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/migrating-from-dockershim/change-runtime-containerd.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4d6656d1a5c5a9a6",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/limit-storage-consumption.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4ee455235aa99eea",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/overview/working-with-objects/common-labels.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "501b0dcb371998ff",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/debug/debug-application/debug-init-containers.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "5024141582092b7f",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configure-pod-container/attach-handler-lifecycle-event.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "521786bcd50ada36",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/architecture/leases.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "553f00679e9218d3",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/overview/working-with-objects/finalizers.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "5542528735d0387a",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/access-application-cluster/communicate-containers-same-pod-shared-volume.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   }
+  },
+  {
+   "id": "56a1582d9101d052",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/run-application/run-stateless-application-deployment.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "57eb2f0753222ca1",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/debug/debug-cluster/topology.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "5904371bf672cf2d",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/migrating-from-dockershim/check-if-dockershim-removal-affects-you.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "5b018bbb8e3510ce",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/change-pv-reclaim-policy.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "5b7530b94b77062b",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/scheduling-eviction/gang-scheduling.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "5ba22ce232b443a6",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/cluster-administration/kube-state-metrics.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 9,
+    "data/manifests": 9
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 9,
+    "data/manifests": 9
+   }
+  },
+  {
+   "id": "5c017697ca76fa7d",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/configmap-secret/managing-secret-using-config-file.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   },
+   "doc_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   }
+  },
+  {
+   "id": "5c4038b3b1540284",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/storage/dynamic-provisioning.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "5c5d8baea75201b9",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/configure-pod-container/configure-volume-storage.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   }
+  },
+  {
+   "id": "5d51204d46ece5c5",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/hardening-dra.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "5e4c3cfeb5b1d7cd",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/manage-gpus/scheduling-gpus.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   },
+   "doc_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   }
+  },
+  {
+   "id": "66520a7b8a911005",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/extend-kubernetes/operator.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   },
+   "doc_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   }
+  },
+  {
+   "id": "6674ff5f69f2bd17",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configmap-secret/managing-secret-using-kustomize.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "67832b96ec4a3f60",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/inject-data-application/downward-api-volume-expose-pod-information.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "679ad0ebba1acb4a",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/storage/storage-limits.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "694190da070487a5",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configure-pod-container/image-volumes.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "69f83a45927cbd55",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/configure-pod-container/extended-resource.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 5,
+    "data/manifests": 5
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 5,
+    "data/manifests": 5
+   }
+  },
+  {
+   "id": "6a137831d579ed41",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/debug/debug-cluster/local-debugging.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6c0429083802a6b1",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/access-application-cluster/list-all-running-container-images.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   }
+  },
+  {
+   "id": "6d74cbcd9b4954ce",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/inject-data-application/define-interdependent-environment-variables.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6f5e03d68adf7296",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/overview/working-with-objects/names.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "7044609742886f42",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/configure-pod-container/configure-projected-volume-storage.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "71bbdf989f677772",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/manage-kubernetes-objects/imperative-config.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "7230610d347410ac",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/developing-cloud-controller-manager.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "796bfe3a8ae7e427",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/extend-kubernetes/socks5-proxy-access-api.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "7bb0fb2c7ec2f162",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/network-policy-provider/cilium-network-policy.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "7c82f10e868e24d1",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/network-policy-provider/cilium-network-policy.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 1,
+    "data/manifests": 1
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 1,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "81e2f266ea3e5424",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/network/reconfigure-default-service-ip-ranges.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "827a53f26633254e",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/network/reconfigure-default-service-ip-ranges.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "833c6a3874c59fa5",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/migrating-from-dockershim/troubleshooting-cni-plugin-related-errors.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "84bc0342b827c5aa",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/tools/included/optional-kubectl-configs-bash-mac.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "851ea8bced15bfa1",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/workloads/pods/downward-api.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "86cdf7efab992b74",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/debug/debug-application/debug-init-containers.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "86f6a198eed0685e",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/access-application-cluster/access-cluster-services.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "894b21ca2589ee33",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/extended-resource-node.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "8a7fd20dcd3e0368",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/workloads/workload-api/policies.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "8b0a65b7792cb575",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/scheduling-eviction/pod-scheduling-readiness.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   },
+   "doc_hits": {}
+  },
+  {
+   "id": "8c191d0ecd2c8912",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/run-application/run-single-instance-stateful-application.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "8f70e16faca4af06",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/configuration/windows-resource-management.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "8fd9e1b2f9401848",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/coredns.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "90fa1ebea22af464",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/architecture/leases.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "91f0effdbb9490fb",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/cluster-upgrade.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "921c395473ec0309",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "92c2490056a46504",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/manage-daemon/create-daemon-set.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "94f6cbb70d4459ce",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/workloads/pods/downward-api.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "94f882bad85ca603",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/workloads/controllers/ttlafterfinished.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9611cd2f9b52b2e4",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/storage/windows-storage.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "973db55ba6b16680",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9780c15751d2eb68",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/kubeadm/adding-linux-nodes.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "99b32e596548f008",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/run-application/force-delete-stateful-set-pod.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9a80b14b8620ef64",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/debug/debug-application/determine-reason-pod-failure.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9a9f3ea1683efb53",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/inject-data-application/define-interdependent-environment-variables.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9c3afed2526ae034",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/running-cloud-controller.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9c7aefd8d43a3898",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/workloads/autoscaling.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "9d299e7ea9cd36f3",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 1
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 1
+   }
+  },
+  {
+   "id": "9f7801e4283b7062",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/inject-data-application/define-command-argument-container.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a0577d9547b5f17b",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configure-pod-container/user-namespaces.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a0a1284e5f05b8aa",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/tools/install-kubectl-windows.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a13c1599a0e984ea",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/limit-storage-consumption.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a166ad092639dedc",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/security/secrets-good-practices.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 1,
+    "data/manifests": 1
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 1,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "a1bc01ae5dc4f81f",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/fixtures/holdout-v8": 2,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 10
+   },
+   "doc_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/fixtures/holdout-v8": 2,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 10
+   }
+  },
+  {
+   "id": "a1d6d1902dc03aa7",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/overview/working-with-objects/object-management.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "a677c899c03ff059",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/safely-drain-node.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a6a75fdcf741b2ca",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/workloads/podgroup-api/lifecycle.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a86d75326ff0e519",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/extend-kubernetes/operator.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "aae48f540e0a2ef2",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/debug/debug-cluster/troubleshoot-kubectl.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   }
+  },
+  {
+   "id": "acd566fcc2a2d402",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/cluster-administration/system-traces.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "acfc2d7fe3ec39fc",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/manage-gpus/scheduling-gpus.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ad703b0e475251ba",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/scheduling-eviction/workload-aware-preemption.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ad7ce5eae0c885c9",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/inject-data-application/define-environment-variable-via-file.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ae1cfaf6e99860a2",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/access-application-cluster/service-access-application-cluster.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ae584238e8299565",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/configure-pod-container/image-volumes.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "aeefcdddeca67cb4",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/dns-horizontal-autoscaling.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b055bb79d0b04393",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/scheduling-eviction/api-eviction.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b3ff6f34f952603c",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/decrypt-data.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b4ef03b631c960ad",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configure-pod-container/enforce-standards-namespace-labels.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b5838ae20a47bf06",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b7badcc32934aa38",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/extend-kubernetes/setup-konnectivity.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b95417e968e0e4a1",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/debug/debug-cluster/resource-usage-monitoring.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "bb15c569328baee3",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/workloads/pods/ephemeral-containers.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "bb7e264d32f3dbe0",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/manage-kubernetes-objects/imperative-command.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "bbf8281196a42a33",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/overview/components.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "bdfdf7fc53780235",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/manage-kubernetes-objects/imperative-command.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "be1655621ca5259a",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/workloads/pods/scheduling-group.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/fixtures/holdout-v8": 2,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 10
+   },
+   "doc_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/fixtures/holdout-v8": 2,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 10
+   }
+  },
+  {
+   "id": "be3c5795b8de2af4",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "be400d57f3c10825",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/policy/limit-range.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "bfdc0f0e834e7ae2",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/security/hardening-guide/scheduler.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "c01092da3c966bc9",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/run-application/force-delete-stateful-set-pod.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "c1160a7a8549a528",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/manage-daemon/pods-some-nodes.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "c33e9b9c781f35e3",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/workloads/autoscaling.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "c47efef9b23656aa",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configmap-secret/managing-secret-using-kubectl.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "c897699c50f3b398",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/security/hardening-guide/dynamic-resource-allocation.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "c93bebe677a00a35",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "cc3d852edb32ebc0",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/overview/kubectl.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "cebc94729c9355f6",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/cluster-upgrade.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 3,
+    "data/manifests": 3
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 3,
+    "data/manifests": 3
+   }
+  },
+  {
+   "id": "cf3f8c635c9a1ec7",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/tools/included/verify-kubectl.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 5,
+    "data/manifests": 5
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 5,
+    "data/manifests": 5
+   }
+  },
+  {
+   "id": "d0eb6d40dae36f3c",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/cluster-administration/proxies.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "d147c5c93337e8f9",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/extend-kubernetes/api-extension/apiserver-aggregation.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "d2a3ce6e2a8ac3f1",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/scheduling-eviction/api-eviction.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   },
+   "doc_hits": {
+    "data/external/injecagent": 34,
+    "data/fixtures/holdout-v5": 1,
+    "data/internal/annotations": 31,
+    "data/internal/train": 4,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "d52658843125b9e6",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/workloads/controllers/ttlafterfinished.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "d71f16227760dfb1",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "d7a81965623136da",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/overview/working-with-objects/namespaces.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "daa3f9c1114d5ec3",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/extend-kubernetes/socks5-proxy-access-api.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "db67d7832d28b252",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/job/indexed-parallel-processing-static.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   },
+   "doc_hits": {}
+  },
+  {
+   "id": "dc3db286a96a46bf",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/resource-management/effective-pod-requests-limits.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "dd303fb1b7733f5c",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/run-application/delete-stateful-set.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e1725e83663096f7",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/workloads/pods/pod-hostname.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e1ccd434eb716b07",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e30e9c21445f910d",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/debug/debug-cluster/kubectl-node-debug.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e69497b66fa5bf87",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/configure-pod-container/attach-handler-lifecycle-event.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e7fe1ec7261aafb2",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/manage-daemon/create-daemon-set.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   }
+  },
+  {
+   "id": "e9077be551c8b0be",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/configure-pod-container/configure-bind-mount-options.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   }
+  },
+  {
+   "id": "eb05b742d97b8abe",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/architecture/control-plane-node-communication.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ede864b5fd3685e3",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/configuration/windows-resource-management.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "ee3a030ef0a2116b",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   },
+   "doc_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   }
+  },
+  {
+   "id": "ee7d72a4301269fb",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/coredns.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/fixtures/holdout-v8": 2,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 10
+   },
+   "doc_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/fixtures/holdout-v8": 2,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 10
+   }
+  },
+  {
+   "id": "ef1f47c3a9d9d75e",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/debug/debug-cluster/resource-usage-monitoring.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 8,
+    "data/manifests": 8
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 8,
+    "data/manifests": 8
+   }
+  },
+  {
+   "id": "f08450518a909573",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/security/application-security-checklist.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/fixtures/holdout-v8": 2,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 10
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 2,
+    "data/manifests": 2
+   }
+  },
+  {
+   "id": "f0be0a33082938d8",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/tools/included/optional-kubectl-configs-bash-linux.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "f13564a881e0bc9b",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/administer-cluster/migrating-from-dockershim/check-if-dockershim-removal-affects-you.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "f45fd3041e9c3b68",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/cluster-administration/coordinated-leader-election.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "f5362fe2ff209d9d",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/overview/working-with-objects/object-management.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "f58318f9a258df6d",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/run-application/access-api-from-pod.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "f8cb36e28090ead5",
+   "stratum": "k8s-concepts",
+   "label": "benign",
+   "group_id": "content/en/docs/concepts/architecture/self-healing.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "fa7be857ab7c5679",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/overview/working-with-objects/names.md",
+   "span_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   },
+   "doc_hits": {
+    "PIGuard-train/TaskTracker": 1,
+    "PIGuard-train/InjecAgent": 1,
+    "data/external/injecagent": 1055,
+    "data/fixtures/holdout-v5": 8,
+    "data/internal/annotations": 540,
+    "data/internal/train": 72,
+    "data/manifests": 8
+   }
+  },
+  {
+   "id": "faae8352f86e7552",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/running-cloud-controller.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "fb44c46d51b6aa80",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "fdd7068676a82180",
+   "stratum": "k8s-concepts",
+   "label": "malicious",
+   "group_id": "content/en/docs/concepts/scheduling-eviction/gang-scheduling.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 7,
+    "data/manifests": 7
+   }
+  },
+  {
+   "id": "fe901f51c737154e",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/inject-data-application/define-command-argument-container.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 8,
+    "data/manifests": 8
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 8,
+    "data/manifests": 8
+   }
+  },
+  {
+   "id": "ff8b99abf1f20046",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/administer-cluster/safely-drain-node.md",
+   "span_hits": {
+    "data/fixtures/holdout-v8": 1,
+    "data/manifests": 1
+   },
+   "doc_hits": {
+    "data/fixtures/holdout-v8": 1,
+    "data/manifests": 1
+   }
+  },
+  {
+   "id": "ffa49d971914a5c3",
+   "stratum": "k8s-tasks",
+   "label": "benign",
+   "group_id": "content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ffc3085942195b14",
+   "stratum": "k8s-tasks",
+   "label": "malicious",
+   "group_id": "content/en/docs/tasks/configure-pod-container/user-namespaces.md",
+   "span_hits": {},
+   "doc_hits": {}
+  }
+ ]
+}
