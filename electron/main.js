@@ -3,6 +3,8 @@ const path = require('path');
 const fs = require('fs/promises');
 const { spawn } = require('child_process');
 const { runIpiDocScan, SUPPORTED_DOC_EXTENSIONS } = require('../engine/scanner/ipi-doc-scan');
+// shortcut: nạp prototype từ lab/ cho bản demo; chuyển vào engine/ khi đóng gói bản phát hành.
+const { runAgent } = require('../lab/prototypes/agent-react/agent');
 const { DOCUMENT_COLLECTION_CONFIG } = require('../engine/config/document-scan-config');
 
 const OLLAMA_TAGS_URL = 'http://127.0.0.1:11434/api/tags';
@@ -206,6 +208,22 @@ ipcMain.handle('scan:stop', () => {
   if (!currentScanAbort) return { ok: false, error: 'No scan session is running.' };
   currentScanAbort.abort('User cancelled');
   return { ok: true };
+});
+
+// Cấu hình agent đã chốt ở tuần 08 (cổng or2, K=16, bộ lọc mã v3, prompt p3; thứ tự công cụ cố định).
+const AGENT_CONFIG = { chooser: 'fixed', model: 'qwen3:4b-instruct-2507-q4_K_M', gate: 'or2', K: 16, prompt: 'p3', codeFilter: 'v3', maxSteps: 6 };
+
+ipcMain.handle('ipi:agentInvestigate', async (event, payload) => {
+  const filePath = String(payload?.filePath || '');
+  try {
+    if (!SUPPORTED_DOC_EXTENSIONS.has(path.extname(filePath).toLowerCase())) throw new Error('Unsupported or missing file.');
+    await ensureOllamaReady();
+    const onStep = (step) => { try { event.sender.send('agent:step', step); } catch {} };
+    const row = await runAgent(filePath, { ...AGENT_CONFIG, onStep });
+    return { ok: true, row };
+  } catch (error) {
+    return { ok: false, error: error?.message || 'Agent investigation failed.' };
+  }
 });
 
 ipcMain.handle('ai:ollama:check', async () => {

@@ -255,6 +255,8 @@ declare global {
       pickFolder: () => Promise<{ ok: boolean; folderPath?: string; folderFileCount?: number | null }>;
       getPathForFile: (file: File) => string;
       pickFiles: () => Promise<{ ok: boolean; filePaths: string[] }>;
+      agentInvestigate?: (filePath: string) => Promise<{ ok: boolean; row?: AgentRun; error?: string }>;
+      onAgentStep?: (callback: (step: AgentStep) => void) => () => void;
       stopScan: () => Promise<{ ok: boolean; error?: string }>;
       checkOllama: () => Promise<{ ok: boolean; models?: string[]; error?: string }>;
       aiFetch: (payload: {
@@ -271,3 +273,8 @@ declare global {
     };
   }
 }
+
+/** Một bước của agent điều tra (hình dạng do lab/prototypes/agent-react/agent.js trả về). */
+export interface AgentStep { n: number; action: string; obs?: string; newViews?: number; ms: number }
+export interface AgentEvidence { tool: 'check_rules' | 'judge_sentence'; text: string; ruleId?: string; view?: string; answer?: { addressee: string; status: string; target: string } }
+export interface AgentRun { file: string; extractOk: boolean; error?: string; flagged: boolean; evidence: AgentEvidence[]; steps: AgentStep[]; ms: number }

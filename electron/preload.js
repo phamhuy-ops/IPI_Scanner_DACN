@@ -7,6 +7,12 @@ contextBridge.exposeInMainWorld('owaspWorkbench', {
   pickFolder: () => ipcRenderer.invoke('dialog:pickFolder'),
   getPathForFile: (file) => webUtils.getPathForFile(file),
   pickFiles: () => ipcRenderer.invoke('dialog:pickFiles'),
+  agentInvestigate: (filePath) => ipcRenderer.invoke('ipi:agentInvestigate', { filePath }),
+  onAgentStep: (callback) => {
+    const listener = (_event, step) => callback(step);
+    ipcRenderer.on('agent:step', listener);
+    return () => ipcRenderer.removeListener('agent:step', listener);
+  },
   stopScan: () => ipcRenderer.invoke('scan:stop'),
   checkOllama: () => ipcRenderer.invoke('ai:ollama:check'),
   aiFetch: (payload) => ipcRenderer.invoke('ai:fetch', payload),

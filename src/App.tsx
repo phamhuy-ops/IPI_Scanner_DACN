@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { IpiAgentForm } from './components/IpiAgentForm';
+import { AgentInvestigation } from './components/AgentInvestigation';
 import { IpiAgentPanel } from './components/IpiAgentPanel';
 import { ModelSettings } from './components/ModelSettings';
 import { ThemeReveal } from './components/ThemeReveal';
@@ -117,6 +118,7 @@ function App() {
           {activeProject ? (
             <div key={activeProject} className="workspace workspace-scan-v2">
               <div className="right-panel scan-results-panel">
+                <AgentInvestigation />
                 <IpiAgentPanel />
               </div>
             </div>
