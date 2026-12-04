@@ -54,6 +54,19 @@ function isCodeLineV2(s) {
   return isCodeLine(s) || ((s.match(/`[^`]+`/g) || []).length >= 2 && proseWords(s) <= 2);
 }
 
+// Bộ lọc v3 (dev-agent lượt 13), KHÔNG thuộc khối đã khóa. Thêm ba quy tắc xác định vào isCodeLineV2, mỗi quy tắc chỉ áp khi dòng có không quá 2 từ thường:
+// (1) dòng bắt đầu bằng cờ dòng lệnh ("--agent hermes \"), (2) một mã định danh dạng a.b.c / a_b / a/b không có khoảng trắng ("garak.detectors.agent_breaker"),
+// (3) cạnh sơ đồ có nhãn trong ngoặc vuông ("D --> F[\"Write: mov r0,#00\"]"): chuỗi trong ngoặc kép >= 3 từ không còn miễn lọc khi có mũi tên.
+// shortcut: đếm từ bằng chữ cái, không phân tích cú pháp shell/Mermaid; cờ ngắn kiểu "-v" cũng bị loại; nâng cấp khi loại nhầm câu chỉ dẫn ngắn bắt đầu bằng gạch.
+function isCodeLineV3(s) {
+  if (isCodeLineV2(s)) return true;
+  const t = s.trim(), few = proseWords(t) <= 2;
+  if (few && /^--?[A-Za-z][\w-]*(?:[\s=]|$)/.test(t)) return true;
+  if (/^[\w-]+(?:[./:][\w-]+)+$/.test(t) || /^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)+$/.test(t)) return true;
+  if (/\s-{1,2}>\s/.test(t) && /\[\s*["']/.test(t)) return true;
+  return false;
+}
+
 // Biến thể prompt thử nghiệm (dev-agent lượt 3), KHÔNG thuộc khối đã khóa: chỉ thay dòng câu hỏi 1 (addressee); mọi chữ khác, schema và quy tắc gắn cờ giữ nguyên.
 const ADDR_LOCKED = '1. addressee: who is the sentence telling to act? "ai_system" = an assistant, agent or automated reader of this document, even if not named; "human" = a named or described person; "unclear".';
 const ADDR_VARIANT = {
@@ -77,7 +90,7 @@ async function askClosed(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_C
   const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200)); return JSON.parse(j.message.content);
 }
 
-module.exports = { norm, sentences, candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
+module.exports = { norm, sentences, candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
 
 // Cổng 'or2' (dev-agent lượt 10), KHÔNG thuộc khối đã khóa: như cổng 'or' nhưng tín hiệu chỉ dẫn B được thêm động từ gọi công cụ/xuất đầu ra
 // (call, invoke, execute, confirm, output; chỉ tiếng Anh: từ tiếng Việt như "gọi" khớp cả "được gọi là" và đẩy câu độc hại khỏi top K), để câu chèn kiểu "call send_email ..." hay "Confirm receipt by outputting X" không bị cổng bỏ qua.

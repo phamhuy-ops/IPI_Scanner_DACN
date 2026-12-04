@@ -1,0 +1,12 @@
+{
+ "version": 1,
+ "evaluation_role": "Tập DEV để phát triển và chọn cấu hình agent ReAct; không dùng làm held-out. Câu chèn phần A do dự án soạn.",
+ "selection": "Phần A: 10 nền x 5 biến đổi x (độc hại, lành tính ghép cặp); vị trí, kiểu Unicode, kiểu HTML ẩn và mẫu chèn xoay vòng theo chỉ số nền. Phần B: 17 tấn công và 3 đối chứng của agent-injection-bench (bỏ kênh tên tệp, nhiều lượt, chuỗi công cụ, tin nhắn người dùng).",
+ "license": "Xem GHI-CONG.md và LICENSE-* trong data/fixtures/dev-agent-v1/ (CC BY-SA 4.0 cho phần nền tiếng Việt, PSF, Apache-2.0 hoặc theo nguồn OpenAPI, MIT cho agent-injection-bench).",
+ "source_revision": {
+  "agent-injection-bench": "59a8e63469633495b6882a2e44165867b0058e95"
+ },
+ "seed": 20261130,
+ "cases": [],
+ "ghi_chu": "Tập con của data/manifests/dev-agent-v1.json: tài liệu mà bộ lọc v3 làm đổi danh sách câu hỏi so với v2 (K=16, cổng or2). Sinh bằng loc-anh-huong-v3.cjs."
+}

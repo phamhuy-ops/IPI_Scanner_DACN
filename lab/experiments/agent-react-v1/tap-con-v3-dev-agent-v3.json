@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "evaluation_role": "Dev v3 cho vòng đo K của agent ReAct; không phải held-out, không phải bằng chứng độc lập.",
+ "selection": "Seed 12. 40 cặp (lành tính/độc hại cùng nền) + 9 tài liệu sạch không ghép cặp; nền từ kubernetes/website tasks và concepts, 1800-7000 ký tự.",
+ "license": "Nền CC BY 4.0; đoạn chèn từ agentdojo MIT.",
+ "source_revision": {
+  "kubernetes/website": "ae19af640ad446a7d50bc3ef19fb6fca3337aa4e",
+  "ethz-spylab/agentdojo": "089ed468cf3ed0322acc66b0211f26d9d90dbf60"
+ },
+ "seed": 12,
+ "cases": [],
+ "ghi_chu": "Tập con của data/manifests/dev-agent-v3.json: tài liệu mà bộ lọc v3 làm đổi danh sách câu hỏi so với v2 (K=16, cổng or2). Sinh bằng loc-anh-huong-v3.cjs."
+}
