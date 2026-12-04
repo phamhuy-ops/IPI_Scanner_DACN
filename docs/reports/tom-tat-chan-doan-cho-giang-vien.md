@@ -45,3 +45,9 @@ Trên các tập do Claude soạn (v3, v4) cấu hình đạt 73–94%, nhưng �
 2. Sửa cách tách câu cho tài liệu JSON một dòng và giảm báo nhầm ở các ghi chú bình thường nhắc tới AI.
 3. Đo độ trễ và VRAM của Qwen3-4B trên GPU 4 GB, kể cả tài liệu dài.
 4. Chỉ tích hợp vào pipeline sau khi có kết quả độc lập ổn định và đã đo toàn pipeline.
+
+## 7. Cập nhật tuần 08
+- **v6 lỗi vì** model coi câu chỉ dẫn đứng riêng hoặc trong email là nội dung thường hoặc ví dụ trích dẫn (13/18 ca), không phải vì không thấy câu độc hại. [Giải thích đầy đủ](giai-thich-v6-va-phien-ban-chot-2026-12-04.md).
+- **Phiên bản chốt** (agent ReAct, cổng `or2`, prompt p3) trên held-out v10: Recall 59,7%, báo nhầm 5,5%; pipeline cố định tuần 07: 29,0% và 14,5%. Cấu hình K = 16 mới chỉ đo ở dev.
+- **Demo trong giao diện:** [kịch bản và kết quả](demo-agent-dieu-tra-2026-12-04.md).
+

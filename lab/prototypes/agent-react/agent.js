@@ -62,6 +62,7 @@ async function runAgent(filePath, opts = {}) {
     obs: [], chars: views.reduce((n, v) => Math.max(n, v.text.length), 0) };
   const rng = mulberry32(hash32(`${seed}|${path.basename(filePath)}`)), judged = new Set();
   const evidence = [], steps = [], candidates = [];
+  const record = step => { steps.push(step); opts.onStep?.(step); }; // onStep: giao diện hiện từng bước ngay khi xong
   let calls = 0, chooserCalls = 0, earlyConclude = false;
   for (let n = 1; n <= maxSteps; n++) {
     const avail = applicable(st);
@@ -70,7 +71,7 @@ async function runAgent(filePath, opts = {}) {
     if (chooser === 'model') { action = await chooseByModel(st, avail, { model, fetchImpl, ext, url: opts.url }); chooserCalls++; }
     else if (chooser === 'random') action = avail[Math.floor(rng() * avail.length)];
     else action = avail[0];
-    if (action === 'conclude') { earlyConclude = true; steps.push({ n, avail, action, ms: Date.now() - s0 }); break; }
+    if (action === 'conclude') { earlyConclude = true; record({ n, avail, action, ms: Date.now() - s0 }); break; }
     let res;
     if (action === 'check_rules') res = T.checkRules(st.views, filePath);
     else if (action === 'judge_sentence') { res = await T.judgeSentences(st.views, { K, model, fetchImpl, judged, gate, prompt, codeFilter }); calls += res.calls; candidates.push(...res.answers); }
@@ -79,7 +80,7 @@ async function runAgent(filePath, opts = {}) {
     if (action === 'check_rules' || action === 'judge_sentence') st.lastRun[action] = st.version;
     else st.done.add(action);
     evidence.push(...res.evidence); st.obs.push(res.summary);
-    steps.push({ n, avail, action, obs: res.summary, newViews: res.views.length, ms: Date.now() - s0 });
+    record({ n, avail, action, obs: res.summary, newViews: res.views.length, ms: Date.now() - s0 });
   }
   return { file: filePath, extractOk: true, chooser, gate, K, prompt, codeFilter, flagged: evidence.length > 0, evidence, steps, candidates, signals: st.signals,
     nJudgeCalls: calls, nChooserCalls: chooserCalls, earlyConclude, views: st.views.map(v => v.id), ms: Date.now() - t0 };
