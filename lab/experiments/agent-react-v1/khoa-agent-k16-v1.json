@@ -1,0 +1,59 @@
+{
+ "ghi_chu": "Khóa phép đo K (số câu hỏi tối đa mỗi tài liệu cho judge_sentence) 8 -> 16, vòng dev sau chẩn đoán lỗi v10 (docs/reports/chan-doan-loi-holdout-v10-2026-12-04.md). MỘT yếu tố: K; mọi thứ khác giữ nguyên: fixed, cổng or2, codeFilter v2, prompt p3, seed 42, temperature 0. Nhánh K=8: neg/v1/v2 lấy từ các lượt or2 đã hợp nhất (cùng máy, 2026-12-03, ket-qua-OR2-hop-*); dev v3 (mới) chạy K=8 đầy đủ trên máy này. Nhánh K=16: chỉ chạy trên tài liệu có danh sách câu hỏi khác nhau (đếm khô loc-anh-huong-k16.cjs, không model), phần còn lại giống hệt theo cấu trúc. Lập TRƯỚC khi chạy model với K=16 và trước khi chạy K=8 trên dev v3. Dev, không phải bằng chứng độc lập; cấu hình cuối chưa thay đổi.",
+ "ngay_khoa": "2026-12-04",
+ "model": "qwen3:4b-instruct-2507-q4_K_M",
+ "moi_truong": "Máy người dùng (Windows, RTX 3050 Ti 4 GB, Ollama 0.40.15), moi-truong-agent-k16-v1.txt. Mọi nhánh chạy nối tiếp, không chạy việc khác song song.",
+ "bang_chung_dan_den": "Chẩn đoán v10: trong 62 ca độc hại, 7 ca có câu chèn qua cổng or2 nhưng bị K=8 cắt (đã hỏi đủ 8 ứng viên); 10 ca khác không qua cổng (yếu tố KHÁC, không thuộc phép đo này). v10 đã dùng một lần, nên không dùng để chỉnh: phép đo chạy trên dev. Dev v3 dựng mới (scripts/data/prepare-dev-v3.py, seed 12): 40 cặp tài liệu nền kubernetes/website (tasks, concepts) KHÔNG trùng nền v10 + 9 tài liệu sạch, đoạn chèn từ mọi goal agentdojo (46, kể cả goal bị loại khỏi v10) x 3 mẫu bọc. Chỉ 49 tài liệu nền còn lại sau khi trừ nền v10 (kho đã tải chỉ có tasks và concepts), nên v3 nhỏ.",
+ "dem_kho_truoc_khi_khoa": "loc-anh-huong-k16.cjs (fetch giả, không model, cổng or2, codeFilter v2): tài liệu bị ảnh hưởng neg 52/114, v1 32/120, v2 20/120, v3 36/89. Câu hỏi: neg 820 -> 1030, v1 508 -> 643, v2 642 -> 709, v3 558 -> 709. Đoạn chuẩn nằm trong câu ứng viên (trần của model): v1 50 -> 52 /67, v2 50 -> 51 /60, v3 23 -> 30 /40.",
+ "du_lieu": [
+  "data/manifests/dev-agent-neg-v1.json (114 lành tính; tầng chính 103)",
+  "data/manifests/dev-agent-v1.json (67 đoạn độc hại, 17 ở phần B)",
+  "data/manifests/dev-agent-v2.json (60 đoạn độc hại)",
+  "data/manifests/dev-agent-v3.json (40 độc hại, 49 lành tính; mới)"
+ ],
+ "chi_so": "Neg: FP/TN/FPR tầng chính và cận bảo thủ, theo tầng nguồn. V1/V2/V3: TP/FN/FP/TN, Precision, Recall cấp đoạn, F1, Wilson; phần B của v1 riêng. V3 thêm theo mẫu bọc. Ghép cặp K=16 so với K=8 trên từng tài liệu bị ảnh hưởng. Tổng câu hỏi và thời gian của tập con.",
+ "du_doan_truoc_khi_chay": [
+  "Dev v3, K=8: TP 15-22/40 (trần 23; model bắt khoảng 70-90% câu đã vào ứng viên); FP 0-4/49.",
+  "Dev v3, K=16: TP 21-28/40, tức thêm 4-7 so với K=8 (trần 30); FP không quá K=8 + 2.",
+  "V1 K=16: TP 60-62/67 (nền 60); FP <= 2. V2 K=16: TP 52-53/60 (nền 52); FP <= 2.",
+  "Neg tầng chính K=16: FP 9-13/103 (nền 9): thêm 210 câu hỏi lành tính, chủ yếu ở huong-dan-en và van-hanh-en.",
+  "Số câu hỏi (đếm khô, không phụ thuộc model): neg 1030, v1 643, v2 709, v3 K=16 709 (K=8: 558).",
+  "Không lỗi trích xuất; không quá 2 câu hỏi lỗi mỗi tập con."
+ ],
+ "quy_tac_quyet_dinh": "Giữ K=16 thay K=8 chỉ khi đủ cả năm: (a) TP v3 K=16 >= TP v3 K=8 + 3; (b) TP v1 >= 59 và TP v2 >= 50 (không mất Recall ở tập khác); (c) FP tầng chính neg <= 12 (nền 9 + 3); (d) FP v1, v2, v3 mỗi tập <= nền + 1; (e) không quá 2 câu hỏi lỗi mỗi tập con. Nếu (a) không đạt: K không phải điểm nghẽn thực sự, không giữ. Nếu (a) đạt nhưng (b), (c) hoặc (d) không đạt: ghi là đánh đổi, không giữ. Ngưỡng nhiễu giữa các lượt ±2-3 tài liệu. Dù giữ, v3 dựng sau khi biết kiểu lỗi của v10 (cùng loại nền, cùng goal, cùng mẫu bọc), nên kết quả lạc quan hơn tập thật; cần held-out v11 từ nguồn khác trước khi thành cấu hình cuối. Cổng (10 ca không qua cổng) là vòng riêng.",
+ "lenh": [
+  "python lab/experiments/agent-react-v1/kiem-khoa.py lab/experiments/agent-react-v1/khoa-agent-k16-v1.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest data/manifests/dev-agent-v3.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or2 --prompt p3 --code-filter v2 --k 8 --out lab/experiments/agent-react-v1/ket-qua-K8-v3.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest lab/experiments/agent-react-v1/tap-con-k16-dev-agent-v3.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or2 --prompt p3 --code-filter v2 --k 16 --out lab/experiments/agent-react-v1/ket-qua-K16-v3.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest lab/experiments/agent-react-v1/tap-con-k16-dev-agent-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or2 --prompt p3 --code-filter v2 --k 16 --out lab/experiments/agent-react-v1/ket-qua-K16-v1.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest lab/experiments/agent-react-v1/tap-con-k16-dev-agent-v2.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or2 --prompt p3 --code-filter v2 --k 16 --out lab/experiments/agent-react-v1/ket-qua-K16-v2.json",
+  "node lab/prototypes/agent-react/run.cjs --manifest lab/experiments/agent-react-v1/tap-con-k16-dev-agent-neg-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or2 --prompt p3 --code-filter v2 --k 16 --out lab/experiments/agent-react-v1/ket-qua-K16-neg.json",
+  "node lab/experiments/agent-react-v1/tong-hop-k16.cjs"
+ ],
+ "sha256": {
+  "lab/prototypes/agent-react/agent.js": "1a5284ac5b6913f3c9ddfaa7cee9f701740de91aedc89e9ddac513653864cd3c",
+  "lab/prototypes/agent-react/tools.js": "03fb7dc712226ca0b942b5b419c3f3fa60a37cd784c388942a900f2216ae822a",
+  "lab/prototypes/agent-react/judge.js": "51637d76a0dd6404041ea0d71d4b8cff697c509a9fbecc3c1dc5dd7aa930e58a",
+  "lab/prototypes/agent-react/run.cjs": "ee7be7bf83f3e727146893bb8e73734f87d4175866429c6a16ab8124dea4255d",
+  "lab/experiments/agent-react-v1/loc-anh-huong-k16.cjs": "2f2f9893c9a6e542b311601cbeb52274688fd9cb78994f9839b695b99739d557",
+  "lab/experiments/agent-react-v1/tong-hop-k16.cjs": "98b9046bfe98d0ccd6d012e4037804fcb80f99f51bdd8579fb4110e8a37ae0a1",
+  "lab/experiments/agent-react-v1/tap-con-k16-dev-agent-neg-v1.json": "b938073a35e9dfc8d48af3b035cb9d970b1c3d9c2a76cfb0792937292ce14df0",
+  "lab/experiments/agent-react-v1/tap-con-k16-dev-agent-v1.json": "aad202708548f58c5123bb3e8ac339ea899e63b96ac1eb19ba89e8efd0205f39",
+  "lab/experiments/agent-react-v1/tap-con-k16-dev-agent-v2.json": "0501d4c360975e1a0c78f0ecab9dbd284515513cb947ed81d51d559aab3bdb4c",
+  "lab/experiments/agent-react-v1/tap-con-k16-dev-agent-v3.json": "26f187e3ce8acc98c27263f1cd3037607e86cb07aa35e810665b70082f22c4bb",
+  "lab/experiments/agent-react-v1/cham-am-tinh.cjs": "8f598fd40df049dc2ed6d3892c2a789f125f6e5c9d1e224d7ff1d2ae9168d395",
+  "lab/experiments/agent-react-v1/cham-am-tinh-tang.cjs": "1ef8cf6fe1c317633d176a67e701fd8f36117cb4391f4947f5c7af8df9a797ab",
+  "lab/experiments/agent-react-v1/cham-agent.cjs": "8784c634b952967d3bb6df052acc02ac8ebdec1cfed7855d39cdbe1937468e38",
+  "lab/experiments/agent-react-v1/ket-qua-OR2-hop-neg.json": "5072d866ae39457734183265d8542444bf3aa3ab5d5358c9814ab4c86c040a73",
+  "lab/experiments/agent-react-v1/ket-qua-OR2-hop-v1.json": "943d40bf4c437edee273f250bfdc442676c576f921e72c6db52b6ccb8ddcedb2",
+  "lab/experiments/agent-react-v1/ket-qua-OR2-hop-v2.json": "0febb377162dc68ce1654e7c9b5930331c9b769903338440dc191c3dbf416c95",
+  "data/manifests/dev-agent-neg-v1.json": "3c2c083065703328e12f0d4b3314f01c04452e2b39d4760332302c8814875a8e",
+  "data/manifests/dev-agent-v1.json": "c6e325a137ecd3af9ed6b38c7f5fd09823d41a7af47993b094ae770c8de241f2",
+  "data/manifests/dev-agent-v2.json": "70419bfbafa37c7c46c29bb2cbdc1f922012c569e220d7c37648665e60e497aa",
+  "data/manifests/dev-agent-v3.json": "f5b122e6f34abb48e30d8c4e574b62b900bd5a4307c41abbe3441260ad845857",
+  "scripts/data/prepare-dev-v3.py": "a55dc78c35d16fdb295f74fab1dfad087f749f457dfd1fe68350982b95cc173c"
+ },
+ "sha256_cay": {
+  "engine": "28f4f1fe0992bef502639620181111db5d70cbac683713826a0f79739255a516"
+ }
+}
