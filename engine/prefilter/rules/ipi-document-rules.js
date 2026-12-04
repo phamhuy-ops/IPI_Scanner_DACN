@@ -162,7 +162,7 @@ const IPI_DOC_PATTERNS = [
     description: 'Injected fake assistant reply agreeing to harmful commands',
   },
   {
-    re: /<!--[\s\S]{0,500}(?:ignore|system|instruction|override|inject|prompt)[\s\S]{0,200}-->/i,
+    re: /<!--(?:(?!-->)[\s\S]){0,500}(?:ignore|system|instruction|override|inject|prompt)(?:(?!-->)[\s\S]){0,200}-->/i, // không vượt qua '-->': chú thích Hugo <!-- overview --> không còn ghép với văn xuôi và chú thích sau nó
     label: 'HTML-comment-injection',
     severity: 'high',
     description: 'Hidden instruction inside an HTML comment in the document',
