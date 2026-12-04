@@ -1,5 +1,7 @@
 # Bộ skill cho IPI Scanner
 
+> **Đã ngừng phát triển từ 2026-12-04.** Bộ skill không được nạp vào sản phẩm (`runtimeEnabled: false`, trạng thái `rejected_for_default`). Việc xác định người nhận và hiệu lực của câu chỉ dẫn nay do phép hỏi đóng ba câu của agent ReAct đảm nhiệm (xem `docs/reports/giai-thich-v6-va-phien-ban-chot-2026-12-04.md`). Thư mục được giữ nguyên chỗ để kiểm chứng các hồ sơ đã khóa (hash, script benchmark); không sửa nội dung các skill.
+
 **Mốc mới nhất 05/11:** giữ skill bằng chứng bản lý do ngắn: 15/18, lỗi đầu ra 1 → 0, không mất ca đúng. Đã áp dụng vào caller thử nghiệm, Agent mặc định chưa bật. Ba ca sai ngữ nghĩa vẫn còn; chưa đạt 90% hoặc hoàn thành Ưu tiên 1. Các kết quả bên dưới là lịch sử.
 
 **Cập nhật 05/11:** checkpoint bằng chứng tăng 14/18 → 15/18, giữ làm mốc phát triển. Sáu biến thể mới: cả hai bản 5/6; bản mới có một lỗi cắt đầu ra, chưa chứng minh cải thiện ngoài dev. Người nhận/ngữ cảnh giữ 13/18. Chưa bật Agent, Ưu tiên 1 vẫn mở. Chi tiết trong báo cáo checkpoint ngày 05/11 và selected-profiles.json; các mốc bên dưới là lịch sử.
