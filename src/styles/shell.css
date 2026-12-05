@@ -85,8 +85,8 @@ body.theme-light .agent-shell {
 .shell-home { min-height: 100%; max-width: 640px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
 .shell-home.is-dragging .shell-composer { border-color: var(--sh-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sh-accent) 30%, transparent); }
 .shell-chip { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--sh-card) 85%, transparent); color: var(--sh-var); font-size: 11px; font-weight: 500; letter-spacing: .01em; }
-.shell-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-outline); } .shell-chip i.ok { background: var(--sh-safe); animation: shell-pulse 1s ease-in-out infinite; }
-@keyframes shell-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+.shell-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-outline); } .shell-chip i.ok { background: var(--sh-safe); animation: shell-pulse 1s ease-in-out infinite !important; /* !important: quy tắc giảm chuyển động toàn cục của index.css đang tắt mọi animation */ }
+@keyframes shell-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 .shell-home h1 { margin: 0; font-size: 34px; line-height: 42px; letter-spacing: -.6px; font-weight: 500; text-wrap: balance; }
 .shell-composer { width: 100%; padding: 18px 22px 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 22px; background: var(--sh-card); box-shadow: 0 8px 30px rgba(28, 27, 26, .08); text-align: left; transition: border-color .15s, box-shadow .15s; }
 .shell-composer textarea { display: block; width: 100%; min-height: 44px; resize: none; border: 0; outline: 0; padding: 0; background: transparent; color: var(--sh-on); font: inherit; font-size: 13.5px; line-height: 20px; }
@@ -123,4 +123,5 @@ body.theme-light .agent-shell {
   .shell-cards { grid-template-columns: 1fr; }
   .shell-home h1 { font-size: 28px; line-height: 36px; }
 }
-@media (prefers-reduced-motion: reduce) { .dot-running, .shell-chip i.ok { animation: none; } }
+/* Chấm Ollama chớp dịu 1 giây/lần giữ nguyên cả khi hệ điều hành bật giảm chuyển động (theo yêu cầu; chỉ đổi độ mờ, không di chuyển). */
+@media (prefers-reduced-motion: reduce) { .dot-running { animation: none; } }
