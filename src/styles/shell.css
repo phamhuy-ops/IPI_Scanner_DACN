@@ -88,13 +88,14 @@ body.theme-light .agent-shell {
 .shell-staged small { flex: 0 0 auto; color: var(--sh-var); }
 .shell-staged button { width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; }
 .shell-staged button:hover { background: var(--sh-high); }
-.shell-composer-bar { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-.shell-composer-tools { display: flex; gap: 4px; margin-right: auto; }
+.shell-composer-bar { display: flex; align-items: center; gap: 12px; height: 32px; margin-top: 8px; }
+.shell-composer-tools { display: flex; align-items: center; gap: 4px; margin: 0 auto 0 -7px; }
 .shell-composer-tools button, .shell-send { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
 .shell-composer-tools button:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
-.shell-send { background: var(--sh-primary); color: var(--sh-on-primary); font-size: 16px; font-weight: 600; }
+.shell-send { flex: 0 0 auto; background: var(--sh-primary); color: var(--sh-on-primary); }
+.shell-send svg { width: 16px; height: 16px; }
 .shell-send:disabled, .shell-composer-tools button:disabled, .shell-card:disabled { opacity: .45; cursor: not-allowed; }
-.shell-model { color: var(--sh-var); font-size: 12px; font-weight: 500; }
+.shell-model { display: inline-flex; align-items: center; height: 32px; color: var(--sh-var); font-size: 12px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
 .shell-notice { margin: -12px 0 0; color: var(--sh-error); font-size: 12px; }
 .shell-home .shell-label { align-self: flex-start; padding: 0; margin-bottom: -12px; }
 .shell-cards { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
