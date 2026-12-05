@@ -3,8 +3,7 @@ const path = require('path');
 const fs = require('fs/promises');
 const { spawn } = require('child_process');
 const { runIpiDocScan, SUPPORTED_DOC_EXTENSIONS } = require('../engine/scanner/ipi-doc-scan');
-// shortcut: nạp prototype từ lab/ cho bản demo; chuyển vào engine/ khi đóng gói bản phát hành.
-const { runAgent } = require('../lab/prototypes/agent-react/agent');
+const { runAgentScan } = require('../engine/agent/agent-scan');
 const { DOCUMENT_COLLECTION_CONFIG } = require('../engine/config/document-scan-config');
 
 const OLLAMA_TAGS_URL = 'http://127.0.0.1:11434/api/tags';
@@ -210,19 +209,30 @@ ipcMain.handle('scan:stop', () => {
   return { ok: true };
 });
 
-// Cấu hình agent đã chốt ở tuần 08 (cổng or2, K=16, bộ lọc mã v3, prompt p3; thứ tự công cụ cố định).
-const AGENT_CONFIG = { chooser: 'fixed', model: 'qwen3:4b-instruct-2507-q4_K_M', gate: 'or2', K: 16, prompt: 'p3', codeFilter: 'v3', maxSteps: 6 };
-
-ipcMain.handle('ipi:agentInvestigate', async (event, payload) => {
-  const filePath = String(payload?.filePath || '');
+// Quét bằng agent ReAct (chế độ tùy chọn; luồng quét cũ vẫn là mặc định). Dừng được bằng 'scan:stop'.
+ipcMain.handle('ipi:agentScan', async (event, payload) => {
+  currentScanAbort?.abort('New scan started');
+  const abortController = new AbortController();
+  currentScanAbort = abortController;
+  const send = (channel, data) => { try { event.sender.send(channel, data); } catch {} };
   try {
-    if (!SUPPORTED_DOC_EXTENSIONS.has(path.extname(filePath).toLowerCase())) throw new Error('Unsupported or missing file.');
+    const folderPath = String(payload?.folderPath || '');
+    const filePaths = folderPath
+      ? await collectDocumentFiles(folderPath, abortController.signal)
+      : (Array.isArray(payload?.filePaths) ? payload.filePaths.map(String) : []).filter(file => SUPPORTED_DOC_EXTENSIONS.has(path.extname(file).toLowerCase()));
+    if (!filePaths.length) throw new Error('No supported documents to scan.');
     await ensureOllamaReady();
-    const onStep = (step) => { try { event.sender.send('agent:step', step); } catch {} };
-    const row = await runAgent(filePath, { ...AGENT_CONFIG, onStep });
-    return { ok: true, row };
+    send('agent:files', filePaths);
+    const rows = await runAgentScan(filePaths, {
+      signal: abortController.signal,
+      onStep: (file, step) => send('agent:step', { file, step }),
+      onFileDone: (file, row) => send('agent:file', { file, row }),
+    });
+    return { ok: true, rows, cancelled: abortController.signal.aborted };
   } catch (error) {
-    return { ok: false, error: error?.message || 'Agent investigation failed.' };
+    return { ok: false, error: error?.message || 'Agent scan failed.' };
+  } finally {
+    if (currentScanAbort === abortController) currentScanAbort = null;
   }
 });
 
