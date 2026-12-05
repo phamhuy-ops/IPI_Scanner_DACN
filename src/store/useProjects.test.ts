@@ -1,8 +1,9 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 
+let values = new Map<string, string>();
 beforeEach(() => {
   vi.resetModules();
-  const values = new Map<string, string>();
+  values = new Map<string, string>();
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => values.set(key, value),
@@ -29,7 +30,7 @@ describe('project kiểm thử độc lập', () => {
     useProjects.getState().deleteProject(first);
     expect(useProjects.getState().activeId).toBeNull();
     expect(useStore.getState().scanTarget).toBeNull();
-    expect(JSON.parse(localStorage.getItem('sentinel-projects-v1')!).projects).toEqual([]);
+    expect(JSON.parse(localStorage.getItem('kora-projects-v1')!).projects).toEqual([]);
   });
   it('tạo mới sạch và phục hồi nguồn, cấu hình, kết quả của project trước', async () => {
     const { useProjects } = await import('./useProjects');
@@ -74,5 +75,17 @@ describe('project kiểm thử độc lập', () => {
     useProjects.getState().createProject('A');
     expect(useProjects.getState().storageError).toBe(true);
     expect(useProjects.getState().projects).toHaveLength(1);
+  });
+});
+
+describe('đổi tên khóa lưu trữ', () => {
+  it('đọc được dự án đã lưu dưới khóa cũ và ghi tiếp sang khóa mới', async () => {
+    const idle = { ipiRun: { status: 'idle' }, scanTarget: null, scanProfile: 'balanced', ipiFixModel: 'qwen3:4b-instruct-2507-q4_K_M', ipiCheckModel: 'qwen2.5:3b-instruct-q4_K_M', selectedFolder: null };
+    values.set('sentinel-projects-v1', JSON.stringify({ modelDefaultsVersion: 2, activeId: 'old', projects: [{ id: 'old', name: 'Dự án cũ', data: idle }] }));
+    const { useProjects } = await import('./useProjects');
+    expect(useProjects.getState().projects.map(project => project.name)).toEqual(['Dự án cũ']);
+    useProjects.getState().createProject('Mới');
+    expect(JSON.parse(values.get('kora-projects-v1')!).projects).toHaveLength(2);
+    expect(values.has('sentinel-projects-v1')).toBe(true);
   });
 });
