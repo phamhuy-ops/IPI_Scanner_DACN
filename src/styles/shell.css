@@ -40,9 +40,9 @@ body.theme-light .agent-shell {
 .shell-titlebar .locale-toggle { padding: 2px; border: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); border-radius: 999px; background: var(--sh-container); }
 .shell-titlebar .locale-toggle-btn { padding: 3px 11px; border: 0; border-radius: 999px; background: transparent; color: var(--sh-var); font-size: 11px; font-weight: 600; }
 .shell-titlebar .locale-toggle-btn.active { background: var(--sh-card); color: var(--sh-on); box-shadow: 0 1px 3px #0002; }
-.shell-titlebar .btn-header { display: grid; place-items: center; width: 32px; min-height: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); font-size: 16px; line-height: 1; }
+.shell-titlebar .btn-header { flex: 0 0 32px; display: grid; place-items: center; width: 32px; min-height: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); font-size: 16px; line-height: 1; }
 .shell-titlebar .btn-header:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
-.shell-titlebar .window-controls { display: flex; gap: 2px; margin-left: 6px; padding-left: 8px; border-left: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); }
+.shell-titlebar .window-controls { display: flex; gap: 4px; margin-left: 10px; }
 .shell-titlebar .window-close:hover:not(:disabled) { background: var(--sh-error); color: #fff; }
 
 .shell-body { flex: 1 1 auto; min-height: 0; display: flex; }
