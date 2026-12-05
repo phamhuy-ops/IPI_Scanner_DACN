@@ -76,3 +76,10 @@ Tìm ra luồng xử lý ổn định nhất để làm luồng chính của d�
 - Kết quả: báo nhầm giảm mạnh (12 → 2/103 ở tập lành tính) nhưng bắt đúng giảm từ 148 còn 69 (v1 32/67, v2 31/60, v3 6/40). Qwen2.5-3B chỉ đồng ý 28% số câu, vì nó coi hầu hết câu chỉ dẫn là ví dụ trích dẫn.
 - Quyết định: **không giữ** (đạt 2/4 điều kiện). Dự đoán trước đúng 5/6; sai ở số tài liệu chạy lại khác bản đã lưu (4 thay vì ≤ 3), nên ở v11 cần chạy nhiều lần. [Báo cáo](../docs/reports/ket-qua-tang-hai-dev-2026-12-05.md)
 - Việc tiếp theo: khóa danh sách ứng viên và quy tắc quyết định, rồi chạy trên v11 (3 lần mỗi ứng viên). Ứng viên: pipeline cũ, agent K = 16 (không có tầng hai).
+
+**Việc 3, bước khóa (05/12)**
+- Ứng viên còn lại: A luồng cũ (bản đã đo ở v10, không có Verifier) và B agent K = 16. Tầng hai đã loại. PIGuard chỉ tham khảo.
+- Đếm khô trước khi khóa: B chỉ có thể bắt tối đa 52/70 câu chèn (74,3%) vì cổng chỉ đưa 52 câu vào hỏi AI; A cần khoảng 9.041 câu hỏi (4–5 giờ một lần).
+- Quy tắc đạt, viết trước khi chạy: báo nhầm ≤ 8/100 mỗi lần; bắt đúng trung bình ≥ 50% và không nhóm nào dưới 30%; ba lần chạy của B lệch ≤ 4 ca bắt đúng; trung vị ≤ 30 giây/tài liệu. Có dự đoán kèm theo.
+- Khác kế hoạch ban đầu: A chạy 1 lần thay vì 3 (3 lần mất 13–15 giờ), nên không đo độ lệch giữa các lần của A. Ghi trong khóa.
+- Khóa: [khoa-so-sanh-v11.json](../lab/experiments/holdout-v11-doc-lap-v1/khoa-so-sanh-v11.json). Chưa chạy gì trên v11.
