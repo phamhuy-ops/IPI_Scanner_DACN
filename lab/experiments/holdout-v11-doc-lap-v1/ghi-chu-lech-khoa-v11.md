@@ -8,3 +8,11 @@
 ## Bổ sung (2026-12-05, trước khi có kết quả A và B lần 2): cách chọn "baseline để nâng cấp"
 
 Khóa gốc chỉ nói: nếu không ứng viên nào đủ điều kiện thì giữ luồng cũ làm mặc định và nêu ứng viên tốt nhất. Theo yêu cầu của người dùng, nếu không có ứng viên đủ điều kiện, ứng viên "tốt nhất" được chọn làm **baseline để nâng cấp** (không phải luồng mặc định của sản phẩm). Cách chọn, viết trước khi có kết quả A: (1) trượt ít điều kiện (a)–(d) hơn thì tốt hơn; (2) hòa thì báo nhầm thấp hơn; (3) vẫn hòa thì bắt đúng cao hơn. Luồng mặc định của sản phẩm chỉ đổi khi một ứng viên đủ cả bốn điều kiện và có v12 xác nhận. B lần 1 đã được thấy trước khi viết đoạn này; A thì chưa.
+
+## Bổ sung (2026-12-05 ~20:28, trước khi xem bất kỳ kết quả riêng lẻ nào của A): quy tắc dừng A sớm
+
+Theo yêu cầu của người dùng, A có thể bị dừng sớm nếu rõ ràng tệ hơn B. Quy tắc, đặt trước khi xem kết quả A:
+- Kiểm tra tại mốc A đã xử lý **ít nhất 85/170 tài liệu** (một nửa). So **trên đúng các tài liệu A đã xử lý**, cấp tài liệu, với B lần 1 (B hai lần giống hệt nhau): số tài liệu độc hại được gắn cờ (TP) và số tài liệu lành tính bị gắn cờ (FP).
+- **Dừng A** nếu TP_A < TP_B **và** FP_A >= FP_B (A tệ hơn hoặc bằng ở cả hai). Khi đó A ghi là "dừng sớm, không tốt hơn B trên n tài liệu"; kết quả một phần, không dùng để tuyên bố số cuối của A, và baseline chọn là B.
+- Nếu A đánh đổi (ít FP hơn nhưng ít TP hơn, hoặc ngược lại) thì **chạy hết**.
+- Thời gian của A chậm hơn B không phải lý do dừng riêng (đã dự đoán A trượt điều kiện (d)).
