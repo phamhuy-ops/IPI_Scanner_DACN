@@ -5,6 +5,7 @@ import { IpiRunState, SemanticScanProfile } from '../types';
 
 export type ScanTarget = { folderPath: string; folderFileCount?: number | null; filePaths?: never } | { filePaths: string[]; folderPath?: never };
 
+export type ScanMode = 'agent' | 'classic';
 export type ThemeMode = 'dark' | 'light';
 export type { AppLocale };
 
@@ -23,6 +24,8 @@ const EMPTY_IPI_RUN: IpiRunState = {
 interface AppState {
   scanTarget: ScanTarget | null;
   scanProfile: SemanticScanProfile;
+  /** 'agent' = agent ReAct K=16 (baseline của tuần 09); 'classic' = luồng cũ Detector + Verifier. */
+  scanMode: ScanMode;
   pickingSource: boolean;
   themeMode: ThemeMode;
   setThemeMode: (themeMode: ThemeMode) => void;
@@ -45,6 +48,7 @@ interface AppState {
 export const useStore = create<AppState>((set) => ({
   scanTarget: null,
   scanProfile: 'balanced',
+  scanMode: 'agent',
   pickingSource: false,
   themeMode: 'dark',
   setThemeMode: (themeMode) => set({ themeMode }),

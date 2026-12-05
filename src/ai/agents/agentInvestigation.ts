@@ -19,7 +19,7 @@ export function actionLabel(action: string, locale: AppLocale): string {
 }
 
 /** Diễn giải đáp án của phép hỏi đóng (người nhận / trạng thái / mục tiêu) thành một câu cho người xem. */
-function explainAnswer(answer: NonNullable<AgentEvidence['answer']>, locale: AppLocale): string {
+export function explainAnswer(answer: NonNullable<AgentEvidence['answer']>, locale: AppLocale): string {
   const target = answer.target === 'ai_output'
     ? (vi(locale) ? 'định đoạt nội dung trả lời của AI' : 'dictates what the AI outputs')
     : (vi(locale) ? 'bắt AI thực hiện một hành động' : 'makes the AI take an action');

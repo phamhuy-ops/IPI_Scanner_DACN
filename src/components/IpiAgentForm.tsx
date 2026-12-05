@@ -1,8 +1,11 @@
 import { LatestScan } from './LatestScan';
+import { LatestAgentScan } from './LatestAgentScan';
 import { DESKTOP_DETECTOR_MODEL, DESKTOP_VERIFIER_MODEL } from '../ai/agents/slmCatalog';
 import React, { useEffect, useRef, useState } from 'react';
 import { runIpiDocMultiAgentLoop } from '../ai/agents/ipiDocAgent';
-import { ScanTarget, useStore } from '../store/useStore';
+import { ScanMode, ScanTarget, useStore } from '../store/useStore';
+import { useAgent } from '../store/useAgent';
+import { useProjects } from '../store/useProjects';
 import { t } from '../i18n/messages';
 import { conclude } from '../ai/agents/document/reviewPolicy';
 
@@ -11,12 +14,15 @@ const SUPPORTED_EXTS = '.txt, .md, .pdf, .docx, .doc, .csv, .json, .xml, .html';
 
 export const IpiAgentForm: React.FC = () => {
   const {
-    ipiRun, resetIpiRun, ipiRunning, scanProfile, scanTarget: target, pickingSource: picking,
+    ipiRun, resetIpiRun, ipiRunning, scanProfile, scanMode, scanTarget: target, pickingSource: picking,
     checkOllamaStatus,
     ipiFixModel, ipiCheckModel,
     locale,
   } = useStore();
   const setScanProfile = (scanProfile: 'balanced' | 'deep') => useStore.setState({ scanProfile });
+  const setScanMode = (scanMode: ScanMode) => useStore.setState({ scanMode });
+  const agentRunning = useAgent(state => state.runningProject !== null);
+  const isBusyNow = () => useStore.getState().ipiRunning || useAgent.getState().runningProject !== null;
   const setTarget = (scanTarget: ScanTarget | null) => useStore.setState({ scanTarget });
   const [dragging, setDragging] = useState(false);
   const setPicking = (pickingSource: boolean) => useStore.setState({ pickingSource });
@@ -33,7 +39,16 @@ export const IpiAgentForm: React.FC = () => {
   const verifierModel = ipiCheckModel || DESKTOP_VERIFIER_MODEL;
 
   const runScan = async (nextTarget: ScanTarget) => {
-    if (useStore.getState().ipiRunning) return;
+    if (isBusyNow()) return;
+
+    if (useStore.getState().scanMode === 'agent') {
+      const projectId = useProjects.getState().activeId;
+      if (!projectId) return;
+      setTarget(nextTarget);
+      setError(null);
+      void useAgent.getState().start(projectId, nextTarget.filePaths ? { filePaths: nextTarget.filePaths } : { folderPath: nextTarget.folderPath });
+      return;
+    }
 
     setTarget(nextTarget);
     setError(null);
@@ -86,11 +101,11 @@ export const IpiAgentForm: React.FC = () => {
     }
   };
 
-  const busy = ipiRunning || picking;
+  const busy = ipiRunning || agentRunning || picking;
   const sourcePaths = (target?.filePaths ?? (target?.folderPath ? [target.folderPath] : [])).filter(Boolean);
 
   const pickSource = async (kind: 'files' | 'folder') => {
-    if (pickerOpen.current || useStore.getState().ipiRunning) return;
+    if (pickerOpen.current || isBusyNow()) return;
     pickerOpen.current = true;
     setPicking(true);
     try {
@@ -112,7 +127,7 @@ export const IpiAgentForm: React.FC = () => {
   const dropFiles = (event: React.DragEvent) => {
     event.preventDefault();
     setDragging(false);
-    if (busy || pickerOpen.current || useStore.getState().ipiRunning) return;
+    if (busy || pickerOpen.current || isBusyNow()) return;
     const files = Array.from(event.dataTransfer.files);
     if (!files.length) return;
 
@@ -142,7 +157,7 @@ export const IpiAgentForm: React.FC = () => {
         </div>
         <div
           className={`scan-drop-zone ${dragging ? 'is-dragging' : ''}`}
-          aria-busy={ipiRunning}
+          aria-busy={ipiRunning || agentRunning}
           onDragOver={(event) => {
             if (!event.dataTransfer.types.includes('Files')) return;
             event.preventDefault();
@@ -167,17 +182,21 @@ export const IpiAgentForm: React.FC = () => {
           </div>
 
         </div>
-        <div className="scan-mode-grid" role="group" aria-label={t(locale, 'form.scopeGroup')}>
+        <div className="scan-mode-grid" role="group" aria-label={locale === 'vi' ? 'Cách quét' : 'Scan method'}>
+          <button type="button" className={`scan-mode-card scan-mode-balanced ${scanMode === 'agent' ? 'selected' : ''}`} aria-pressed={scanMode === 'agent'} onClick={() => setScanMode('agent')} disabled={busy}><span className="mode-radio" aria-hidden="true" /><strong>Agent ReAct</strong><small>{locale === 'vi' ? 'Điều tra từng bước, nêu lý do và vị trí.' : 'Step-by-step investigation with reasons and locations.'}</small></button>
+          <button type="button" className={`scan-mode-card scan-mode-deep ${scanMode === 'classic' ? 'selected' : ''}`} aria-pressed={scanMode === 'classic'} onClick={() => setScanMode('classic')} disabled={busy}><span className="mode-radio" aria-hidden="true" /><strong>{locale === 'vi' ? 'Luồng cũ' : 'Classic flow'}</strong><small>{locale === 'vi' ? 'Detector và Verifier theo từng đoạn.' : 'Detector and Verifier chunk by chunk.'}</small></button>
+        </div>
+        {scanMode === 'classic' && <div className="scan-mode-grid" role="group" aria-label={t(locale, 'form.scopeGroup')}>
           <button type="button" className={`scan-mode-card scan-mode-balanced ${scanProfile === 'balanced' ? 'selected' : ''}`} aria-pressed={scanProfile === 'balanced'} onClick={() => setScanProfile('balanced')} disabled={busy}><span className="mode-radio" aria-hidden="true" /><strong>{t(locale, 'form.balanced')}</strong><small>{locale === 'vi' ? 'Quét nhanh, ưu tiên rủi ro.' : 'Fast scan, prioritizes risk.'}</small></button>
           <button type="button" className={`scan-mode-card scan-mode-deep ${scanProfile === 'deep' ? 'selected' : ''}`} aria-pressed={scanProfile === 'deep'} onClick={() => setScanProfile('deep')} disabled={busy}><span className="mode-radio" aria-hidden="true" /><strong>{t(locale, 'form.deepScan')}</strong><small>{locale === 'vi' ? 'Kiểm tra rộng hơn, lâu hơn.' : 'Broader review, takes longer.'}</small></button>
-        </div>
+        </div>}
       </section>
 
 
       {error && ipiRun.status === 'idle' && <div className="error-bar" role="alert">{error}</div>}
 
     </div>
-    <LatestScan run={ipiRun} locale={locale} target={target} />
+    {scanMode === 'agent' ? <LatestAgentScan /> : <LatestScan run={ipiRun} locale={locale} target={target} />}
     </>
   );
 };
