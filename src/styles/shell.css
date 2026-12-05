@@ -1,17 +1,18 @@
 /* Khung chính kiểu chatbot (phía agent). Bảng màu và bo góc theo bản thiết kế Stitch của người dùng; dùng phông có sẵn của ứng dụng. */
 .agent-shell {
   --sh-surface: #131413; --sh-low: #1b1c1b; --sh-container: #1f201f; --sh-high: #292a29; --sh-card: #1b1c1b;
-  --sh-on: #e4e2e0; --sh-var: #ccc5bd; --sh-outline: #4a4640; --sh-primary: #cac6c4; --sh-on-primary: #31302f;
+  --sh-on: #e4e2e0; --sh-var: #a8a29a; --sh-outline: #4a4640; --sh-primary: #cac6c4; --sh-on-primary: #31302f;
   --sh-accent: #ffb68a; --sh-accent-soft: #743501; --sh-on-accent-soft: #faa066; --sh-safe: #58c89a; --sh-warn: #e9ad53; --sh-error: #ffb4ab;
   --sh-main-bg: linear-gradient(135deg, #20170f 0%, #131413 55%, #1d140d 100%);
   display: flex; flex-direction: column; height: 100dvh; background: var(--sh-surface); color: var(--sh-on);
-  font-family: "Be Vietnam Pro", "Segoe UI", sans-serif;
+  font-family: Inter, "Be Vietnam Pro", "Segoe UI", sans-serif;
+  font-feature-settings: "cv11", "ss03";
 }
 /* Tiêu đề lớn dùng phông serif (có bộ ký tự tiếng Việt đầy đủ); nội dung giữ Be Vietnam Pro */
 .shell-home h1 { font-family: "Source Serif 4", "Be Vietnam Pro", Georgia, serif; font-weight: 500; letter-spacing: -.5px; }
 body.theme-light .agent-shell {
   --sh-surface: #fbf9f7; --sh-low: #f5f3f1; --sh-container: #efedec; --sh-high: #eae8e6; --sh-card: #ffffff;
-  --sh-on: #1b1c1b; --sh-var: #4a4640; --sh-outline: #ccc5bd; --sh-primary: #1c1b1a; --sh-on-primary: #ffffff;
+  --sh-on: #1b1c1b; --sh-var: #6b655e; --sh-outline: #ccc5bd; --sh-primary: #1c1b1a; --sh-on-primary: #ffffff;
   --sh-accent: #914c19; --sh-accent-soft: #ffdbc8; --sh-on-accent-soft: #522300; --sh-safe: #1e7e48; --sh-warn: #914c19; --sh-error: #ba1a1a;
   --sh-main-bg: linear-gradient(135deg, #f5e2d3 0%, #faf4ee 50%, rgba(245, 226, 211, .8) 100%);
 }
@@ -23,9 +24,9 @@ body.theme-light .agent-shell {
 .shell-titlebar button, .shell-titlebar .header-actions { -webkit-app-region: no-drag; }
 .shell-brand { display: flex; align-items: center; gap: 10px; padding: 0 16px; }
 .shell-brand img { width: 24px; height: 24px; }
-.shell-brand strong { font-size: 14px; letter-spacing: .08em; }
+.shell-brand strong { font-size: 13px; letter-spacing: .08em; }
 .shell-tabs { justify-self: center; display: inline-flex; padding: 2px; border: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); border-radius: 999px; background: var(--sh-container); }
-.shell-tabs button { padding: 3px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--sh-var); font-size: 13px; font-weight: 500; cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
+.shell-tabs button { padding: 3px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--sh-var); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
 .shell-tabs button:hover { color: var(--sh-on); }
 .shell-tabs button.active { background: var(--sh-card); color: var(--sh-on); box-shadow: 0 1px 3px #0002; }
 /* Phần bên phải của thanh tiêu đề: bỏ viền hộp, dùng nút tròn và viên thuốc cho cùng ngôn ngữ thiết kế */
@@ -44,8 +45,8 @@ body.theme-light .agent-shell {
 .shell-sidebar { flex: 0 0 260px; display: flex; flex-direction: column; gap: 14px; padding: 16px 12px; overflow-y: auto; border-right: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); background: var(--sh-surface); }
 .shell-nav { display: flex; flex-direction: column; gap: 4px; }
 .shell-nav-main { padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); }
-.shell-nav > button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--sh-var); font-size: 13px; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
-.shell-nav > button b { width: 18px; text-align: center; font-size: 16px; font-weight: 500; }
+.shell-nav > button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--sh-var); font-size: 12.5px; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
+.shell-nav > button b { width: 18px; text-align: center; font-size: 15px; font-weight: 400; }
 .shell-nav > button:first-child b { color: var(--sh-accent); }
 .shell-nav > button:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
 .shell-nav > button.active { background: var(--sh-container); color: var(--sh-on); }
@@ -59,8 +60,8 @@ body.theme-light .agent-shell {
 .shell-recent button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--sh-on); text-align: left; cursor: pointer; }
 .shell-recent button:hover { background: var(--sh-container); }
 .shell-recent span { min-width: 0; display: grid; }
-.shell-recent strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; }
-.shell-recent small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sh-var); font-size: 12px; }
+.shell-recent strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; }
+.shell-recent small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sh-var); font-size: 11.5px; }
 .shell-empty { padding: 4px 12px; color: var(--sh-var); font-size: 12px; }
 .dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--sh-outline); }
 .dot-allow { background: var(--sh-safe); } .dot-review { background: var(--sh-warn); } .dot-block, .dot-error { background: var(--sh-error); } .dot-running { background: var(--sh-accent); animation: shell-blink 1.2s ease-in-out infinite; }
@@ -73,14 +74,14 @@ body.theme-light .agent-shell {
 .shell-results { max-width: 980px; margin: 0 auto; padding: 28px 32px 48px; }
 
 /* Trang chủ */
-.shell-home { min-height: 100%; max-width: 680px; margin: 0 auto; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; text-align: center; }
+.shell-home { min-height: 100%; max-width: 640px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
 .shell-home.is-dragging .shell-composer { border-color: var(--sh-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sh-accent) 30%, transparent); }
-.shell-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--sh-card) 85%, transparent); color: var(--sh-var); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
+.shell-chip { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--sh-card) 85%, transparent); color: var(--sh-var); font-size: 11px; font-weight: 500; letter-spacing: .01em; }
 .shell-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-outline); } .shell-chip i.ok { background: var(--sh-safe); animation: shell-pulse 1s ease-in-out infinite; }
 @keyframes shell-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
-.shell-home h1 { margin: 0; font-size: 38px; line-height: 46px; letter-spacing: -.75px; font-weight: 500; text-wrap: balance; }
-.shell-composer { width: 100%; padding: 22px 24px 16px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 24px; background: var(--sh-card); box-shadow: 0 8px 30px rgba(28, 27, 26, .08); text-align: left; transition: border-color .15s, box-shadow .15s; }
-.shell-composer textarea { display: block; width: 100%; min-height: 56px; resize: none; border: 0; outline: 0; padding: 0; background: transparent; color: var(--sh-on); font: inherit; font-size: 14px; line-height: 21px; }
+.shell-home h1 { margin: 0; font-size: 34px; line-height: 42px; letter-spacing: -.6px; font-weight: 500; text-wrap: balance; }
+.shell-composer { width: 100%; padding: 18px 22px 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 22px; background: var(--sh-card); box-shadow: 0 8px 30px rgba(28, 27, 26, .08); text-align: left; transition: border-color .15s, box-shadow .15s; }
+.shell-composer textarea { display: block; width: 100%; min-height: 44px; resize: none; border: 0; outline: 0; padding: 0; background: transparent; color: var(--sh-on); font: inherit; font-size: 13.5px; line-height: 20px; }
 .shell-composer textarea::placeholder { color: var(--sh-var); }
 .shell-staged { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); border-radius: 10px; background: var(--sh-low); }
 .shell-staged span { min-width: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; font-size: 12px; }
@@ -88,22 +89,22 @@ body.theme-light .agent-shell {
 .shell-staged small { flex: 0 0 auto; color: var(--sh-var); }
 .shell-staged button { width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; }
 .shell-staged button:hover { background: var(--sh-high); }
-.shell-composer-bar { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.shell-composer-bar { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
 .shell-composer-tools { display: flex; gap: 4px; margin-right: auto; }
-.shell-composer-tools button, .shell-send { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
+.shell-composer-tools button, .shell-send { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
 .shell-composer-tools button:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
-.shell-send { background: var(--sh-primary); color: var(--sh-on-primary); font-size: 18px; font-weight: 700; }
+.shell-send { background: var(--sh-primary); color: var(--sh-on-primary); font-size: 16px; font-weight: 600; }
 .shell-send:disabled, .shell-composer-tools button:disabled, .shell-card:disabled { opacity: .45; cursor: not-allowed; }
-.shell-model { color: var(--sh-var); font-size: 13px; font-weight: 500; }
+.shell-model { color: var(--sh-var); font-size: 12px; font-weight: 500; }
 .shell-notice { margin: -12px 0 0; color: var(--sh-error); font-size: 12px; }
 .shell-home .shell-label { align-self: flex-start; padding: 0; margin-bottom: -12px; }
-.shell-cards { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.shell-card { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--sh-card) 90%, transparent); color: var(--sh-on); text-align: left; cursor: pointer; transition: background .15s ease-out, border-color .15s ease-out; }
+.shell-cards { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.shell-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--sh-card) 90%, transparent); color: var(--sh-on); text-align: left; cursor: pointer; transition: background .15s ease-out, border-color .15s ease-out; }
 .shell-card:hover:not(:disabled) { background: var(--sh-card); border-color: var(--sh-outline); }
 .shell-card-icon { flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: color-mix(in srgb, var(--sh-accent-soft) 70%, transparent); color: var(--sh-on-accent-soft); }
-.shell-card strong { display: block; font-size: 15px; font-weight: 600; line-height: 22px; }
-.shell-card small { display: block; color: var(--sh-var); font-size: 13px; line-height: 19px; }
-.shell-foot { margin: 0; color: var(--sh-var); font-size: 12px; }
+.shell-card strong { display: block; font-size: 13.5px; font-weight: 500; line-height: 20px; }
+.shell-card small { display: block; color: var(--sh-var); font-size: 12px; line-height: 18px; }
+.shell-foot { margin: 0; color: var(--sh-var); font-size: 11.5px; }
 
 :is(.shell-tabs button, .shell-nav > button, .shell-recent button, .shell-card, .shell-composer-tools button, .shell-send, .shell-link):focus-visible { outline: 2px solid var(--sh-accent); outline-offset: 2px; }
 
