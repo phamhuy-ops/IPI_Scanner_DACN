@@ -235,11 +235,14 @@ ipcMain.handle('ipi:agentScan', async (event, payload) => {
     if (!filePaths.length) throw new Error('No supported documents to scan.');
     await ensureOllamaReady();
     send('agent:files', filePaths);
+    const pendingFileEvents = [];
     const rows = await runAgentScan(filePaths, {
       signal: abortController.signal,
       onStep: (file, step) => send('agent:step', { file, step }),
-      onFileDone: async (file, row) => send('agent:file', { file, row, positions: await locateEvidence(file, row.evidence ?? []) }),
+      // runAgentScan không chờ callback này; phải chờ ở đây để mọi kết quả tệp được gửi TRƯỚC khi trả lời lượt quét.
+      onFileDone: (file, row) => { pendingFileEvents.push(locateEvidence(file, row.evidence ?? []).then(positions => send('agent:file', { file, row, positions }))); },
     });
+    await Promise.all(pendingFileEvents);
     return { ok: true, rows, cancelled: abortController.signal.aborted };
   } catch (error) {
     return { ok: false, error: error?.message || 'Agent scan failed.' };
