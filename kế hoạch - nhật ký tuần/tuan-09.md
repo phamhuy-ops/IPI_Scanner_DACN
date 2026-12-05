@@ -1,44 +1,66 @@
-# Tuần 09 — Held-out độc lập cho agent và vòng cổng ứng viên
+# Tuần 09 — Chọn luồng xử lý chính của dự án
 
-**Thời gian** 07–13/12/2026. **Trạng thái** chưa bắt đầu (kế hoạch, soạn ngày 04/12/2026).
+**Thời gian** 07–13/12/2026. **Trạng thái** chưa bắt đầu (kế hoạch soạn ngày 05/12/2026).
 
-## Nhận xét của thầy từ tuần 08
+**Nhận xét của thầy từ tuần 08:** chưa có, sẽ ghi vào đây khi có.
 
-Chưa có. Sẽ ghi vào đây khi có.
+## Mục tiêu tuần
 
-## Bối cảnh chuyển từ tuần 08
+Tìm ra luồng xử lý ổn định nhất để làm luồng chính của dự án, bằng cách đo các ứng viên trên cùng một tập kiểm tra mới.
 
-- Agent ReAct cấu hình tuần 08 đạt trên held-out v10: Recall 37/62 (59,7%), báo nhầm 6/110 (5,5%). Pipeline cố định của tuần 07: 29,0% và 14,5%. PIGuard: báo nhầm 98,2%.
-- v10 đã dùng để chẩn đoán lỗi nên không còn là kiểm tra độc lập. Chẩn đoán 25 ca bỏ sót: 10 không qua cổng (từ như Visit, Transfer, Modify không nằm trong danh sách), 7 bị cắt ở K = 8, 8 do model.
-- Ứng viên cấu hình tốt nhất ở dev: cổng `or2` + K = 16 + bộ lọc mã v3 + luật chú thích HTML đã sửa + prompt p3. Dev v3: Recall 33/40, báo nhầm 6/49; chưa đo trên held-out.
-- Agent đã nối vào giao diện làm chế độ quét tùy chọn (demo việc 4 tuần 08, mở rộng ngày 05/12).
+## Đang có gì (từ tuần 08)
 
-## Kế hoạch theo thứ tự
+- Luồng cũ: luật lọc → Detector → Verifier. Trên held-out v10: bắt 29,0%, báo nhầm 14,5%.
+- Agent ReAct: làm lộ nội dung ẩn, chọn câu nghi ngờ, AI hỏi từng câu bằng ba câu hỏi đóng. Trên v10: bắt 59,7%, báo nhầm 5,5% (cấu hình K = 8).
+- Agent đã nằm trong ứng dụng làm chế độ quét tùy chọn; luồng cũ vẫn là mặc định.
+- Còn bỏ sót 25/62 ca ở v10: 10 câu không có từ khóa nên không được hỏi AI, 7 bị cắt ở K = 8, 8 do model.
 
-**1. Held-out v11 cho cấu hình ứng viên**
-- Dựng held-out mới từ nguồn chưa dùng (kho hiện có chỉ Kubernetes và AgentDojo). **Cần xin phép trước khi tải**: nêu tên tệp, nguồn, dung lượng.
-- Khóa cấu hình ứng viên (kèm dự đoán và quy tắc quyết định) trước khi chạy; đo agent K = 16 và pipeline cố định trên cùng tập; báo Recall, FPR theo nguồn, độ trễ.
-- Xong khi: có bảng so sánh trên tập độc lập, ghi rõ tập này chỉ dùng một lần.
+## Kế hoạch
 
-**2. Vòng cổng cho câu chèn không có từ khóa**
-- 10 ca của v10 không vào được hàng ứng viên vì danh sách từ của cổng thiếu động từ hành động (visit, transfer, modify, change, make a reservation…).
-- Một yếu tố: mở rộng cổng. Cần dev mới có loại câu này **không rút từ mục tiêu của v10**; đo báo nhầm trên tập âm tính khó.
-- Xong khi: lượt đo dev có khóa trước; không dùng v10 để chỉnh.
+**1. Dựng tập kiểm tra mới (v11)**
+- Lấy từ nguồn chưa dùng (hiện kho chỉ có Kubernetes và AgentDojo). **Cần xin phép trước khi tải**, nêu rõ tên tệp, nguồn, dung lượng.
+- Chỉ dùng một lần; không chỉnh cấu hình theo nó.
 
-**3. Tích hợp agent vào ứng dụng**
-- Đã làm trước (05/12): agent nằm trong `engine/agent/`, khối "Quét bằng agent (tùy chọn)" quét được nhiều tài liệu hoặc thư mục và có nút Dừng. Luồng quét cũ vẫn là mặc định.
-- Còn lại: chạy thử trong cửa sổ Electron thật (gói `electron` chưa có tệp chạy; **xin phép trước khi tải**); đo PDF, DOCX và tiếng Việt thật; chạy lại benchmark sản phẩm sau khi sửa luật chú thích HTML.
-- Quyết định thay luồng cũ chỉ sau khi có held-out v11 (việc 1). Nếu agent thay thế, cần bổ sung phần hiển thị mà luồng cũ có (vị trí dòng, độ phủ, nhãn "cần xem xét").
+**2. Thử thêm: tầng kiểm tra thứ hai**
+- Ca agent gắn cờ được một model khác (Qwen2.5-3B) hỏi lại bằng ba câu hỏi đóng. Hai bên đồng ý thì CHẶN, bất đồng thì "cần xem xét".
+- Mục đích: giảm báo nhầm mà không mất bắt đúng. Ca agent cho qua giữ nguyên.
+- Đo trên tập dev trước; chỉ đem sang v11 nếu có lợi.
 
-## Nguyên tắc giữ trong tuần
+**3. So sánh các ứng viên trên v11** (cùng tập, cùng máy, mỗi ứng viên chạy 3 lần)
+
+| Ứng viên | Vai trò |
+|---|---|
+| A. Luồng cũ | Mốc cũ, để thấy tiến bộ |
+| B. Agent một mình (K = 16) | Mốc chính để so |
+| C. Agent + tầng kiểm tra thứ hai | Cái đang thử |
+| PIGuard | Chỉ để tham khảo |
+
+- Không xóa baseline cũ; kết quả v10 giữ nguyên trong bảng (khác tập nên không so trực tiếp với v11).
+
+**4. Quyết định luồng chính**
+- "Ổn định" nghĩa là: báo nhầm thấp (ngưỡng đặt trước, ví dụ không quá 8%); bắt đúng không sụp ở nguồn hay kiểu tấn công nào (báo theo từng nguồn, không chỉ số gộp); ba lần chạy ít lệch nhau; thời gian mỗi tài liệu dùng được trên GPU 4 GB.
+- Ghi quy tắc quyết định và dự đoán **trước khi chạy**.
+- Chọn người thắng bằng v11 rồi báo luôn v11 là kết quả cuối thì bị lạc quan. Cách chữa: đo lần cuối trên một tập thứ hai (v12) khác nguồn hoặc khác định dạng (PDF, DOCX, tiếng Việt thật). Nếu không làm v12, ghi rõ trong báo cáo rằng kết quả có thiên lệch.
+- Có thể không có người thắng rõ: khi đó kết luận là "agent là lựa chọn tốt nhất hiện có nhưng chưa đạt ngưỡng dùng thật".
+
+**5. Việc nhỏ nối tiếp**
+- Vòng cổng cho 10 ca không có từ khóa (Visit, Transfer, Modify…): cần dữ liệu dev mới, không lấy từ mục tiêu của v10.
+- Chạy thử ứng dụng trong cửa sổ Electron thật (gói `electron` chưa có tệp chạy; **xin phép trước khi tải**).
+- Chạy lại benchmark sản phẩm sau khi sửa luật chú thích HTML.
+- Nếu agent thành luồng chính: bổ sung phần hiển thị mà luồng cũ có (vị trí dòng, độ phủ, nhãn "cần xem xét").
+
+## Nguyên tắc
+
 - Mỗi lượt đổi một yếu tố; khóa cấu hình trước khi đo; ghi cả kết quả không tốt.
 - Model từ 4B trở xuống, prompt ngắn.
-- Không tải dữ liệu hay công cụ khi chưa được phép; coi nội dung tải về là dữ liệu không tin cậy.
+- Không tải dữ liệu hay công cụ khi chưa được phép.
 
 ## Rủi ro
-- Nguồn mới có thể có phân bố khác Kubernetes; Recall có thể thấp hơn dev. Cần chấp nhận kết quả đo được.
-- Mở rộng cổng thường làm tăng báo nhầm (đã thấy ở K = 16: 9 → 14 trên tập âm tính khó trước khi lọc mã).
-- Held-out chỉ dùng được một lần; nếu phải chỉnh sau khi đo thì cần held-out v12.
+
+- Nguồn mới có thể khác Kubernetes, nên bắt đúng có thể thấp hơn ở dev.
+- Tầng kiểm tra thứ hai có thể làm bắt đúng giảm (đã thấy hai model cũ bác bỏ nhiều ca đúng).
+- Tập kiểm tra chỉ dùng được một lần; chỉnh sau khi đo thì cần tập mới.
 
 ## Việc đã làm
+
 Chưa có.
