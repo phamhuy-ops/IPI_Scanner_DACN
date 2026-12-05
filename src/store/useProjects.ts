@@ -24,10 +24,12 @@ type ProjectsState = {
   selectProject: (id: string) => void;
   deleteProject: (id: string) => void;
 };
-const storageKey = 'sentinel-projects-v1';
+const storageKey = 'kora-projects-v1';
+/** Khóa cũ trước khi đổi tên ứng dụng: chỉ đọc để chuyển dữ liệu sang khóa mới, không xóa. */
+const legacyStorageKey = 'sentinel-projects-v1';
 function restore(): Pick<ProjectsState, 'projects' | 'activeId' | 'storageError'> {
   try {
-    const raw = localStorage.getItem(storageKey);
+    const raw = localStorage.getItem(storageKey) ?? localStorage.getItem(legacyStorageKey);
     if (!raw) return { projects: [], activeId: null, storageError: false };
     const saved = JSON.parse(raw);
     if (!Array.isArray(saved.projects) || !saved.projects.every((p: Project) =>
