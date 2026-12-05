@@ -43,7 +43,7 @@ body.theme-light .agent-shell {
 .shell-titlebar .btn-header { flex: 0 0 32px; display: grid; place-items: center; width: 32px; min-height: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); font-size: 16px; line-height: 1; }
 .shell-titlebar .btn-header:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
 .shell-titlebar .window-controls { display: flex; gap: 4px; margin-left: 10px; }
-.shell-titlebar .window-close:hover:not(:disabled) { background: var(--sh-error); color: #fff; }
+.shell-titlebar .window-close:hover:not(:disabled) { background: color-mix(in srgb, var(--sh-error) 12%, var(--sh-container)); color: var(--sh-error); }
 
 .shell-body { flex: 1 1 auto; min-height: 0; display: flex; }
 .shell-sidebar { flex: 0 0 260px; display: flex; flex-direction: column; gap: 14px; padding: 16px 12px; overflow-y: auto; border-right: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); background: var(--sh-surface); }
