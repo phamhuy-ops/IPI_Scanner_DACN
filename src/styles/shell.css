@@ -24,7 +24,12 @@ body.theme-light .agent-shell {
 .shell-titlebar { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; height: 52px; flex: 0 0 auto; border-bottom: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); background: var(--sh-surface); }
 .desktop-window .shell-titlebar { -webkit-app-region: drag; user-select: none; }
 .shell-titlebar button, .shell-titlebar .header-actions { -webkit-app-region: no-drag; }
-.shell-brand { padding: 0 20px; }
+.shell-brand { display: flex; align-items: center; gap: 9px; padding: 0 20px; }
+/* Hai bản logo: bản chữ sáng cho giao diện tối, bản chữ đậm cho giao diện sáng */
+.shell-logo { width: 26px; height: 26px; flex: 0 0 26px; }
+.shell-logo-light { display: none; }
+body.theme-light .shell-logo-dark { display: none; }
+body.theme-light .shell-logo-light { display: block; }
 .shell-brand strong { font-family: "Source Serif 4", "Be Vietnam Pro", Georgia, serif; font-size: 18px; font-weight: 600; letter-spacing: -.2px; }
 /* Công tắc hai tab: căn giữa theo vùng nội dung (bên phải thanh bên 260 px), viên trượt chuyển động khi đổi tab */
 .shell-tabs { position: absolute; top: 50%; left: calc(260px + (100% - 260px) / 2); transform: translate(-50%, -50%); display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--sh-tab-track); }

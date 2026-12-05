@@ -109,7 +109,7 @@ function App() {
         <div className="app-logo">
           <img className="logo-icon" src="./app-icon.png" alt="" aria-hidden="true" />
           <div>
-            <div className="logo-text">SENTINEL</div>
+            <div className="logo-text">Kora.i</div>
             <div className="logo-sub">{t(locale, 'header.tagline')}</div>
           </div>
         </div>

@@ -55,7 +55,7 @@ export function ThemeReveal({ theme, onCovered, onComplete }: ThemeRevealProps) 
             ? { duration: 0.16 }
             : { duration: 1.1, ease: 'easeInOut', repeat: Infinity }}
         />
-        <div className="theme-reveal-brand">SENTINEL</div>
+        <div className="theme-reveal-brand">Kora.i</div>
         <div className="theme-reveal-status">{t(locale, 'theme.switching', { theme: t(locale, theme === 'light' ? 'theme.light' : 'theme.dark') })}</div>
       </motion.div>
     </motion.div>
