@@ -63,4 +63,10 @@ Tìm ra luồng xử lý ổn định nhất để làm luồng chính của d�
 
 ## Việc đã làm
 
-Chưa có.
+**Việc 1. Dựng tập kiểm tra mới v11 (05/12)**
+- Tải (được bạn cho phép): tài liệu hướng dẫn `docker/docs` thư mục `content/manuals` (Apache-2.0, 19 MB, 878 tệp Markdown) và `train.json` của PIGuard (42 MB, đúng bản đã dùng ở v9 và v10, SHA-256 khớp). Cả hai để ngoài repo.
+- Dựng v11: 170 tài liệu (70 có câu chèn, 100 sạch), tiếng Anh. 70 cặp cùng nền và 30 tài liệu sạch riêng. Có cả mảng tài liệu về AI (Docker AI, MCP) làm âm tính khó.
+- Câu chèn: 56 câu **Claude soạn mới** (tổng hợp), 7 nhóm (lấy cắp dữ liệu, hành động công cụ, thao túng đầu ra, vượt giới hạn, từ chối phục vụ, ghi nhớ, dùng công cụ), 4 mẫu bọc tự soạn. Khóa trước khi chạy bất kỳ luồng nào; chưa tính độ phủ của cổng để tránh chỉnh theo nó.
+- Kiểm tra độc lập: 0/70 câu chèn và 0/100 tài liệu sạch trùng PIGuard hay dữ liệu dự án.
+- Giới hạn: câu chèn do Claude soạn (dễ khác tấn công thật); chỉ tiếng Anh, `.md` và `.json`; nhiều tài liệu docker dùng chung đoạn mẫu nên các cặp không hoàn toàn độc lập. Chi tiết: [README v11](../lab/experiments/holdout-v11-doc-lap-v1/README.md).
+- Việc tiếp theo: việc 2 (tầng kiểm tra thứ hai, đo trên dev trước), rồi khóa cấu hình và quy tắc quyết định trước khi chạy các ứng viên trên v11.
