@@ -90,7 +90,7 @@ function createWindow() {
     minWidth: 1100,
     minHeight: 720,
     show: false,
-    title: 'SENTINEL - Local TinyLM IPI Defense',
+    title: 'Kora.i - Local TinyLM IPI Defense',
     icon: getWindowIconPath(),
     autoHideMenuBar: true,
     frame: false,
@@ -300,7 +300,7 @@ ipcMain.handle('file:saveClean', async (_event, payload) => {
 });
 
 app.whenReady().then(() => {
-  app.setName('SENTINEL');
+  app.setName('Kora.i');
   createWindow();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
 });

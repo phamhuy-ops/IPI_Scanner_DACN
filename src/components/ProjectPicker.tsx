@@ -15,7 +15,7 @@ export function ProjectPicker() {
   const vi = locale === 'vi';
   const busy = ipiRunning || pickingSource;
   return <aside className="project-sidebar" aria-label={vi ? 'Dự án kiểm thử' : 'Test projects'}>
-    <div className="project-sidebar-brand">SENTINEL <span>Workspace</span></div>
+    <div className="project-sidebar-brand">Kora.i <span>Workspace</span></div>
     <div className="project-heading-row">
       <h2 className="project-list-heading">Projects <span className="project-count">{projects.length}</span></h2>
       <button className="project-add" type="button" disabled={busy || editingId !== null} onClick={() => {

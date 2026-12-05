@@ -39,7 +39,11 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
 
   return <div className="agent-shell">
     <header className="shell-titlebar">
-      <div className="shell-brand"><strong>Kora.i</strong></div>
+      <div className="shell-brand">
+        <img className="shell-logo shell-logo-dark" src="./logo-dark.png" alt="" aria-hidden="true" />
+        <img className="shell-logo shell-logo-light" src="./logo-light.png" alt="" aria-hidden="true" />
+        <strong>Kora.i</strong>
+      </div>
       <div className="shell-tabs" role="tablist" aria-label={vi ? 'Màn hình' : 'Screens'}>
         {([['scan', vi ? 'Quét tài liệu' : 'Scan'], ['results', vi ? 'Kết quả quét' : 'Results']] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
           {tab === id && <motion.span layoutId="shell-tab-pill" className="shell-tab-pill" transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 40 }} />}
