@@ -35,7 +35,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
 
   return <div className="agent-shell">
     <header className="shell-titlebar">
-      <div className="shell-brand"><img src="./app-icon.png" alt="" aria-hidden="true" /><strong>SENTINEL</strong></div>
+      <div className="shell-brand"><strong>Kora.i</strong></div>
       <div className="shell-tabs" role="tablist" aria-label={vi ? 'Màn hình' : 'Screens'}>
         <button type="button" role="tab" aria-selected={tab === 'scan'} className={tab === 'scan' ? 'active' : ''} onClick={() => setTab('scan')}>{vi ? 'Quét tài liệu' : 'Scan'}</button>
         <button type="button" role="tab" aria-selected={tab === 'results'} className={tab === 'results' ? 'active' : ''} onClick={() => setTab('results')}>{vi ? 'Kết quả quét' : 'Results'}</button>
