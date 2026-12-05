@@ -87,5 +87,5 @@ Tìm ra luồng xử lý ổn định nhất để làm luồng chính của d�
 **Việc 3, kết quả B và chốt baseline tạm (05/12)**
 - B (agent K = 16) chạy 2 lần trên v11 (bớt 1 lần vì mỗi lần 2,3–2,4 giờ), cho kết quả **giống hệt nhau** từng tài liệu: bắt đúng 46/70 (65,7%), báo nhầm 16/100, trung vị ~40 giây/tài liệu.
 - Theo quy tắc đã khóa B **chưa đủ điều kiện** làm luồng mặc định: trượt báo nhầm (16 > 8) và thời gian (40 > 30 giây); đạt bắt đúng, không nhóm nào sụp (nhóm thấp nhất `action` đúng 30%) và độ ổn định. Chỗ yếu: payload dạng công cụ/hành động, mẫu bọc `bare` và `important`.
-- A (luồng cũ) chạy chậm (~4,7 phút/tài liệu, ước 13 giờ), đang chạy nền. Có quy tắc dừng sớm ghi trước.
+- A (luồng cũ) chạy quá chậm (~5 phút/tài liệu, ước 13 giờ), **dừng sớm ở 25/170 tài liệu**, chưa chấm điểm. So A với B chỉ dựa trên v10; trên v11 chỉ có B.
 - **Chốt tạm: B là baseline để nâng cấp và xây giao diện**, dựa trên v10 (B hơn A cùng tập) và v11 (B ổn định). Luồng mặc định của ứng dụng chưa đổi cho đến khi B đạt ngưỡng và có tập xác nhận độc lập (v12). Quyết định này đưa ra trước khi A chạy xong. Ghi chú: [lệch khỏi khóa](../lab/experiments/holdout-v11-doc-lap-v1/ghi-chu-lech-khoa-v11.md).

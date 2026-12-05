@@ -16,3 +16,9 @@ Theo yêu cầu của người dùng, A có thể bị dừng sớm nếu rõ r�
 - **Dừng A** nếu TP_A < TP_B **và** FP_A >= FP_B (A tệ hơn hoặc bằng ở cả hai). Khi đó A ghi là "dừng sớm, không tốt hơn B trên n tài liệu"; kết quả một phần, không dùng để tuyên bố số cuối của A, và baseline chọn là B.
 - Nếu A đánh đổi (ít FP hơn nhưng ít TP hơn, hoặc ngược lại) thì **chạy hết**.
 - Thời gian của A chậm hơn B không phải lý do dừng riêng (đã dự đoán A trượt điều kiện (d)).
+
+## Bổ sung (2026-12-05, sau khi dừng A): A dừng sớm vì thời gian
+
+- A (luồng cũ) bị **dừng thủ công lúc 20:49**, sau khoảng 2 giờ 10 phút, mới xử lý **25/170 tài liệu** (khoảng 5 phút mỗi tài liệu, ước chạy hết khoảng 13 giờ hoặc hơn). Người dùng quyết định dừng vì quá lâu và nhận định A không khả quan.
+- **Chưa đạt mốc kiểm tra 85 tài liệu** của quy tắc dừng sớm, và **chưa chấm điểm** kết quả một phần của A; không có số Recall hay FPR của A trên v11. Tệp một phần `ket-qua-pipeline-v11.json` được giữ lại làm dữ liệu thô, không dùng để tuyên bố kết quả.
+- Hệ quả: so sánh A với B chỉ dựa trên v10 (A 29,0% và 14,5%; B 59,7% và 5,5%, cùng tập và cùng máy). Trên v11 chỉ có kết quả của B. Việc chọn B làm baseline tạm là quyết định của người dùng khi A chưa đo đủ, không phải kết luận từ số liệu v11.
