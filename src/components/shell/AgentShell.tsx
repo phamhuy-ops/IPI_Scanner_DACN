@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { runVerdict } from '../../ai/agents/agentView';
 import { EMPTY_SESSION, useAgent } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
@@ -19,6 +20,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const [tab, setTab] = useState<Tab>('scan');
   const [showProjects, setShowProjects] = useState(false);
+  const reduced = useReducedMotion();
 
   useEffect(() => { if (session.running) setTab('results'); }, [session.running]);
 
@@ -37,8 +39,10 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
     <header className="shell-titlebar">
       <div className="shell-brand"><strong>Kora.i</strong></div>
       <div className="shell-tabs" role="tablist" aria-label={vi ? 'Màn hình' : 'Screens'}>
-        <button type="button" role="tab" aria-selected={tab === 'scan'} className={tab === 'scan' ? 'active' : ''} onClick={() => setTab('scan')}>{vi ? 'Quét tài liệu' : 'Scan'}</button>
-        <button type="button" role="tab" aria-selected={tab === 'results'} className={tab === 'results' ? 'active' : ''} onClick={() => setTab('results')}>{vi ? 'Kết quả quét' : 'Results'}</button>
+        {([['scan', vi ? 'Quét tài liệu' : 'Scan'], ['results', vi ? 'Kết quả quét' : 'Results']] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
+          {tab === id && <motion.span layoutId="shell-tab-pill" className="shell-tab-pill" transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 40 }} />}
+          <span className="shell-tab-label">{label}</span>
+        </button>)}
       </div>
       {actions}
     </header>
@@ -66,7 +70,14 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
           <button type="button" className="shell-link" disabled={session.running} onClick={() => useStore.setState({ scanMode: 'classic' })}>{vi ? 'Dùng luồng cũ (Detector + Verifier)' : 'Use the classic flow (Detector + Verifier)'}</button>
         </div>
       </aside>
-      <main className="shell-main">{tab === 'scan' ? <AgentHome /> : <div className="shell-results"><AgentDashboard /></div>}</main>
+      <main className="shell-main">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div key={tab} className="shell-page" initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: reduced ? 0 : 0.22, ease: [0.2, 0, 0, 1] }}>
+            {tab === 'scan' ? <AgentHome /> : <div className="shell-results"><AgentDashboard /></div>}
+          </motion.div>
+        </AnimatePresence>
+      </main>
     </div>
   </div>;
 }
