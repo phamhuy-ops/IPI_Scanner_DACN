@@ -50,10 +50,12 @@ body.theme-light .agent-shell {
 .shell-nav { display: flex; flex-direction: column; gap: 4px; }
 .shell-nav-main { padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); }
 .shell-nav > button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--sh-var); font-size: 12.5px; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
-.shell-nav > button b { width: 18px; text-align: center; font-size: 15px; font-weight: 400; }
-.shell-nav > button:first-child b { color: var(--sh-accent); }
+.shell-nav > button svg { flex: 0 0 18px; }
 .shell-nav > button:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
-.shell-nav > button.active { background: var(--sh-container); color: var(--sh-on); }
+/* Mục đang chọn: chữ và biểu tượng đổi sang màu nhấn, có hộp nổi bao quanh */
+.shell-nav > button, .shell-recent button { border: 1px solid transparent; transition: background .18s ease-out, color .18s ease-out, box-shadow .18s ease-out, border-color .18s ease-out; }
+.shell-nav > button.active, .shell-recent button.is-focus { background: var(--sh-card); color: var(--sh-accent); border-color: color-mix(in srgb, var(--sh-outline) 55%, transparent); border-radius: 12px; box-shadow: 0 1px 4px rgba(28, 27, 26, .10); }
+.shell-recent button.is-focus strong, .shell-recent button.is-focus small { color: var(--sh-accent); }
 .shell-nav > button:disabled { opacity: .55; cursor: not-allowed; }
 .shell-nav > button small { margin-left: auto; padding: 1px 7px; border-radius: 999px; background: var(--sh-container); font-size: 10px; font-weight: 600; }
 .shell-label { margin: 0; padding: 0 12px; color: var(--sh-var); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
@@ -61,7 +63,7 @@ body.theme-light .agent-shell {
 .shell-projects .project-sidebar { width: auto; padding: 0; border: 0; background: transparent; }
 .shell-projects .project-sidebar-brand { display: none; }
 .shell-recent { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.shell-recent button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--sh-on); text-align: left; cursor: pointer; }
+.shell-recent button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 12px; border-radius: 12px; background: transparent; color: var(--sh-on); text-align: left; cursor: pointer; }
 .shell-recent button:hover { background: var(--sh-container); }
 .shell-recent span { min-width: 0; display: grid; }
 .shell-recent strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; }

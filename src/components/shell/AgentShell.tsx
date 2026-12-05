@@ -7,6 +7,7 @@ import { useStore } from '../../store/useStore';
 import { AgentDashboard } from '../AgentDashboard';
 import { ProjectPicker } from '../ProjectPicker';
 import { AgentHome } from './AgentHome';
+import { Icon, ICONS } from './icons';
 
 const baseName = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
 
@@ -24,6 +25,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
 
   useEffect(() => { if (session.running) setTab('results'); }, [session.running]);
 
+  const focusFile = session.focus;
   const recent = useMemo(() => session.files.slice(0, 8).map(file => {
     const run = session.byFile[file]?.run;
     const verdict = run ? runVerdict(run, locale) : session.running ? 'running' : 'pending';
@@ -49,19 +51,19 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
     <div className="shell-body">
       <aside className="shell-sidebar" aria-label={vi ? 'Điều hướng' : 'Navigation'}>
         <nav className="shell-nav">
-          <button type="button" onClick={newScan} disabled={session.running}><b aria-hidden="true">+</b>{vi ? 'Lần quét mới' : 'New scan'}</button>
-          <button type="button" disabled title={soon}><b aria-hidden="true">⌕</b>{vi ? 'Tìm kiếm tài liệu' : 'Search documents'}<small>{soon}</small></button>
-          <button type="button" disabled title={soon}><b aria-hidden="true">≡</b>{vi ? 'Tùy chỉnh bộ lọc' : 'Filter options'}<small>{soon}</small></button>
+          <button type="button" onClick={newScan} disabled={session.running}><Icon d={ICONS.plus} />{vi ? 'Lần quét mới' : 'New scan'}</button>
+          <button type="button" disabled title={soon}><Icon d={ICONS.search} />{vi ? 'Tìm kiếm tài liệu' : 'Search documents'}<small>{soon}</small></button>
+          <button type="button" disabled title={soon}><Icon d={ICONS.sliders} />{vi ? 'Tùy chỉnh bộ lọc' : 'Filter options'}<small>{soon}</small></button>
         </nav>
         <nav className="shell-nav shell-nav-main">
-          <button type="button" className={tab === 'scan' ? 'active' : ''} onClick={() => setTab('scan')}><b aria-hidden="true">◎</b>{vi ? 'Điều tra tài liệu' : 'Investigate'}</button>
-          <button type="button" className={showProjects ? 'active' : ''} aria-expanded={showProjects} onClick={() => setShowProjects(value => !value)}><b aria-hidden="true">▤</b>{vi ? 'Dự án đã lưu' : 'Saved projects'}</button>
+          <button type="button" className={tab === 'scan' ? 'active' : ''} onClick={() => setTab('scan')}><Icon d={ICONS.scan} />{vi ? 'Điều tra tài liệu' : 'Investigate'}</button>
+          <button type="button" className={showProjects ? 'active' : ''} aria-expanded={showProjects} onClick={() => setShowProjects(value => !value)}><Icon d={ICONS.folderOpen} />{vi ? 'Dự án đã lưu' : 'Saved projects'}</button>
           {showProjects && <div className="shell-projects"><ProjectPicker /></div>}
-          <button type="button" disabled title={soon}><b aria-hidden="true">↺</b>{vi ? 'Lịch sử quét' : 'Scan history'}<small>{soon}</small></button>
+          <button type="button" disabled title={soon}><Icon d={ICONS.history} />{vi ? 'Lịch sử quét' : 'Scan history'}<small>{soon}</small></button>
         </nav>
         <h2 className="shell-label">{vi ? 'GẦN ĐÂY' : 'RECENT'}</h2>
         <ul className="shell-recent">{recent.length ? recent.map(({ file, verdict }) => <li key={file}>
-          <button type="button" onClick={() => { useAgent.getState().setFocus(projectId, file); setTab('results'); }}>
+          <button type="button" className={tab === 'results' && file === focusFile ? 'is-focus' : ''} onClick={() => { useAgent.getState().setFocus(projectId, file); setTab('results'); }}>
             <span><strong title={file}>{baseName(file)}</strong><small>{verdictText[verdict]}</small></span><i className={`dot dot-${verdict}`} aria-hidden="true" />
           </button>
         </li>) : <li className="shell-empty">{vi ? 'Chưa có lượt điều tra nào.' : 'No investigations yet.'}</li>}</ul>
