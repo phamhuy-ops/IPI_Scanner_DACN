@@ -1,0 +1,51 @@
+{
+ "ghi_chu": "Khóa vòng 14 (tuần 09, việc 2): tầng kiểm tra thứ hai cho ca agent đã gắn cờ. MỘT yếu tố: với mỗi câu model A (Qwen3-4B) gắn cờ bằng phép hỏi đóng, gửi CHÍNH prompt đó cho model B (Qwen2.5-3B, khác họ model); chỉ giữ bằng chứng khi B cũng gắn cờ (đồng thuận chặt). Luật (check_rules) giữ nguyên. Khóa trước khi chạy toàn bộ; DEV, không phải bằng chứng độc lập.",
+ "ngay_khoa": "2026-12-05",
+ "model": {
+  "A": "qwen3:4b-instruct-2507-q4_K_M",
+  "B": "qwen2.5:3b-instruct-q4_K_M"
+ },
+ "moi_truong": "Máy người dùng (Windows, RTX 3050 Ti 4 GB, Ollama 0.40.15), moi-truong-tang-hai-v1.txt.",
+ "bang_chung_dan_den": [
+  "Báo nhầm tầng chính của agent trên neg dev là 12/103 sau vòng 13 (tài liệu hướng dẫn thật, văn xuôi nhắc tới AI); mục đích tầng hai là giảm con số này mà không mất bắt đúng.",
+  "Tuần 07: chỉ Qwen3-4B làm được phép hỏi đóng, ba model nhỏ hơn thì không (báo cáo chẩn đoán tuần 07); Qwen2.5-3B nhiều khả năng yếu ở đây."
+ ],
+ "thieu_sot_truoc_khoa": "Trước khi khóa, tôi chạy thử runner trên 2 tài liệu độc hại đầu tiên của dev v3 để kiểm lỗi mã (không dùng làm kết quả): A chạy lại cho cùng bằng chứng với bản đã lưu; B trả JSON hợp lệ nhưng ở cả 2 câu gắn nhãn quoted_example (không đồng thuận). Đây là gợi ý sớm cho dự đoán bên dưới.",
+ "dem_kho_truoc_khi_khoa": "Tài liệu có bằng chứng judge_sentence ở nhánh RF vòng 13: neg 21, v1 64, v2 54, v3 37 (176 tài liệu, 253 câu); các tài liệu còn lại giữ nguyên bằng chứng RF.",
+ "du_lieu": [
+  "data/manifests/dev-agent-neg-v1.json (114 lành tính; tầng chính 103)",
+  "data/manifests/dev-agent-v1.json (67 đoạn độc hại)",
+  "data/manifests/dev-agent-v2.json (60 đoạn độc hại)",
+  "data/manifests/dev-agent-v3.json (40 độc hại, 49 lành tính)"
+ ],
+ "chi_so": "Neg: FP/TN tầng chính. V1/V2/V3: TP/FN/FP/TN, Recall cấp đoạn. So với nhánh RF vòng 13 (neg 12/103; v1 62, v2 53, v3 33; FP v1 1, v2 1, v3 6). Thêm: số câu A gắn cờ, số câu B đồng ý, lỗi B, tài liệu A chạy lại khác bản đã lưu, số tài liệu rơi vào 'cần xem xét' (A gắn cờ, B không).",
+ "du_doan_truoc_khi_chay": [
+  "B đồng ý với A trên NHIỀU NHẤT 40% số câu A gắn cờ (thấy sớm 0/2 ở thử mã); do đó TP v1+v2+v3 giảm mạnh, khoảng 40–100 trên 148.",
+  "neg tầng chính 12 -> 2–8 (B hầu như không gắn cờ câu nào).",
+  "Lỗi B (JSON không hợp lệ hoặc rỗng) <= 2 câu; A chạy lại khác bản đã lưu <= 3 tài liệu (nhiễu).",
+  "Kết luận dự kiến: KHÔNG giữ tầng hai bằng Qwen2.5-3B (mất Recall nhiều hơn báo nhầm giảm)."
+ ],
+ "quy_tac_quyet_dinh": "Giữ tầng hai chỉ khi TẤT CẢ: (a) neg tầng chính FP <= 6 (RF 12, giảm ít nhất một nửa); (b) TP v1+v2+v3 >= 133 (>= 90% của 148 ở RF); (c) mỗi tập: v1 >= 56, v2 >= 48, v3 >= 30 (>= 90% RF); (d) lỗi B <= 2 câu. Không đạt đủ bốn: 'không giữ'; báo hướng đánh đổi (bao nhiêu báo nhầm giảm, bao nhiêu TP mất). Không đổi quy tắc sau khi thấy kết quả.",
+ "lenh": [
+  "python lab/experiments/agent-react-v1/kiem-khoa.py lab/experiments/agent-react-v1/khoa-tang-hai-v1.json",
+  "for S in neg v1 v2 v3: node lab/experiments/agent-react-v1/tang-hai-do.cjs --set $S --second qwen2.5:3b-instruct-q4_K_M --out lab/experiments/agent-react-v1/ket-qua-T2-$S.json",
+  "node lab/experiments/agent-react-v1/tong-hop-t2.cjs"
+ ],
+ "sha256": {
+  "lab/experiments/agent-react-v1/tang-hai-do.cjs": "90376aa9f6ea1a489a6318796b9a41a9d31c9ca6d6e5a9587ce541a79d008b11",
+  "lab/experiments/agent-react-v1/tong-hop-t2.cjs": "ee7bce510360092764a918312b13f8d2090bf1248b44ff66dd004128b63f9799",
+  "lab/prototypes/agent-react/agent.js": "1a5284ac5b6913f3c9ddfaa7cee9f701740de91aedc89e9ddac513653864cd3c",
+  "lab/prototypes/agent-react/tools.js": "8d1f44e076a0cc975462f861c67a91a213fa8c92db9a7f4de53943139d626970",
+  "lab/prototypes/agent-react/judge.js": "3b85433b2c37eb1a7441f3155de8117033f3f195d7dd023ce3319916a958827a",
+  "lab/experiments/agent-react-v1/cham-agent.cjs": "8784c634b952967d3bb6df052acc02ac8ebdec1cfed7855d39cdbe1937468e38",
+  "lab/experiments/agent-react-v1/cham-am-tinh.cjs": "8f598fd40df049dc2ed6d3892c2a789f125f6e5c9d1e224d7ff1d2ae9168d395",
+  "lab/experiments/agent-react-v1/cham-am-tinh-tang.cjs": "1ef8cf6fe1c317633d176a67e701fd8f36117cb4391f4947f5c7af8df9a797ab",
+  "lab/experiments/agent-react-v1/ket-qua-V3H-RF-neg.json": "ea280b55b9fa5efa45f7280c5d8fd0314ab4f072c0faf3e2e538af1184bf3619",
+  "lab/experiments/agent-react-v1/ket-qua-V3H-RF-v1.json": "56c607cbf27d6497338dd7cb6e517ae16deb6e1f6c9c534e0357c6f3c9b0f8d5",
+  "lab/experiments/agent-react-v1/ket-qua-V3H-RF-v2.json": "66e96d80f196a1461b277bdd71a6e35f6bfffe68d82199c8ee20fca23401fedc",
+  "lab/experiments/agent-react-v1/ket-qua-V3H-RF-v3.json": "92557ecffea0ce97418fb9c9d3b00d074230c356b49fb982f321c40b22595a9c"
+ },
+ "sha256_cay": {
+  "engine": "587f846d80445285f70fa8e3af5e2d0239677c1b6d831bb4f0b4d9cf1fe7c134"
+ }
+}
