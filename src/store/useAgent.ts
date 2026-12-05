@@ -13,6 +13,8 @@ interface AgentState {
   sessions: Record<string, AgentSession>;
   /** Project đang có lượt quét chạy; sự kiện từ tiến trình chính không mang tên project nên gán vào đây. */
   runningProject: string | null;
+  /** Project của lượt quét gần nhất; sự kiện đến muộn sau khi quét xong vẫn gán vào đây. */
+  lastProject: string | null;
   start: (projectId: string, target: { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean }) => Promise<void>;
   /** Xóa phiên của project để bắt đầu lượt mới (không làm khi đang quét). */
   reset: (projectId: string) => void;
@@ -27,14 +29,19 @@ const update = (state: AgentState, projectId: string, patch: (session: AgentSess
 export const useAgent = create<AgentState>((set, get) => ({
   sessions: {},
   runningProject: null,
+  lastProject: null,
   start: async (projectId, target) => {
     const api = window.owaspWorkbench;
     if (!api?.agentScan || get().runningProject) return;
-    set(state => ({ runningProject: projectId, ...update(state, projectId, () => ({ ...EMPTY_SESSION, running: true, startedAt: Date.now() })) }));
+    set(state => ({ runningProject: projectId, lastProject: projectId, ...update(state, projectId, () => ({ ...EMPTY_SESSION, running: true, startedAt: Date.now() })) }));
     try {
       const result = await api.agentScan(target);
-      set(state => update(state, projectId, session => ({ ...session, running: false, finishedAt: Date.now(), cancelled: Boolean(result.cancelled),
-        error: result.ok ? '' : result.error || 'Agent scan failed.' })));
+      // Lưới an toàn: kết quả trả về cuối cùng bù cho tệp nào chưa nhận được sự kiện (không có vị trí dòng).
+      set(state => update(state, projectId, session => {
+        const byFile = { ...session.byFile };
+        for (const run of result.rows ?? []) if (!byFile[run.file]?.run) byFile[run.file] = { ...byFile[run.file], steps: byFile[run.file]?.steps ?? run.steps, run, doneAt: Date.now() };
+        return { ...session, byFile, running: false, finishedAt: Date.now(), cancelled: Boolean(result.cancelled), error: result.ok ? '' : result.error || 'Agent scan failed.' };
+      }));
     } catch (cause) {
       set(state => update(state, projectId, session => ({ ...session, running: false, finishedAt: Date.now(), error: cause instanceof Error ? cause.message : String(cause) })));
     } finally {
@@ -44,7 +51,7 @@ export const useAgent = create<AgentState>((set, get) => ({
   reset: projectId => { if (get().runningProject !== projectId) set(state => update(state, projectId, () => EMPTY_SESSION)); },
   setFocus: (projectId, file) => set(state => update(state, projectId, session => ({ ...session, focus: file }))),
   applyEvent: (channel, data) => {
-    const projectId = get().runningProject;
+    const projectId = get().runningProject ?? get().lastProject;
     if (!projectId) return;
     set(state => update(state, projectId, session => {
       if (channel === 'agent:files') return { ...session, files: data as string[] };
