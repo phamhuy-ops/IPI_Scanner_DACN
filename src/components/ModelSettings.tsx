@@ -11,7 +11,7 @@ const VERIFIER_CHOICES = [DESKTOP_VERIFIER_MODEL, 'qwen2.5-coder:1.5b', 'gemma3:
 export function ModelSettings({ open, onClose }: { open: boolean; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const activeProject = useProjects(state => state.activeId);
-  const { locale, ipiRunning, pickingSource, ipiFixModel, setIpiFixModel, ipiCheckModel, setIpiCheckModel, ollamaStatus, checkOllamaStatus } = useStore();
+  const { locale, scanMode, ipiRunning, pickingSource, ipiFixModel, setIpiFixModel, ipiCheckModel, setIpiCheckModel, ollamaStatus, checkOllamaStatus } = useStore();
   const busy = ipiRunning || pickingSource || !activeProject;
   const detectorModel = ipiFixModel || DESKTOP_DETECTOR_MODEL;
   const verifierModel = ipiCheckModel || DESKTOP_VERIFIER_MODEL;
@@ -36,6 +36,9 @@ export function ModelSettings({ open, onClose }: { open: boolean; onClose: () =>
       <section className="settings-dialog-body">
         <h3>{t(locale, 'form.models')}</h3>
         {!activeProject && <p className="field-hint">{locale === 'vi' ? 'Chọn hoặc tạo project để cấu hình model.' : 'Select or create a project to configure models.'}</p>}
+        {scanMode === 'agent' ? <p className="field-hint">{locale === 'vi'
+          ? 'Agent ReAct dùng cố định Qwen3-4B (qwen3:4b-instruct-2507-q4_K_M, K = 16), model duy nhất đã được kiểm chứng cho luồng này. Model khác chưa được đo nên không cho chọn; chỉ luồng cũ mới đổi được model.'
+          : 'The ReAct agent always uses Qwen3-4B (qwen3:4b-instruct-2507-q4_K_M, K = 16), the only model validated for this flow. Other models are unmeasured, so they cannot be chosen; only the classic flow lets you change models.'}</p> : <>
         <div className="field">
           <label className="field-label" htmlFor="ipi-detector-model">{t(locale, 'form.detector')}</label>
           <select id="ipi-detector-model" className="input-base" value={detectorModel} disabled={busy} onChange={(event) => setIpiFixModel(event.target.value)}>
@@ -48,6 +51,7 @@ export function ModelSettings({ open, onClose }: { open: boolean; onClose: () =>
             {VERIFIER_CHOICES.map((model) => <option key={model} value={model}>{model}</option>)}
           </select>
         </div>
+        </>}
         <div className="ipi-auto-loop-info" style={{ marginTop: 8 }}>{t(locale, 'form.modelHint')}</div>
         <button type="button" className="btn-header" style={{ marginTop: 8 }} onClick={() => void checkOllamaStatus()} disabled={busy}>{t(locale, 'form.checkOllama')}</button>
         {ollamaStatus.checked && <div className={ollamaStatus.available ? 'success-bar' : 'error-bar'} style={{ marginTop: 8 }}>

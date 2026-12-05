@@ -14,6 +14,7 @@ import '@fontsource/ibm-plex-mono/vietnamese-400.css';
 import './index.css';
 import './styles/glass.css';
 import './styles/agent-dashboard.css';
+import './styles/shell.css';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

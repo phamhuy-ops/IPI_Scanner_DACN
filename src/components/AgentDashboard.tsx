@@ -59,13 +59,13 @@ export function AgentDashboard() {
   const vi = locale === 'vi';
   const projectId = useProjects(state => state.activeId) ?? '';
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
-  const [picked, setPicked] = useState<string | null>(null);
   const now = useNow(session.running);
   const { files, byFile } = session;
   const runs = useMemo(() => Object.fromEntries(files.map(file => [file, byFile[file]?.run])), [files, byFile]);
   const summary = totals(files, runs, locale);
   const activeFile = session.running ? files.find(file => !byFile[file]?.run) : undefined;
   const firstBlocked = files.find(file => byFile[file]?.run && runVerdict(byFile[file].run!, locale) === 'block');
+  const picked = session.focus;
   const focus = (picked && files.includes(picked) ? picked : activeFile ?? firstBlocked ?? files[0]) ?? null;
   const focusState = focus ? byFile[focus] : undefined;
 
@@ -130,7 +130,7 @@ export function AgentDashboard() {
         const spots = run ? suspiciousSpots(run, state?.positions, locale) : [];
         const notes = run ? reviewNotes(run, locale) : [];
         return <li key={file} className={`agent-file file-${verdict} ${file === focus ? 'is-focus' : ''}`}>
-          <button type="button" className="agent-file-row" aria-expanded={open} onClick={() => setPicked(file)}>
+          <button type="button" className="agent-file-row" aria-expanded={open} onClick={() => useAgent.getState().setFocus(projectId, file)}>
             <span className={`agent-pill pill-${verdict}`}>{VERDICT_TEXT[verdict][vi ? 0 : 1]}</span>
             <strong title={file}>{baseName(file)}</strong>
             <small>{run ? formatDuration(run.ms, locale) : ''}</small>

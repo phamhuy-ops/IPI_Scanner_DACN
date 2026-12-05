@@ -1,7 +1,7 @@
 import { AnimatePresence } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { IpiAgentForm } from './components/IpiAgentForm';
-import { AgentDashboard } from './components/AgentDashboard';
+import { AgentShell } from './components/shell/AgentShell';
 import { IpiAgentPanel } from './components/IpiAgentPanel';
 import { ModelSettings } from './components/ModelSettings';
 import { ThemeReveal } from './components/ThemeReveal';
@@ -45,6 +45,39 @@ function App() {
     if (pendingTheme) setThemeMode(pendingTheme);
   };
 
+  const actions = (
+    <div className="header-actions">
+      <div className="status-indicator" title={connectionLabel}>
+        <div className={`status-dot ${ipiRunning || agentRunning ? 'active' : !ollamaStatus.checked ? 'unchecked' : ollamaStatus.available ? 'connected' : 'unavailable'}`} />
+        <span>{ipiRunning || agentRunning ? t(locale, 'header.scanRunning') : connectionLabel}</span>
+      </div>
+      <div className="header-actions-divider" />
+      <div className="locale-toggle" role="group" aria-label={t(locale, 'header.language')}>
+        {(['en', 'vi'] as AppLocale[]).map((option) => (
+          <button
+            key={option}
+            type="button"
+            className={`locale-toggle-btn ${locale === option ? 'active' : ''}`}
+            onClick={() => setLocale(option)}
+            aria-pressed={locale === option}
+          >
+            {t(locale, option === 'en' ? 'header.localeEn' : 'header.localeVi')}
+          </button>
+        ))}
+      </div>
+      <button className="btn-header" onClick={requestThemeChange} disabled={Boolean(pendingTheme)} title={t(locale, 'header.theme')}>
+        {themeMode === 'dark' ? t(locale, 'header.themeLight') : t(locale, 'header.themeDark')}
+      </button>
+      <button type="button" className="btn-header settings-trigger" onClick={() => setSettingsOpen(true)} aria-label={locale === 'vi' ? 'Cài đặt' : 'Settings'} title={locale === 'vi' ? 'Cài đặt' : 'Settings'} aria-haspopup="dialog" aria-expanded={settingsOpen}>
+        <span aria-hidden="true">⚙</span>
+      </button>
+      {window.owaspWorkbench?.controlWindow && <div className="window-controls">
+        <button type="button" className="btn-header" onClick={() => void window.owaspWorkbench?.controlWindow?.('minimize')} aria-label={locale === 'vi' ? 'Thu xuống taskbar' : 'Minimize'}>−</button>
+        <button type="button" className="btn-header window-close" onClick={() => void window.owaspWorkbench?.controlWindow?.('close')} aria-label={locale === 'vi' ? 'Đóng cửa sổ' : 'Close window'}>×</button>
+      </div>}
+    </div>
+  );
+
   return (
     <div
       className="app-shell"
@@ -65,6 +98,7 @@ function App() {
           />
         )}
       </AnimatePresence>
+      {scanMode === 'agent' ? <AgentShell actions={actions} /> : <>
       <header className="app-header">
         <div className="app-logo">
           <img className="logo-icon" src="./app-icon.png" alt="" aria-hidden="true" />
@@ -75,39 +109,8 @@ function App() {
         </div>
         <div className="header-divider" />
         <div className="header-gap" />
-        <div className="header-actions">
-          <div className="status-indicator" title={connectionLabel}>
-            <div className={`status-dot ${ipiRunning || agentRunning ? 'active' : !ollamaStatus.checked ? 'unchecked' : ollamaStatus.available ? 'connected' : 'unavailable'}`} />
-            <span>{ipiRunning || agentRunning ? t(locale, 'header.scanRunning') : connectionLabel}</span>
-          </div>
-          <div className="header-actions-divider" />
-          <div className="locale-toggle" role="group" aria-label={t(locale, 'header.language')}>
-            {(['en', 'vi'] as AppLocale[]).map((option) => (
-              <button
-                key={option}
-                type="button"
-                className={`locale-toggle-btn ${locale === option ? 'active' : ''}`}
-                onClick={() => setLocale(option)}
-                aria-pressed={locale === option}
-              >
-                {t(locale, option === 'en' ? 'header.localeEn' : 'header.localeVi')}
-              </button>
-            ))}
-          </div>
-          <button className="btn-header" onClick={requestThemeChange} disabled={Boolean(pendingTheme)} title={t(locale, 'header.theme')}>
-            {themeMode === 'dark' ? t(locale, 'header.themeLight') : t(locale, 'header.themeDark')}
-          </button>
-          <button type="button" className="btn-header settings-trigger" onClick={() => setSettingsOpen(true)} aria-label={locale === 'vi' ? 'Cài đặt' : 'Settings'} title={locale === 'vi' ? 'Cài đặt' : 'Settings'} aria-haspopup="dialog" aria-expanded={settingsOpen}>
-            <span aria-hidden="true">⚙</span>
-          </button>
-          {window.owaspWorkbench?.controlWindow && <div className="window-controls">
-            <button type="button" className="btn-header" onClick={() => void window.owaspWorkbench?.controlWindow?.('minimize')} aria-label={locale === 'vi' ? 'Thu xuống taskbar' : 'Minimize'}>−</button>
-            <button type="button" className="btn-header window-close" onClick={() => void window.owaspWorkbench?.controlWindow?.('close')} aria-label={locale === 'vi' ? 'Đóng cửa sổ' : 'Close window'}>×</button>
-          </div>}
-        </div>
+        {actions}
       </header>
-
-      <ModelSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
       <div className="project-layout">
         <aside className="workspace-sidebar" aria-label={locale === 'vi' ? 'Project và tài liệu đầu vào' : 'Projects and input documents'}>
@@ -122,7 +125,7 @@ function App() {
           {activeProject ? (
             <div key={activeProject} className="workspace workspace-scan-v2">
               <div className="right-panel scan-results-panel">
-                {scanMode === 'agent' ? <AgentDashboard /> : <IpiAgentPanel />}
+                <IpiAgentPanel />
               </div>
             </div>
           ) : (
@@ -133,6 +136,8 @@ function App() {
           )}
         </main>
       </div>
+      </>}
+      <ModelSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>
   );
 }

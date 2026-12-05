@@ -148,3 +148,9 @@ export function formatDuration(ms: number, locale: AppLocale): string {
   const minutes = Math.floor(seconds / 60), rest = seconds % 60;
   return isVi(locale) ? `${minutes} phút${rest ? ` ${rest} giây` : ''}` : `${minutes}m${rest ? ` ${rest}s` : ''}`;
 }
+
+/** Lời chào theo giờ trong ngày (0-23). */
+export function greeting(hour: number, vi: boolean): string {
+  if (vi) return hour >= 5 && hour < 11 ? 'Chào buổi sáng' : hour >= 11 && hour < 13 ? 'Chào buổi trưa' : hour >= 13 && hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+  return hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 18 ? 'Good afternoon' : 'Good evening';
+}

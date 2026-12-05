@@ -1,10 +1,12 @@
 const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
+const os = require('os');
 const fs = require('fs/promises');
 const { spawn } = require('child_process');
 const { runIpiDocScan, SUPPORTED_DOC_EXTENSIONS } = require('../engine/scanner/ipi-doc-scan');
 const { runAgentScan } = require('../engine/agent/agent-scan');
 const { locateEvidence } = require('./agent-locate');
+const DEMO_SAMPLES = require('./demo-samples');
 const { DOCUMENT_COLLECTION_CONFIG } = require('../engine/config/document-scan-config');
 
 const OLLAMA_TAGS_URL = 'http://127.0.0.1:11434/api/tags';
@@ -216,11 +218,20 @@ ipcMain.handle('ipi:agentScan', async (event, payload) => {
   const abortController = new AbortController();
   currentScanAbort = abortController;
   const send = (channel, data) => { try { event.sender.send(channel, data); } catch {} };
+  let tempDir = null;
   try {
     const folderPath = String(payload?.folderPath || '');
-    const filePaths = folderPath
-      ? await collectDocumentFiles(folderPath, abortController.signal)
-      : (Array.isArray(payload?.filePaths) ? payload.filePaths.map(String) : []).filter(file => SUPPORTED_DOC_EXTENSIONS.has(path.extname(file).toLowerCase()));
+    // Văn bản dán và tài liệu mẫu được ghi ra thư mục tạm rồi quét như tệp thường; xóa khi xong.
+    const inline = payload?.demo ? DEMO_SAMPLES : (typeof payload?.text === 'string' && payload.text.trim() ? { 'van-ban-dan.txt': payload.text.slice(0, 200_000) } : null);
+    if (inline) {
+      tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-agent-'));
+      for (const [name, content] of Object.entries(inline)) await fs.writeFile(path.join(tempDir, name), content, 'utf8');
+    }
+    const filePaths = inline
+      ? Object.keys(inline).map(name => path.join(tempDir, name))
+      : folderPath
+        ? await collectDocumentFiles(folderPath, abortController.signal)
+        : (Array.isArray(payload?.filePaths) ? payload.filePaths.map(String) : []).filter(file => SUPPORTED_DOC_EXTENSIONS.has(path.extname(file).toLowerCase()));
     if (!filePaths.length) throw new Error('No supported documents to scan.');
     await ensureOllamaReady();
     send('agent:files', filePaths);
@@ -233,6 +244,7 @@ ipcMain.handle('ipi:agentScan', async (event, payload) => {
   } catch (error) {
     return { ok: false, error: error?.message || 'Agent scan failed.' };
   } finally {
+    if (tempDir) await fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
     if (currentScanAbort === abortController) currentScanAbort = null;
   }
 });
