@@ -255,7 +255,7 @@ declare global {
       pickFolder: () => Promise<{ ok: boolean; folderPath?: string; folderFileCount?: number | null }>;
       getPathForFile: (file: File) => string;
       pickFiles: () => Promise<{ ok: boolean; filePaths: string[] }>;
-      agentScan?: (target: { filePaths?: string[]; folderPath?: string }) => Promise<{ ok: boolean; rows?: AgentRun[]; cancelled?: boolean; error?: string }>;
+      agentScan?: (target: { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean }) => Promise<{ ok: boolean; rows?: AgentRun[]; cancelled?: boolean; error?: string }>;
       onAgentEvent?: (callback: (channel: 'agent:files' | 'agent:step' | 'agent:file', data: unknown) => void) => () => void;
       stopScan: () => Promise<{ ok: boolean; error?: string }>;
       checkOllama: () => Promise<{ ok: boolean; models?: string[]; error?: string }>;

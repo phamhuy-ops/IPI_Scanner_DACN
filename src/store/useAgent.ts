@@ -3,17 +3,21 @@ import type { AgentPosition, AgentRun, AgentStep } from '../types';
 
 export interface AgentFileState { steps: AgentStep[]; run?: AgentRun; positions?: AgentPosition[]; doneAt?: number }
 export interface AgentSession {
-  files: string[]; byFile: Record<string, AgentFileState>; running: boolean; error: string; startedAt: number | null; finishedAt: number | null; cancelled: boolean;
+  files: string[]; byFile: Record<string, AgentFileState>; focus: string | null; running: boolean; error: string; startedAt: number | null; finishedAt: number | null; cancelled: boolean;
 }
 
-export const EMPTY_SESSION: AgentSession = { files: [], byFile: {}, running: false, error: '', startedAt: null, finishedAt: null, cancelled: false };
+export const EMPTY_SESSION: AgentSession = { files: [], byFile: {}, focus: null, running: false, error: '', startedAt: null, finishedAt: null, cancelled: false };
 
 interface AgentState {
   /** Phiên quét theo project (chỉ trong bộ nhớ, chưa lưu qua lần mở lại ứng dụng). */
   sessions: Record<string, AgentSession>;
   /** Project đang có lượt quét chạy; sự kiện từ tiến trình chính không mang tên project nên gán vào đây. */
   runningProject: string | null;
-  start: (projectId: string, target: { filePaths?: string[]; folderPath?: string }) => Promise<void>;
+  start: (projectId: string, target: { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean }) => Promise<void>;
+  /** Xóa phiên của project để bắt đầu lượt mới (không làm khi đang quét). */
+  reset: (projectId: string) => void;
+  /** Chọn tài liệu để xem chi tiết (dùng chung giữa danh sách gần đây và bảng kết quả). */
+  setFocus: (projectId: string, file: string | null) => void;
   applyEvent: (channel: 'agent:files' | 'agent:step' | 'agent:file', data: unknown) => void;
 }
 
@@ -37,6 +41,8 @@ export const useAgent = create<AgentState>((set, get) => ({
       set({ runningProject: null });
     }
   },
+  reset: projectId => { if (get().runningProject !== projectId) set(state => update(state, projectId, () => EMPTY_SESSION)); },
+  setFocus: (projectId, file) => set(state => update(state, projectId, session => ({ ...session, focus: file }))),
   applyEvent: (channel, data) => {
     const projectId = get().runningProject;
     if (!projectId) return;

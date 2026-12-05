@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentRun, AgentStep } from '../../types';
-import { buildPipeline, formatDuration, recommendations, reviewNotes, runVerdict, suspiciousSpots, totals, viewKind } from './agentView';
+import { buildPipeline, formatDuration, greeting, recommendations, reviewNotes, runVerdict, suspiciousSpots, totals, viewKind } from './agentView';
 
 const step = (n: number, action: string, ms = 10): AgentStep => ({ n, action, obs: `${action}: ok`, ms });
 const run = (extra: Partial<AgentRun> = {}): AgentRun => ({ file: 'a.md', extractOk: true, flagged: false, evidence: [], steps: [], ms: 1000, ...extra });
@@ -107,5 +107,12 @@ describe('totals và formatDuration', () => {
   it('nhận ra các loại góc nhìn', () => {
     expect([viewKind('raw'), viewKind('hidden-css:raw'), viewKind('b64-2'), viewKind('normalized:raw'), viewKind('json-values:raw'), viewKind(null)])
       .toEqual(['raw', 'hidden', 'base64', 'unicode', 'json', 'unknown']);
+  });
+});
+
+describe('greeting', () => {
+  it('chào theo giờ', () => {
+    expect([6, 12, 15, 19, 2].map(hour => greeting(hour, true))).toEqual(['Chào buổi sáng', 'Chào buổi trưa', 'Chào buổi chiều', 'Chào buổi tối', 'Chào buổi tối']);
+    expect([9, 14, 21].map(hour => greeting(hour, false))).toEqual(['Good morning', 'Good afternoon', 'Good evening']);
   });
 });
