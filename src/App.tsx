@@ -78,8 +78,8 @@ function App() {
         <span aria-hidden="true">⚙</span>
       </button>}
       {window.owaspWorkbench?.controlWindow && <div className="window-controls">
-        <button type="button" className="btn-header" onClick={() => void window.owaspWorkbench?.controlWindow?.('minimize')} aria-label={locale === 'vi' ? 'Thu xuống taskbar' : 'Minimize'}>−</button>
-        <button type="button" className="btn-header window-close" onClick={() => void window.owaspWorkbench?.controlWindow?.('close')} aria-label={locale === 'vi' ? 'Đóng cửa sổ' : 'Close window'}>×</button>
+        <button type="button" className="btn-header" onClick={() => void window.owaspWorkbench?.controlWindow?.('minimize')} aria-label={locale === 'vi' ? 'Thu xuống taskbar' : 'Minimize'}>{compact ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14" /></svg> : '−'}</button>
+        <button type="button" className="btn-header window-close" onClick={() => void window.owaspWorkbench?.controlWindow?.('close')} aria-label={locale === 'vi' ? 'Đóng cửa sổ' : 'Close window'}>{compact ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg> : '×'}</button>
       </div>}
     </div>
   );
