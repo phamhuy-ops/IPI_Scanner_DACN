@@ -77,10 +77,10 @@ export function AgentHome() {
 
   const status = !ollama.checked ? (vi ? 'Đang kiểm tra Ollama' : 'Checking Ollama') : ollama.available ? (vi ? 'Ollama đang chạy' : 'Ollama is running') : (vi ? 'Ollama không khả dụng' : 'Ollama unavailable');
   const cards: Array<[string, string, string, string, () => void]> = [
-    [ICONS.file, vi ? 'Điều tra 1 tài liệu' : 'Investigate one document', vi ? 'Kiểm tra PDF, Word, HTML, Markdown… trước khi đưa cho AI tóm tắt.' : 'Check PDF, Word, HTML or Markdown before an AI summarises it.', 'pick-file', () => void pick('files')],
-    [ICONS.folder, vi ? 'Điều tra cả thư mục' : 'Investigate a folder', vi ? 'Chọn thư mục dự án để rà soát hàng loạt tệp cùng lúc.' : 'Pick a project folder to check many files at once.', 'pick-folder', () => void pick('folder')],
-    [ICONS.paste, vi ? 'Kiểm tra văn bản sao chép' : 'Check copied text', vi ? 'Dán nội dung email hoặc trang web để tìm chỉ dẫn ẩn.' : 'Paste an email or web page to look for hidden instructions.', 'paste', () => box.current?.focus()],
-    [ICONS.shield, vi ? 'Thử với mẫu có lệnh ẩn' : 'Try a sample with hidden commands', vi ? 'Xem agent phát hiện văn bản ẩn, chuỗi Base64 và câu trích dẫn vô hại.' : 'See the agent catch hidden text and Base64, and spare a harmless quotation.', 'demo', () => begin({ demo: true })],
+    [ICONS.file, vi ? 'Điều tra 1 tài liệu' : 'Investigate one document', vi ? 'Chọn một tệp để kiểm tra.' : 'Pick one file to check.', 'pick-file', () => void pick('files')],
+    [ICONS.folder, vi ? 'Điều tra cả thư mục' : 'Investigate a folder', vi ? 'Kiểm tra nhiều tệp cùng lúc.' : 'Check many files at once.', 'pick-folder', () => void pick('folder')],
+    [ICONS.paste, vi ? 'Kiểm tra văn bản sao chép' : 'Check copied text', vi ? 'Dán nội dung để tìm chỉ dẫn ẩn.' : 'Paste text to find hidden instructions.', 'paste', () => box.current?.focus()],
+    [ICONS.shield, vi ? 'Thử với mẫu có lệnh ẩn' : 'Try a sample with hidden commands', vi ? 'Xem agent chạy trên tài liệu mẫu.' : 'See the agent run on sample documents.', 'demo', () => begin({ demo: true })],
   ];
 
   return <section className={`shell-home ${dragging ? 'is-dragging' : ''}`} aria-label={vi ? 'Quét tài liệu' : 'Scan documents'}

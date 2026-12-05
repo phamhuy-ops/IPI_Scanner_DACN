@@ -5,7 +5,9 @@
   --sh-accent: #ffb68a; --sh-accent-soft: #743501; --sh-on-accent-soft: #faa066; --sh-safe: #58c89a; --sh-warn: #e9ad53; --sh-error: #ffb4ab;
   --sh-main-bg: linear-gradient(135deg, #20170f 0%, #131413 55%, #1d140d 100%);
   display: flex; flex-direction: column; height: 100dvh; background: var(--sh-surface); color: var(--sh-on);
+  font-family: "Instrument Sans", "Be Vietnam Pro", "Segoe UI", sans-serif;
 }
+.shell-home h1, .shell-results h3, .agent-card-head h3, .shell-brand strong { font-family: "Red Hat Text", "Be Vietnam Pro", "Segoe UI", sans-serif; }
 body.theme-light .agent-shell {
   --sh-surface: #fbf9f7; --sh-low: #f5f3f1; --sh-container: #efedec; --sh-high: #eae8e6; --sh-card: #ffffff;
   --sh-on: #1b1c1b; --sh-var: #4a4640; --sh-outline: #ccc5bd; --sh-primary: #1c1b1a; --sh-on-primary: #ffffff;
@@ -25,7 +27,17 @@ body.theme-light .agent-shell {
 .shell-tabs button { padding: 3px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--sh-var); font-size: 13px; font-weight: 500; cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
 .shell-tabs button:hover { color: var(--sh-on); }
 .shell-tabs button.active { background: var(--sh-card); color: var(--sh-on); box-shadow: 0 1px 3px #0002; }
-.shell-titlebar .header-actions { padding-right: 16px; }
+/* Phần bên phải của thanh tiêu đề: bỏ viền hộp, dùng nút tròn và viên thuốc cho cùng ngôn ngữ thiết kế */
+.shell-titlebar .header-actions { gap: 6px; padding-right: 14px; }
+.shell-titlebar .header-actions-divider { display: none; }
+.shell-titlebar .status-indicator { padding: 0 10px; border: 0; background: transparent; color: var(--sh-var); font-size: 12px; font-weight: 500; }
+.shell-titlebar .locale-toggle { padding: 2px; border: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); border-radius: 999px; background: var(--sh-container); }
+.shell-titlebar .locale-toggle-btn { padding: 3px 11px; border: 0; border-radius: 999px; background: transparent; color: var(--sh-var); font-size: 11px; font-weight: 600; }
+.shell-titlebar .locale-toggle-btn.active { background: var(--sh-card); color: var(--sh-on); box-shadow: 0 1px 3px #0002; }
+.shell-titlebar .btn-header { display: grid; place-items: center; width: 32px; min-height: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); font-size: 16px; line-height: 1; }
+.shell-titlebar .btn-header:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
+.shell-titlebar .window-controls { display: flex; gap: 2px; margin-left: 6px; padding-left: 8px; border-left: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); }
+.shell-titlebar .window-close:hover:not(:disabled) { background: var(--sh-error); color: #fff; }
 
 .shell-body { flex: 1 1 auto; min-height: 0; display: flex; }
 .shell-sidebar { flex: 0 0 260px; display: flex; flex-direction: column; gap: 14px; padding: 16px 12px; overflow-y: auto; border-right: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); background: var(--sh-surface); }

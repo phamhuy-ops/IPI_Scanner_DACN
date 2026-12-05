@@ -45,8 +45,8 @@ function App() {
     if (pendingTheme) setThemeMode(pendingTheme);
   };
 
-  const actions = (
-    <div className="header-actions">
+  const renderActions = (compact: boolean) => (
+    <div className={`header-actions ${compact ? 'header-actions-compact' : ''}`}>
       <div className="status-indicator" title={connectionLabel}>
         <div className={`status-dot ${ipiRunning || agentRunning ? 'active' : !ollamaStatus.checked ? 'unchecked' : ollamaStatus.available ? 'connected' : 'unavailable'}`} />
         <span>{ipiRunning || agentRunning ? t(locale, 'header.scanRunning') : connectionLabel}</span>
@@ -65,8 +65,8 @@ function App() {
           </button>
         ))}
       </div>
-      <button className="btn-header" onClick={requestThemeChange} disabled={Boolean(pendingTheme)} title={t(locale, 'header.theme')}>
-        {themeMode === 'dark' ? t(locale, 'header.themeLight') : t(locale, 'header.themeDark')}
+      <button className="btn-header" onClick={requestThemeChange} disabled={Boolean(pendingTheme)} title={t(locale, 'header.theme')} aria-label={t(locale, 'header.theme')}>
+        {compact ? <span aria-hidden="true">{themeMode === 'dark' ? '☀' : '☾'}</span> : themeMode === 'dark' ? t(locale, 'header.themeLight') : t(locale, 'header.themeDark')}
       </button>
       <button type="button" className="btn-header settings-trigger" onClick={() => setSettingsOpen(true)} aria-label={locale === 'vi' ? 'Cài đặt' : 'Settings'} title={locale === 'vi' ? 'Cài đặt' : 'Settings'} aria-haspopup="dialog" aria-expanded={settingsOpen}>
         <span aria-hidden="true">⚙</span>
@@ -98,7 +98,7 @@ function App() {
           />
         )}
       </AnimatePresence>
-      {scanMode === 'agent' ? <AgentShell actions={actions} /> : <>
+      {scanMode === 'agent' ? <AgentShell actions={renderActions(true)} /> : <>
       <header className="app-header">
         <div className="app-logo">
           <img className="logo-icon" src="./app-icon.png" alt="" aria-hidden="true" />
@@ -109,7 +109,7 @@ function App() {
         </div>
         <div className="header-divider" />
         <div className="header-gap" />
-        {actions}
+        {renderActions(false)}
       </header>
 
       <div className="project-layout">
