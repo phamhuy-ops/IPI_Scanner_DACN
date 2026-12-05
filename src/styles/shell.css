@@ -5,9 +5,10 @@
   --sh-accent: #ffb68a; --sh-accent-soft: #743501; --sh-on-accent-soft: #faa066; --sh-safe: #58c89a; --sh-warn: #e9ad53; --sh-error: #ffb4ab;
   --sh-main-bg: linear-gradient(135deg, #20170f 0%, #131413 55%, #1d140d 100%);
   display: flex; flex-direction: column; height: 100dvh; background: var(--sh-surface); color: var(--sh-on);
-  font-family: "Instrument Sans", "Be Vietnam Pro", "Segoe UI", sans-serif;
+  font-family: "Be Vietnam Pro", "Segoe UI", sans-serif;
 }
-.shell-home h1, .shell-results h3, .agent-card-head h3, .shell-brand strong { font-family: "Red Hat Text", "Be Vietnam Pro", "Segoe UI", sans-serif; }
+/* Tiêu đề lớn dùng phông serif (có bộ ký tự tiếng Việt đầy đủ); nội dung giữ Be Vietnam Pro */
+.shell-home h1 { font-family: "Source Serif 4", "Be Vietnam Pro", Georgia, serif; font-weight: 500; letter-spacing: -.5px; }
 body.theme-light .agent-shell {
   --sh-surface: #fbf9f7; --sh-low: #f5f3f1; --sh-container: #efedec; --sh-high: #eae8e6; --sh-card: #ffffff;
   --sh-on: #1b1c1b; --sh-var: #4a4640; --sh-outline: #ccc5bd; --sh-primary: #1c1b1a; --sh-on-primary: #ffffff;
