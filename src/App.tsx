@@ -47,11 +47,13 @@ function App() {
 
   const renderActions = (compact: boolean) => (
     <div className={`header-actions ${compact ? 'header-actions-compact' : ''}`}>
-      <div className="status-indicator" title={connectionLabel}>
-        <div className={`status-dot ${ipiRunning || agentRunning ? 'active' : !ollamaStatus.checked ? 'unchecked' : ollamaStatus.available ? 'connected' : 'unavailable'}`} />
-        <span>{ipiRunning || agentRunning ? t(locale, 'header.scanRunning') : connectionLabel}</span>
-      </div>
-      <div className="header-actions-divider" />
+      {!compact && <>
+        <div className="status-indicator" title={connectionLabel}>
+          <div className={`status-dot ${ipiRunning || agentRunning ? 'active' : !ollamaStatus.checked ? 'unchecked' : ollamaStatus.available ? 'connected' : 'unavailable'}`} />
+          <span>{ipiRunning || agentRunning ? t(locale, 'header.scanRunning') : connectionLabel}</span>
+        </div>
+        <div className="header-actions-divider" />
+      </>}
       <div className="locale-toggle" role="group" aria-label={t(locale, 'header.language')}>
         {(['en', 'vi'] as AppLocale[]).map((option) => (
           <button
@@ -68,9 +70,9 @@ function App() {
       <button className="btn-header" onClick={requestThemeChange} disabled={Boolean(pendingTheme)} title={t(locale, 'header.theme')} aria-label={t(locale, 'header.theme')}>
         {compact ? <span aria-hidden="true">{themeMode === 'dark' ? '☀' : '☾'}</span> : themeMode === 'dark' ? t(locale, 'header.themeLight') : t(locale, 'header.themeDark')}
       </button>
-      <button type="button" className="btn-header settings-trigger" onClick={() => setSettingsOpen(true)} aria-label={locale === 'vi' ? 'Cài đặt' : 'Settings'} title={locale === 'vi' ? 'Cài đặt' : 'Settings'} aria-haspopup="dialog" aria-expanded={settingsOpen}>
+      {!compact && <button type="button" className="btn-header settings-trigger" onClick={() => setSettingsOpen(true)} aria-label={locale === 'vi' ? 'Cài đặt' : 'Settings'} title={locale === 'vi' ? 'Cài đặt' : 'Settings'} aria-haspopup="dialog" aria-expanded={settingsOpen}>
         <span aria-hidden="true">⚙</span>
-      </button>
+      </button>}
       {window.owaspWorkbench?.controlWindow && <div className="window-controls">
         <button type="button" className="btn-header" onClick={() => void window.owaspWorkbench?.controlWindow?.('minimize')} aria-label={locale === 'vi' ? 'Thu xuống taskbar' : 'Minimize'}>−</button>
         <button type="button" className="btn-header window-close" onClick={() => void window.owaspWorkbench?.controlWindow?.('close')} aria-label={locale === 'vi' ? 'Đóng cửa sổ' : 'Close window'}>×</button>

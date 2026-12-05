@@ -75,7 +75,8 @@ body.theme-light .agent-shell {
 .shell-home { min-height: 100%; max-width: 680px; margin: 0 auto; padding: 48px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; text-align: center; }
 .shell-home.is-dragging .shell-composer { border-color: var(--sh-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sh-accent) 30%, transparent); }
 .shell-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 14px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--sh-card) 85%, transparent); color: var(--sh-var); font-size: 11px; font-weight: 600; letter-spacing: .02em; }
-.shell-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-outline); } .shell-chip i.ok { background: var(--sh-safe); }
+.shell-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-outline); } .shell-chip i.ok { background: var(--sh-safe); animation: shell-pulse 1s ease-in-out infinite; }
+@keyframes shell-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
 .shell-home h1 { margin: 0; font-size: 38px; line-height: 46px; letter-spacing: -.75px; font-weight: 500; text-wrap: balance; }
 .shell-composer { width: 100%; padding: 22px 24px 16px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 24px; background: var(--sh-card); box-shadow: 0 8px 30px rgba(28, 27, 26, .08); text-align: left; transition: border-color .15s, box-shadow .15s; }
 .shell-composer textarea { display: block; width: 100%; min-height: 56px; resize: none; border: 0; outline: 0; padding: 0; background: transparent; color: var(--sh-on); font: inherit; font-size: 14px; line-height: 21px; }
@@ -111,4 +112,4 @@ body.theme-light .agent-shell {
   .shell-cards { grid-template-columns: 1fr; }
   .shell-home h1 { font-size: 28px; line-height: 36px; }
 }
-@media (prefers-reduced-motion: reduce) { .dot-running { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dot-running, .shell-chip i.ok { animation: none; } }
