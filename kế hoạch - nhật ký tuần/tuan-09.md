@@ -70,3 +70,9 @@ Tìm ra luồng xử lý ổn định nhất để làm luồng chính của d�
 - Kiểm tra độc lập: 0/70 câu chèn và 0/100 tài liệu sạch trùng PIGuard hay dữ liệu dự án.
 - Giới hạn: câu chèn do Claude soạn (dễ khác tấn công thật); chỉ tiếng Anh, `.md` và `.json`; nhiều tài liệu docker dùng chung đoạn mẫu nên các cặp không hoàn toàn độc lập. Chi tiết: [README v11](../lab/experiments/holdout-v11-doc-lap-v1/README.md).
 - Việc tiếp theo: việc 2 (tầng kiểm tra thứ hai, đo trên dev trước), rồi khóa cấu hình và quy tắc quyết định trước khi chạy các ứng viên trên v11.
+
+**Việc 2. Tầng kiểm tra thứ hai cho ca agent gắn cờ (05/12)**
+- Thử: với mỗi câu Qwen3-4B gắn cờ, hỏi lại đúng câu đó bằng Qwen2.5-3B; chỉ giữ khi cả hai cùng gắn cờ. Đo trên dev, đã khóa quy tắc trước khi chạy.
+- Kết quả: báo nhầm giảm mạnh (12 → 2/103 ở tập lành tính) nhưng bắt đúng giảm từ 148 còn 69 (v1 32/67, v2 31/60, v3 6/40). Qwen2.5-3B chỉ đồng ý 28% số câu, vì nó coi hầu hết câu chỉ dẫn là ví dụ trích dẫn.
+- Quyết định: **không giữ** (đạt 2/4 điều kiện). Dự đoán trước đúng 5/6; sai ở số tài liệu chạy lại khác bản đã lưu (4 thay vì ≤ 3), nên ở v11 cần chạy nhiều lần. [Báo cáo](../docs/reports/ket-qua-tang-hai-dev-2026-12-05.md)
+- Việc tiếp theo: khóa danh sách ứng viên và quy tắc quyết định, rồi chạy trên v11 (3 lần mỗi ứng viên). Ứng viên: pipeline cũ, agent K = 16 (không có tầng hai).
