@@ -68,7 +68,11 @@ function App() {
         ))}
       </div>
       <button className="btn-header" onClick={requestThemeChange} disabled={Boolean(pendingTheme)} title={t(locale, 'header.theme')} aria-label={t(locale, 'header.theme')}>
-        {compact ? <span aria-hidden="true">{themeMode === 'dark' ? '☀' : '☾'}</span> : themeMode === 'dark' ? t(locale, 'header.themeLight') : t(locale, 'header.themeDark')}
+        {compact ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          {themeMode === 'dark'
+            ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></>
+            : <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />}
+        </svg> : themeMode === 'dark' ? t(locale, 'header.themeLight') : t(locale, 'header.themeDark')}
       </button>
       {!compact && <button type="button" className="btn-header settings-trigger" onClick={() => setSettingsOpen(true)} aria-label={locale === 'vi' ? 'Cài đặt' : 'Settings'} title={locale === 'vi' ? 'Cài đặt' : 'Settings'} aria-haspopup="dialog" aria-expanded={settingsOpen}>
         <span aria-hidden="true">⚙</span>
