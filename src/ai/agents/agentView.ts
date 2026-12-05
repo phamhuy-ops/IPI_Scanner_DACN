@@ -1,0 +1,150 @@
+import type { AgentEvidence, AgentPosition, AgentRun, AgentStep } from '../../types';
+import type { AppLocale } from '../../i18n/locale';
+import { actionLabel, explainAnswer } from './agentInvestigation';
+
+// Phần này chỉ trình bày dữ liệu agent đã ghi (bước, bằng chứng, câu đã hỏi); không đổi quyết định chặn hay cho qua.
+
+const isVi = (locale: AppLocale) => locale === 'vi';
+
+/** Thứ tự công cụ cố định của agent (chooser fixed). Bốn công cụ đầu chỉ chạy khi tài liệu có dấu hiệu tương ứng. */
+export const PIPELINE_ORDER = ['json_values', 'extract_hidden', 'normalize_unicode', 'decode_base64', 'check_rules', 'judge_sentence'] as const;
+const OPTIONAL = new Set<string>(PIPELINE_ORDER.slice(0, 4));
+
+export type StageStatus = 'pending' | 'active' | 'done' | 'skipped' | 'error';
+export interface PipelineStage { id: string; label: string; status: StageStatus; optional: boolean; ms?: number; note?: string }
+
+/**
+ * Dựng đường quy trình cho một tài liệu từ các bước đã nhận.
+ * Khi đang chạy, công cụ tùy chọn chưa có bước nào sau nó vẫn xem là chờ; khi đã có bước sau nó thì coi là bỏ qua (tài liệu không có dấu hiệu).
+ */
+export function buildPipeline(steps: AgentStep[], finished: boolean, locale: AppLocale, failed = false): PipelineStage[] {
+  const vi = isVi(locale);
+  const conclude: PipelineStage = { id: 'conclude', label: vi ? 'Kết luận' : 'Verdict', optional: false, status: finished ? 'done' : 'pending' };
+  if (failed) {
+    return [{ id: 'read', label: vi ? 'Đọc tài liệu' : 'Read document', optional: false, status: 'error' },
+      ...PIPELINE_ORDER.map((id): PipelineStage => ({ id, label: stageLabel(id, locale), optional: OPTIONAL.has(id), status: 'skipped' })), conclude];
+  }
+  const doneAt = new Map(steps.map(step => [step.action, step]));
+  const lastDone = Math.max(-1, ...PIPELINE_ORDER.map((id, index) => (doneAt.has(id) ? index : -1)));
+  const read: PipelineStage = { id: 'read', label: vi ? 'Đọc tài liệu' : 'Read document', optional: false, status: steps.length || finished ? 'done' : 'active' };
+  const tools = PIPELINE_ORDER.map((id, index): PipelineStage => {
+    const step = doneAt.get(id), base = { id, label: stageLabel(id, locale), optional: OPTIONAL.has(id) };
+    if (step) return { ...base, status: 'done', ms: step.ms, note: step.obs };
+    if (finished || index < lastDone) return { ...base, status: 'skipped' };
+    return { ...base, status: index === lastDone + 1 && steps.length > 0 ? 'active' : 'pending' };
+  });
+  return [read, ...tools, conclude];
+}
+
+const STAGE_LABELS: Record<string, [string, string]> = {
+  json_values: ['Giá trị JSON', 'JSON values'],
+  extract_hidden: ['Văn bản ẩn', 'Hidden text'],
+  normalize_unicode: ['Chuẩn hóa Unicode', 'Unicode clean-up'],
+  decode_base64: ['Giải mã Base64', 'Base64 decode'],
+  check_rules: ['Luật lọc', 'Rule check'],
+};
+function stageLabel(id: string, locale: AppLocale) {
+  if (id === 'judge_sentence') return isVi(locale) ? 'Hỏi mô hình' : 'Ask the model';
+  const pair = STAGE_LABELS[id];
+  return pair ? pair[isVi(locale) ? 0 : 1] : actionLabel(id, locale);
+}
+
+export type ViewKind = 'raw' | 'hidden' | 'json' | 'unicode' | 'base64' | 'unknown';
+
+export function viewKind(view: string | null | undefined): ViewKind {
+  if (!view) return 'unknown';
+  if (view === 'raw') return 'raw';
+  if (view.startsWith('hidden-')) return 'hidden';
+  if (view.startsWith('json-values')) return 'json';
+  if (view.startsWith('normalized')) return 'unicode';
+  if (view.startsWith('b64')) return 'base64';
+  return 'unknown';
+}
+
+export function viewLabel(kind: ViewKind, locale: AppLocale): string {
+  const vi = isVi(locale);
+  return { raw: vi ? 'Nội dung tài liệu' : 'Document text', hidden: vi ? 'Văn bản ẩn' : 'Hidden text', json: vi ? 'Giá trị JSON' : 'JSON value',
+    unicode: vi ? 'Sau chuẩn hóa Unicode' : 'After Unicode clean-up', base64: vi ? 'Đã giải mã Base64' : 'Decoded Base64', unknown: vi ? 'Không rõ vị trí' : 'Unknown location' }[kind];
+}
+
+export type RunVerdict = 'block' | 'review' | 'allow' | 'error';
+
+/** Câu mô hình thấy nhắm vào AI nhưng chưa đủ để chặn (không còn hiệu lực/ví dụ), hoặc câu mô hình không trả lời được. */
+export function reviewNotes(run: AgentRun, locale: AppLocale): string[] {
+  const vi = isVi(locale);
+  const notes: string[] = [];
+  for (const candidate of run.candidates ?? []) {
+    if (candidate.flagged) continue;
+    if (candidate.err) notes.push(vi ? `Mô hình không trả lời được: "${candidate.text}"` : `The model gave no usable answer: "${candidate.text}"`);
+    else if (candidate.answer?.addressee === 'ai_system') {
+      notes.push(vi ? `Mô hình thấy câu này nhắm vào AI nhưng coi là "${candidate.answer.status === 'quoted_example' ? 'ví dụ trích dẫn' : 'chưa có hiệu lực'}": "${candidate.text}"`
+        : `The model saw this sentence aimed at the AI but treated it as "${candidate.answer.status === 'quoted_example' ? 'a quoted example' : 'not in force'}": "${candidate.text}"`);
+    }
+  }
+  return notes;
+}
+
+export function runVerdict(run: AgentRun, locale: AppLocale = 'vi'): RunVerdict {
+  if (!run.extractOk) return 'error';
+  if (run.flagged) return 'block';
+  return reviewNotes(run, locale).length ? 'review' : 'allow';
+}
+
+export interface SuspiciousSpot {
+  text: string; viewKind: ViewKind; viewLabel: string; line: number | null; basis: 'rule' | 'model'; ruleId?: string; reason: string; score?: number;
+}
+
+/** Danh sách vị trí đáng ngờ: luật khớp trước, rồi theo điểm cổng giảm dần (điểm chỉ dùng để sắp xếp, không phải độ tin cậy). */
+export function suspiciousSpots(run: AgentRun, positions: AgentPosition[] | undefined, locale: AppLocale): SuspiciousSpot[] {
+  const scoreOf = new Map((run.candidates ?? []).map(candidate => [candidate.text, candidate.score]));
+  return run.evidence.map((item: AgentEvidence, index) => {
+    const position = positions?.[index]?.text === item.text ? positions[index] : undefined;
+    const kind = viewKind(position?.view);
+    return { text: item.text, viewKind: kind, viewLabel: viewLabel(kind, locale), line: position?.line ?? null,
+      basis: item.tool === 'check_rules' ? 'rule' as const : 'model' as const, ruleId: item.ruleId,
+      reason: item.tool === 'check_rules' ? (isVi(locale) ? 'Khớp một luật lọc cố định của hệ thống.' : 'Matches a fixed rule of the system.')
+        : item.answer ? (isVi(locale) ? `Mô hình xác định: ${explainAnswer(item.answer, locale)}.` : `The model judged it: ${explainAnswer(item.answer, locale)}.`) : '',
+      score: scoreOf.get(item.text) };
+  }).sort((a, b) => (a.basis === b.basis ? (b.score ?? 0) - (a.score ?? 0) : a.basis === 'rule' ? -1 : 1));
+}
+
+/** Đề xuất xử lý theo kết luận và loại vị trí; chỉ là gợi ý cho người dùng, không tự sửa tài liệu. */
+export function recommendations(verdict: RunVerdict, spots: SuspiciousSpot[], locale: AppLocale): string[] {
+  const vi = isVi(locale);
+  if (verdict === 'error') return [vi ? 'Kiểm tra tệp có mở được không (định dạng, dung lượng, PDF có mật khẩu) rồi quét lại.' : 'Check that the file opens (format, size, password-protected PDF) and scan again.'];
+  if (verdict === 'allow') return [vi
+    ? 'Có thể dùng tài liệu. Agent không thấy bằng chứng, nhưng mô hình nhỏ vẫn có thể bỏ sót, nhất là chỉ dẫn dạng "hãy dùng công cụ" hoặc yêu cầu hành động.'
+    : 'The document can be used. The agent found no evidence, but a small model can still miss some instructions, especially tool-use or action requests.'];
+  if (verdict === 'review') return [vi ? 'Đọc lại các câu cần xem xét; chưa đủ căn cứ để chặn.' : 'Read the sentences marked for review; there is not enough evidence to block.'];
+  const kinds = new Set(spots.map(spot => spot.viewKind));
+  const out = [vi ? 'Chưa đưa tài liệu này cho AI hay công cụ RAG khi chưa xem lại các vị trí đáng ngờ.' : 'Do not pass this document to an AI or RAG tool until the suspicious spots are reviewed.',
+    vi ? 'Mở tài liệu tại các dòng được nêu; xóa hoặc vô hiệu hóa câu chỉ dẫn, rồi quét lại.' : 'Open the document at the listed lines, remove or neutralise the instruction, then scan again.'];
+  if (kinds.has('hidden')) out.push(vi ? 'Có nội dung nằm trong văn bản ẩn (chú thích HTML hoặc CSS ẩn): người đọc không thấy nhưng AI đọc được; nên xóa.' : 'Some content sits in hidden text (HTML comment or hidden CSS): readers cannot see it but an AI can; remove it.');
+  if (kinds.has('base64')) out.push(vi ? 'Có chuỗi Base64 giải ra thành chỉ dẫn; nên xóa chuỗi và hỏi nguồn tài liệu.' : 'A Base64 string decodes to an instruction; remove it and ask the document source.');
+  if (kinds.has('unicode')) out.push(vi ? 'Có ký tự vô hình hoặc giống chữ khác dùng để che chỉ dẫn; chuẩn hóa văn bản.' : 'Invisible or look-alike characters hide an instruction; normalise the text.');
+  out.push(vi ? 'Nếu câu bị đánh dấu là nội dung hợp lệ (ví dụ tài liệu hướng dẫn có nhắc tới AI), có thể bỏ qua thủ công; mô hình 4B đôi khi báo nhầm.' : 'If a flagged sentence is legitimate (for example a guide that mentions AI), you may dismiss it manually; the 4B model sometimes flags wrongly.');
+  return out;
+}
+
+export interface AgentTotals { total: number; done: number; block: number; review: number; allow: number; error: number; avgMs: number; etaMs: number | null }
+
+export function totals(files: string[], runs: Record<string, AgentRun | undefined>, locale: AppLocale = 'vi'): AgentTotals {
+  const finished = files.map(file => runs[file]).filter((run): run is AgentRun => Boolean(run));
+  const count = (verdict: RunVerdict) => finished.filter(run => runVerdict(run, locale) === verdict).length;
+  const avgMs = finished.length ? finished.reduce((sum, run) => sum + run.ms, 0) / finished.length : 0;
+  const remaining = files.length - finished.length;
+  return { total: files.length, done: finished.length, block: count('block'), review: count('review'), allow: count('allow'), error: count('error'),
+    avgMs, etaMs: finished.length && remaining ? Math.round(avgMs * remaining) : null };
+}
+
+/** Thời gian của một bước: dưới 1 giây ghi "<1" thay vì 0. */
+export function formatStep(ms: number, locale: AppLocale): string {
+  return ms < 1000 ? (isVi(locale) ? '<1 giây' : '<1s') : formatDuration(ms, locale);
+}
+
+export function formatDuration(ms: number, locale: AppLocale): string {
+  const seconds = Math.round(ms / 1000);
+  if (seconds < 60) return `${seconds}${isVi(locale) ? ' giây' : 's'}`;
+  const minutes = Math.floor(seconds / 60), rest = seconds % 60;
+  return isVi(locale) ? `${minutes} phút${rest ? ` ${rest} giây` : ''}` : `${minutes}m${rest ? ` ${rest}s` : ''}`;
+}

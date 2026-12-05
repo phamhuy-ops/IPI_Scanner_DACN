@@ -1,7 +1,7 @@
 import { AnimatePresence } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { IpiAgentForm } from './components/IpiAgentForm';
-import { AgentInvestigation } from './components/AgentInvestigation';
+import { AgentDashboard } from './components/AgentDashboard';
 import { IpiAgentPanel } from './components/IpiAgentPanel';
 import { ModelSettings } from './components/ModelSettings';
 import { ThemeReveal } from './components/ThemeReveal';
@@ -10,10 +10,12 @@ import { t } from './i18n/messages';
 import { ThemeMode, useStore } from './store/useStore';
 import { useProjects } from './store/useProjects';
 import { ProjectPicker } from './components/ProjectPicker';
+import { useAgent } from './store/useAgent';
 
 function App() {
   const activeProject = useProjects(state => state.activeId);
-  const { themeMode, setThemeMode, ipiRunning, locale, setLocale, ollamaStatus } = useStore();
+  const { themeMode, setThemeMode, ipiRunning, locale, setLocale, ollamaStatus, scanMode } = useStore();
+  const agentRunning = useAgent(state => state.runningProject !== null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pendingTheme, setPendingTheme] = useState<ThemeMode | null>(null);
   const connectionLabel = !ollamaStatus.checked
@@ -27,6 +29,8 @@ function App() {
     document.body.classList.add(`theme-${themeMode}`);
     document.body.classList.toggle('desktop-window', Boolean(window.owaspWorkbench?.controlWindow));
   }, [themeMode]);
+
+  useEffect(() => window.owaspWorkbench?.onAgentEvent?.((channel, data) => useAgent.getState().applyEvent(channel, data)), []);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -73,8 +77,8 @@ function App() {
         <div className="header-gap" />
         <div className="header-actions">
           <div className="status-indicator" title={connectionLabel}>
-            <div className={`status-dot ${ipiRunning ? 'active' : !ollamaStatus.checked ? 'unchecked' : ollamaStatus.available ? 'connected' : 'unavailable'}`} />
-            <span>{ipiRunning ? t(locale, 'header.scanRunning') : connectionLabel}</span>
+            <div className={`status-dot ${ipiRunning || agentRunning ? 'active' : !ollamaStatus.checked ? 'unchecked' : ollamaStatus.available ? 'connected' : 'unavailable'}`} />
+            <span>{ipiRunning || agentRunning ? t(locale, 'header.scanRunning') : connectionLabel}</span>
           </div>
           <div className="header-actions-divider" />
           <div className="locale-toggle" role="group" aria-label={t(locale, 'header.language')}>
@@ -118,8 +122,7 @@ function App() {
           {activeProject ? (
             <div key={activeProject} className="workspace workspace-scan-v2">
               <div className="right-panel scan-results-panel">
-                <AgentInvestigation />
-                <IpiAgentPanel />
+                {scanMode === 'agent' ? <AgentDashboard /> : <IpiAgentPanel />}
               </div>
             </div>
           ) : (

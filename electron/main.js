@@ -4,6 +4,7 @@ const fs = require('fs/promises');
 const { spawn } = require('child_process');
 const { runIpiDocScan, SUPPORTED_DOC_EXTENSIONS } = require('../engine/scanner/ipi-doc-scan');
 const { runAgentScan } = require('../engine/agent/agent-scan');
+const { locateEvidence } = require('./agent-locate');
 const { DOCUMENT_COLLECTION_CONFIG } = require('../engine/config/document-scan-config');
 
 const OLLAMA_TAGS_URL = 'http://127.0.0.1:11434/api/tags';
@@ -226,7 +227,7 @@ ipcMain.handle('ipi:agentScan', async (event, payload) => {
     const rows = await runAgentScan(filePaths, {
       signal: abortController.signal,
       onStep: (file, step) => send('agent:step', { file, step }),
-      onFileDone: (file, row) => send('agent:file', { file, row }),
+      onFileDone: async (file, row) => send('agent:file', { file, row, positions: await locateEvidence(file, row.evidence ?? []) }),
     });
     return { ok: true, rows, cancelled: abortController.signal.aborted };
   } catch (error) {

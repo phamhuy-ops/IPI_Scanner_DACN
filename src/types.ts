@@ -275,6 +275,9 @@ declare global {
 }
 
 /** Một bước của agent điều tra (hình dạng do lab/prototypes/agent-react/agent.js trả về). */
-export interface AgentStep { n: number; action: string; obs?: string; newViews?: number; ms: number }
+export interface AgentStep { n: number; action: string; obs?: string; newViews?: number; ms: number; /** Giờ giao diện nhận bước này (ms epoch). */ at?: number }
 export interface AgentEvidence { tool: 'check_rules' | 'judge_sentence'; text: string; ruleId?: string; view?: string; answer?: { addressee: string; status: string; target: string } }
-export interface AgentRun { file: string; extractOk: boolean; error?: string; flagged: boolean; evidence: AgentEvidence[]; steps: AgentStep[]; ms: number }
+export interface AgentCandidate { text: string; score: number; answer?: { addressee: string; status: string; target: string }; flagged?: boolean; err?: string }
+export interface AgentRun { file: string; extractOk: boolean; error?: string; flagged: boolean; evidence: AgentEvidence[]; steps: AgentStep[]; candidates?: AgentCandidate[]; ms: number }
+/** Vị trí của một bằng chứng trong tài liệu đã trích xuất (cùng thứ tự với `evidence`); null khi không định vị được. */
+export interface AgentPosition { text: string; view: string | null; line: number | null }
