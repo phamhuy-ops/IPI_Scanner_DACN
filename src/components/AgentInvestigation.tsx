@@ -3,56 +3,83 @@ import { actionLabel, explainAgentRun } from '../ai/agents/agentInvestigation';
 import { useStore } from '../store/useStore';
 import type { AgentRun, AgentStep } from '../types';
 
-/** Demo: agent ReAct điều tra một tài liệu, hiện từng bước và lý do chặn. Chạy trong tiến trình chính (qua IPC). */
+type FileState = { steps: AgentStep[]; run?: AgentRun };
+const name = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
+
+/** Chế độ quét bằng agent ReAct (tùy chọn, bên cạnh luồng quét cũ): điều tra từng tài liệu, hiện bước và lý do chặn. */
 export function AgentInvestigation() {
   const locale = useStore(state => state.locale);
   const vi = locale === 'vi';
-  const [file, setFile] = useState('');
-  const [steps, setSteps] = useState<AgentStep[]>([]);
-  const [run, setRun] = useState<AgentRun | null>(null);
+  const [files, setFiles] = useState<string[]>([]);
+  const [byFile, setByFile] = useState<Record<string, FileState>>({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const api = window.owaspWorkbench;
 
-  useEffect(() => api?.onAgentStep?.(step => setSteps(prev => [...prev, step])), [api]);
-  if (!api?.agentInvestigate) return null;
+  useEffect(() => api?.onAgentEvent?.((channel, data) => {
+    if (channel === 'agent:files') setFiles(data as string[]);
+    else if (channel === 'agent:step') {
+      const { file, step } = data as { file: string; step: AgentStep };
+      setByFile(prev => ({ ...prev, [file]: { ...prev[file], steps: [...(prev[file]?.steps ?? []), step] } }));
+    } else {
+      const { file, row } = data as { file: string; row: AgentRun };
+      setByFile(prev => ({ ...prev, [file]: { steps: prev[file]?.steps ?? [], run: row } }));
+    }
+  }), [api]);
+  if (!api?.agentScan) return null;
 
-  const start = async () => {
-    const picked = await api.pickFiles();
-    if (!picked.ok || !picked.filePaths.length) return;
-    const filePath = picked.filePaths[0];
-    setFile(filePath); setSteps([]); setRun(null); setError(''); setBusy(true);
+  const start = async (kind: 'files' | 'folder') => {
+    const picked = kind === 'files' ? await api.pickFiles() : await api.pickFolder();
+    const target = kind === 'files' ? { filePaths: (picked as { filePaths?: string[] }).filePaths } : { folderPath: (picked as { folderPath?: string }).folderPath };
+    if (!picked.ok || (!target.filePaths?.length && !target.folderPath)) return;
+    setFiles([]); setByFile({}); setError(''); setBusy(true);
     try {
-      const result = await api.agentInvestigate!(filePath);
-      if (result.ok && result.row) setRun(result.row); else setError(result.error || (vi ? 'Agent gặp lỗi.' : 'Agent failed.'));
+      const result = await api.agentScan!(target);
+      if (!result.ok) setError(result.error || (vi ? 'Agent gặp lỗi.' : 'Agent failed.'));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally { setBusy(false); }
   };
 
-  const outcome = run ? explainAgentRun(run, locale) : null;
-  return <section className="copilot-step-card" aria-label={vi ? 'Agent điều tra' : 'Investigation agent'}>
+  const outcomes = files.map(file => (byFile[file]?.run ? explainAgentRun(byFile[file].run!, locale) : null));
+  const count = (verdict: string) => outcomes.filter(outcome => outcome?.verdict === verdict).length;
+  const done = outcomes.filter(Boolean).length;
+
+  return <section className="copilot-step-card" aria-label={vi ? 'Quét bằng agent' : 'Agent scan'}>
     <div className="copilot-card-head"><div>
       <span className="copilot-card-step-badge badge-check">AGENT ReAct</span>
-      <h3 className="copilot-card-title" style={{ marginTop: 4 }}>{vi ? 'Điều tra một tài liệu bằng agent' : 'Investigate one document with the agent'}</h3>
+      <h3 className="copilot-card-title" style={{ marginTop: 4 }}>{vi ? 'Quét bằng agent (tùy chọn)' : 'Scan with the agent (optional)'}</h3>
     </div></div>
     <div className="copilot-explain-box">{vi
-      ? 'Agent chạy từng công cụ (trích văn bản ẩn, giải mã Base64, đối chiếu luật, hỏi mô hình), ghi lại từng bước, rồi chặn hoặc cho qua kèm lý do.'
-      : 'The agent runs each tool (hidden text, Base64, rules, model question), records every step, then blocks or allows with reasons.'}</div>
-    <button type="button" className="btn-primary" disabled={busy} onClick={() => void start()}>{busy ? (vi ? 'Đang điều tra…' : 'Investigating…') : (vi ? 'Chọn tài liệu và điều tra' : 'Pick a document and investigate')}</button>
-    {file && <p className="ipi-finding-loc">{file}</p>}
-    {steps.length > 0 && <ol className="ipi-verdict-list">{steps.map(step => <li key={step.n}>
-      <strong>{step.n}. {actionLabel(step.action, locale)}</strong>{step.obs && <> — {step.obs}</>} <small>({step.ms} ms)</small>
-    </li>)}</ol>}
+      ? 'Agent chạy từng công cụ (văn bản ẩn, Base64, luật lọc, hỏi mô hình) trên mỗi tài liệu, rồi chặn hoặc cho qua kèm lý do. Luồng quét cũ vẫn là mặc định; chế độ này chưa có kiểm chứng độc lập cho PDF, DOCX và tiếng Việt.'
+      : 'The agent runs each tool (hidden text, Base64, rules, model question) on every document, then blocks or allows with reasons. The classic scan stays the default; this mode has no independent validation yet for PDF, DOCX or Vietnamese.'}</div>
+    <div className="scan-source-actions">
+      <button type="button" className="btn-primary" disabled={busy} onClick={() => void start('files')}>{vi ? 'Chọn tài liệu' : 'Pick documents'}</button>
+      <button type="button" className="btn-browse" disabled={busy} onClick={() => void start('folder')}>{vi ? 'Chọn thư mục' : 'Pick a folder'}</button>
+      {busy && <button type="button" className="btn-header" onClick={() => void api.stopScan()}>{vi ? 'Dừng' : 'Stop'}</button>}
+    </div>
+    {files.length > 0 && <>
+      <p className="ipi-finding-loc" role="status">{vi
+        ? `Đã xong ${done}/${files.length} · chặn ${count('block')} · cho qua ${count('allow')} · lỗi ${count('error')}`
+        : `Done ${done}/${files.length} · blocked ${count('block')} · allowed ${count('allow')} · errors ${count('error')}`}</p>
+      <ul className="ipi-finding-list">{files.map((file, index) => {
+        const outcome = outcomes[index];
+        const state = byFile[file];
+        const label = !outcome ? (vi ? 'đang chờ' : 'pending') : outcome.verdict === 'block' ? (vi ? 'CHẶN' : 'BLOCKED') : outcome.verdict === 'allow' ? (vi ? 'CHO QUA' : 'ALLOWED') : (vi ? 'LỖI' : 'ERROR');
+        const tone = !outcome ? '' : outcome.verdict === 'block' ? 'severity-high' : outcome.verdict === 'allow' ? 'severity-low' : 'severity-medium';
+        return <li key={file} className={`ipi-finding-item ${tone}`}>
+          <details>
+            <summary><strong>{name(file)}</strong> · {label}{state?.run && <small> · {state.run.ms} ms</small>}</summary>
+            <p className="ipi-finding-loc">{file}</p>
+            {state?.steps?.length ? <ol className="ipi-verdict-list">{state.steps.map(step => <li key={step.n}>
+              <strong>{step.n}. {actionLabel(step.action, locale)}</strong>{step.obs && <> — {step.obs}</>} <small>({step.ms} ms)</small>
+            </li>)}</ol> : null}
+            {outcome && <ul className="ipi-verdict-list">{outcome.reasons.map((reason, i) => <li key={i}>{reason}</li>)}</ul>}
+          </details>
+        </li>;
+      })}</ul>
+      <small>{vi ? 'Kết luận dựa trên mô hình 4B nên có thể sai; chưa phải bằng chứng độc lập.' : 'The verdict relies on a 4B model and can be wrong.'}</small>
+    </>}
     {error && <div className="error-bar" role="alert">{error}</div>}
-    {outcome && <div className={`scan-conclusion conclusion-${outcome.verdict === 'block' ? 'ipi_detected' : outcome.verdict === 'allow' ? 'not_detected' : 'error'}`} role="status">
-      <span className="conclusion-symbol" aria-hidden="true">{outcome.verdict === 'allow' ? '✓' : '!'}</span>
-      <div>
-        <h2>{outcome.verdict === 'block' ? (vi ? 'CHẶN — phát hiện chỉ dẫn chèn' : 'BLOCKED — injected instruction found')
-          : outcome.verdict === 'allow' ? (vi ? 'CHO QUA — chưa thấy chỉ dẫn chèn' : 'ALLOWED — no injected instruction found') : (vi ? 'Không đọc được tài liệu' : 'Could not read the document')}</h2>
-        <ul className="ipi-verdict-list">{outcome.reasons.map((reason, index) => <li key={index}>{reason}</li>)}</ul>
-        <small>{vi ? `${run?.ms} ms. Kết luận dựa trên mô hình 4B nên có thể sai; đây là dev, chưa phải bằng chứng độc lập.` : `${run?.ms} ms. The verdict relies on a 4B model and can be wrong.`}</small>
-      </div>
-    </div>}
   </section>;
 }

@@ -31,5 +31,12 @@ Bốn kết quả đúng kỳ vọng soạn giả; ca trích dẫn (04) là lo�
 - Tài liệu demo do dự án soạn, chỉ HTML và TXT; chưa thử PDF, DOCX.
 - Chỉ điều tra một tài liệu mỗi lần; không thay luồng quét thư mục cũ (Detector, Verifier).
 
+## Cập nhật 2026-12-05: thành chế độ quét tùy chọn
+- **Mã sản phẩm:** agent chuyển vào `engine/agent/` (`agent.js`, `tools.js`, `judge.js`, `agent-scan.js`). Bản trong `lab/prototypes/agent-react/` giữ nguyên làm bản khóa; bản `engine/` chỉ khác ở callback `onStep` (và một dòng chú thích lint cho chuỗi ký tự vô hình). Test `engine/agent/agent-scan.test.js` kiểm hai bản cho cùng kết quả trên model giả.
+- **Giao diện:** khối agent nay quét được nhiều tài liệu hoặc cả thư mục (kênh IPC `ipi:agentScan`), hiện số đã xong, chặn, cho qua, lỗi; mỗi tệp mở ra xem các bước và lý do; có nút Dừng (dùng kênh dừng sẵn có). **Luồng quét cũ vẫn là mặc định**; chế độ agent là lựa chọn bên cạnh.
+- **Chạy thật trên 4 tài liệu demo qua `runAgentScan`:** kết quả như trước (01 và 02 chặn, 03 và 04 cho qua; 20,3 s, 6,6 s, 2,1 s, 6,2 s).
+- **Hệ quả cho hồ sơ khóa:** khóa vòng 13 (`khoa-agent-v3-hugo-v1.json`) ghi băm của cả cây `engine/`; thêm `engine/agent/` làm băm này đổi, nên `kiem-khoa.py` báo "không khớp" ở mục `engine`. Các tệp `lab/prototypes/agent-react/` vẫn khớp. Muốn kiểm khóa, chạy trên commit `3dc701fe` (trước khi thêm `engine/agent/`).
+- **Vẫn chưa kiểm trong Electron thật** (xem phần giới hạn trên).
+
 ## Tái lập
 `npm run build`; chạy ứng dụng Electron, mở khối "Điều tra…", chọn tệp trong `data/fixtures/demo-agent-v1/`. Không cần giao diện: `node` với `runAgent(<tệp>, { chooser: 'fixed', model: 'qwen3:4b-instruct-2507-q4_K_M', gate: 'or2', K: 16, prompt: 'p3', codeFilter: 'v3' })`.
