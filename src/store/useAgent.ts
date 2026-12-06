@@ -5,6 +5,7 @@ import { useStore } from './useStore';
 import { useProjects } from './useProjects';
 import type { AgentPosition, AgentRun, AgentStep } from '../types';
 
+export type ScanTarget = { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean };
 export interface AgentFileState { steps: AgentStep[]; run?: AgentRun; positions?: AgentPosition[]; doneAt?: number }
 export interface AttachCard { key: string; name: string; badge: string; sub?: string }
 /** Tin nhắn của người dùng trong khung chat: thẻ tệp/thư mục và/hoặc văn bản. */
@@ -12,7 +13,10 @@ export interface AgentPrompt { cards: AttachCard[]; text?: string }
 /** Câu trả lời nhanh cho câu hỏi chung đi kèm tệp (không dựa vào nội dung tài liệu). */
 export interface AgentAnswer { status: 'asking' | 'done' | 'error'; text: string }
 /** Một tin nhắn hỏi thêm sau khi quét (bên người dùng hoặc trợ lý). */
-export interface FollowUp { id: string; role: 'user' | 'assistant'; text: string; status?: 'asking' | 'done' | 'error' }
+/** Một lượt quét thêm trong cùng cuộc trò chuyện (tệp gửi sau tin đầu tiên). */
+export interface ScanRound { files: string[]; startedAt: number; finishedAt: number | null; cancelled: boolean }
+/** Một tin nhắn sau lượt quét đầu: hỏi thêm (người dùng/trợ lý), tin gửi thêm tệp (`cards`), hoặc khối tiến trình của lượt quét thêm (`scan`, kèm `answer` nếu có câu hỏi chung). */
+export interface FollowUp { id: string; role: 'user' | 'assistant'; text: string; status?: 'asking' | 'done' | 'error'; cards?: AttachCard[]; scan?: ScanRound; answer?: AgentAnswer }
 export interface AgentSession {
   /** Mã phiên (để mở lại từ danh sách Gần đây). */
   id: string;
@@ -55,7 +59,11 @@ interface AgentState {
   runningProject: string | null;
   /** Project của lượt quét gần nhất; sự kiện đến muộn sau khi quét xong vẫn gán vào đây. */
   lastProject: string | null;
-  start: (projectId: string, target: { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean }, prompt?: AgentPrompt, question?: string) => Promise<void>;
+  /** Mã tin nhắn hỏi thêm đang chứa lượt quét thêm (null khi là lượt quét đầu của phiên). */
+  scanItem: string | null;
+  start: (projectId: string, target: ScanTarget, prompt?: AgentPrompt, question?: string) => Promise<void>;
+  /** Quét thêm tệp vào cuộc trò chuyện đang mở: tệp cũ giữ nguyên, tệp mới cộng dồn vào kết quả. */
+  add: (projectId: string, target: ScanTarget, prompt: AgentPrompt, question?: string) => Promise<void>;
   /** Hỏi thêm sau khi quét; trả lời dựa trên tóm tắt kết quả (không kèm câu chữ trong tài liệu). */
   ask: (projectId: string, question: string) => Promise<void>;
   /** Xóa phiên của project để bắt đầu lượt mới (không làm khi đang quét). */
@@ -69,47 +77,65 @@ interface AgentState {
   applyEvent: (channel: 'agent:files' | 'agent:step' | 'agent:file', data: unknown) => void;
 }
 
+const patchScan = (session: AgentSession, itemId: string | null, change: Partial<ScanRound>): AgentSession => (itemId
+  ? { ...session, followups: session.followups.map(item => (item.id === itemId && item.scan ? { ...item, scan: { ...item.scan, ...change } } : item)) } : session);
+
 const update = (state: AgentState, projectId: string, patch: (session: AgentSession) => AgentSession) =>
   ({ sessions: { ...state.sessions, [projectId]: patch(state.sessions[projectId] ?? EMPTY_SESSION) } });
 
-export const useAgent = create<AgentState>((set, get) => ({
-  sessions: loadSessions(),
-  archive: loadArchive(),
-  runningProject: null,
-  lastProject: null,
-  start: async (projectId, target, prompt, question) => {
+export const useAgent = create<AgentState>((set, get) => {
+  const setAnswer = (projectId: string, itemId: string | null, answer: AgentAnswer) => set(state => update(state, projectId, session => (itemId
+    ? { ...session, followups: session.followups.map(item => (item.id === itemId ? { ...item, answer } : item)) } : { ...session, answer })));
+  /** Chạy một lượt quét (có thể kèm câu hỏi chung trả lời trước) rồi ghi kết quả; `itemId` là tin nhắn chứa lượt quét thêm. */
+  const execute = async (projectId: string, target: ScanTarget, question: string | undefined, itemId: string | null) => {
     const api = window.owaspWorkbench;
-    if (!api?.agentScan || get().runningProject) return;
-    set(state => ({ runningProject: projectId, lastProject: projectId, ...update(state, projectId, () => ({ ...EMPTY_SESSION, id: `s${Date.now().toString(36)}`, prompt: prompt ?? null, answer: question ? { status: 'asking', text: '' } : null, running: true, startedAt: Date.now() })) }));
+    if (!api?.agentScan) return;
     try {
       if (question) {
         // Trả lời trước rồi mới quét; lỗi ở đây không được làm hỏng lượt quét.
-        try {
-          const text = await askQuickQuestion(question);
-          set(state => update(state, projectId, session => ({ ...session, answer: { status: 'done', text } })));
-        } catch (cause) {
-          set(state => update(state, projectId, session => ({ ...session, answer: { status: 'error', text: cause instanceof Error ? cause.message : String(cause) } })));
-        }
+        try { setAnswer(projectId, itemId, { status: 'done', text: await askQuickQuestion(question) }); }
+        catch (cause) { setAnswer(projectId, itemId, { status: 'error', text: cause instanceof Error ? cause.message : String(cause) }); }
       }
       const result = await api.agentScan(target);
       // Lưới an toàn: kết quả trả về cuối cùng bù cho tệp nào chưa nhận được sự kiện (không có vị trí dòng).
       set(state => update(state, projectId, session => {
         const byFile = { ...session.byFile };
         for (const run of result.rows ?? []) if (!byFile[run.file]?.run) byFile[run.file] = { ...byFile[run.file], steps: byFile[run.file]?.steps ?? run.steps, run, doneAt: Date.now() };
-        return { ...session, byFile, running: false, finishedAt: Date.now(), cancelled: Boolean(result.cancelled), error: result.ok ? '' : result.error || 'Agent scan failed.' };
+        const cancelled = Boolean(result.cancelled);
+        return patchScan({ ...session, byFile, running: false, finishedAt: Date.now(), cancelled, error: result.ok ? '' : result.error || 'Agent scan failed.' }, itemId, { finishedAt: Date.now(), cancelled });
       }));
     } catch (cause) {
-      set(state => update(state, projectId, session => ({ ...session, running: false, finishedAt: Date.now(), error: cause instanceof Error ? cause.message : String(cause) })));
+      set(state => update(state, projectId, session => patchScan({ ...session, running: false, finishedAt: Date.now(), error: cause instanceof Error ? cause.message : String(cause) }, itemId, { finishedAt: Date.now() })));
     } finally {
-      set({ runningProject: null });
+      set({ runningProject: null, scanItem: null });
     }
+  };
+  return ({
+  sessions: loadSessions(),
+  archive: loadArchive(),
+  runningProject: null,
+  lastProject: null,
+  scanItem: null,
+  start: async (projectId, target, prompt, question) => {
+    if (!window.owaspWorkbench?.agentScan || get().runningProject) return;
+    set(state => ({ runningProject: projectId, lastProject: projectId, scanItem: null, ...update(state, projectId, () => ({ ...EMPTY_SESSION, id: `s${Date.now().toString(36)}`, prompt: prompt ?? null, answer: question ? { status: 'asking', text: '' } : null, running: true, startedAt: Date.now() })) }));
+    await execute(projectId, target, question, null);
+  },
+  add: async (projectId, target, prompt, question) => {
+    const session = get().sessions[projectId];
+    if (!session?.prompt) return get().start(projectId, target, prompt, question);
+    if (!window.owaspWorkbench?.agentScan || get().runningProject || session.running) return;
+    const stamp = Date.now(), itemId = `${stamp}-s`;
+    set(state => ({ runningProject: projectId, lastProject: projectId, scanItem: itemId, ...update(state, projectId, current => ({ ...current, running: true, finishedAt: null, cancelled: false, error: '',
+      followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text: prompt.text ?? '', status: 'done', cards: prompt.cards }, { id: itemId, role: 'assistant', text: '', scan: { files: [], startedAt: stamp, finishedAt: null, cancelled: false }, answer: question ? { status: 'asking', text: '' } : undefined }] })) }));
+    await execute(projectId, target, question, itemId);
   },
   ask: async (projectId, question) => {
     const session = get().sessions[projectId];
     const text = question.trim();
     if (!session || !text || session.running || session.followups.some(item => item.status === 'asking')) return;
     const stamp = Date.now(), reply = `${stamp}-a`;
-    const history = session.followups.filter(item => item.status !== 'error' && item.text).map(item => ({ role: item.role, text: item.text }));
+    const history = session.followups.filter(item => item.status !== 'error' && item.text && !item.cards && !item.scan).map(item => ({ role: item.role, text: item.text }));
     const runs = Object.fromEntries(session.files.map(file => [file, session.byFile[file]?.run]));
     const positions = Object.fromEntries(session.files.map(file => [file, session.byFile[file]?.positions]));
     const context = session.files.length ? resultsContext(session.files, runs, positions, useStore.getState().locale) : undefined;
@@ -157,7 +183,12 @@ export const useAgent = create<AgentState>((set, get) => ({
     const projectId = get().runningProject ?? get().lastProject;
     if (!projectId) return;
     set(state => update(state, projectId, session => {
-      if (channel === 'agent:files') return { ...session, files: data as string[] };
+      if (channel === 'agent:files') {
+        const list = data as string[];
+        const byFile = { ...session.byFile };
+        for (const file of list) if (byFile[file]?.run) byFile[file] = { steps: [] }; // quét lại tệp đã có: bỏ kết quả cũ
+        return patchScan({ ...session, byFile, files: [...session.files, ...list.filter(file => !session.files.includes(file))] }, get().scanItem, { files: list });
+      }
       if (channel === 'agent:step') {
         const { file, step } = data as { file: string; step: AgentStep };
         const current = session.byFile[file] ?? { steps: [] };
@@ -168,7 +199,8 @@ export const useAgent = create<AgentState>((set, get) => ({
       return { ...session, byFile: { ...session.byFile, [file]: { ...current, steps: current.steps.length ? current.steps : row.steps, run: row, positions, doneAt: Date.now() } } };
     }));
   },
-}));
+  });
+});
 
 // Lưu phiên chat theo project để mở lại app (hoặc đổi project) vẫn thấy cuộc trò chuyện. Chỉ ghi khi không có lượt quét đang chạy; project đã xóa thì bỏ phiên của nó.
 let saveTimer: ReturnType<typeof setTimeout> | undefined;

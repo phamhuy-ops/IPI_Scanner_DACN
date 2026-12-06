@@ -1,23 +1,17 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { greeting } from '../../ai/agents/agentView';
 import { Icon, ICONS } from './icons';
-import { RECENT, useAgent, type AgentPrompt, type AttachCard } from '../../store/useAgent';
+import { RECENT, useAgent, type AgentPrompt } from '../../store/useAgent';
 import { AttachCards } from './AttachCards';
 import { useAutoGrow } from './useAutoGrow';
+import { useStaging, type Target } from './useStaging';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
-
-const SUPPORTED = ['.txt', '.md', '.pdf', '.docx', '.doc', '.csv', '.json', '.xml', '.html'];
 
 /** Vùng lưu lượt quét: dự án đang mở, hoặc "Gần đây" (chưa lưu). Tuyệt đối không tự tạo dự án; người dùng tự lưu sau. */
 export function scanScope(): string {
   return useProjects.getState().activeId ?? RECENT;
 }
-
-type Target = { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean };
-interface Staged { cards: AttachCard[]; target: Target }
-const extOf = (file: string) => (file.includes('.') ? file.slice(file.lastIndexOf('.') + 1).toUpperCase() : 'FILE');
-const nameOf = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
 
 export function AgentHome() {
   const locale = useStore(state => state.locale);
@@ -26,10 +20,8 @@ export function AgentHome() {
   const busy = useAgent(state => state.runningProject !== null);
   const [text, setText] = useState('');
   const [dragging, setDragging] = useState(false);
-  const [notice, setNotice] = useState('');
-  const [staged, setStaged] = useState<Staged | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
-  const api = window.owaspWorkbench;
+  const { staged, setStaged, notice, setNotice, pick, unstage, drop: dropFiles } = useStaging(vi, busy);
   useAutoGrow(box, text);
 
   useEffect(() => { void useStore.getState().checkOllamaStatus(); }, []);
@@ -40,23 +32,6 @@ export function AgentHome() {
     setNotice('');
     void useAgent.getState().start(projectId, target, prompt, question);
   };
-  const pick = async (kind: 'files' | 'folder') => {
-    if (busy || !api) return;
-    if (kind === 'files') {
-      const picked = await api.pickFiles();
-      if (picked?.ok && picked.filePaths.length) stageFiles(picked.filePaths);
-    } else {
-      const picked = await api.pickFolder();
-      if (picked?.ok && picked.folderPath) setStaged({ cards: [{ key: picked.folderPath, name: nameOf(picked.folderPath), badge: vi ? 'THƯ MỤC' : 'FOLDER', sub: typeof picked.folderFileCount === 'number' ? `${picked.folderFileCount} ${vi ? 'tệp' : 'files'}` : undefined }], target: { folderPath: picked.folderPath } });
-    }
-    setNotice('');
-  };
-  const stageFiles = (paths: string[]) => setStaged(paths.length ? { cards: paths.map(path => ({ key: path, name: nameOf(path), badge: extOf(path) })), target: { filePaths: paths } } : null);
-  const unstage = (key: string) => setStaged(current => {
-    if (!current?.target.filePaths || current.target.filePaths.length < 2) return null;
-    const rest = current.target.filePaths.filter(path => path !== key);
-    return { cards: current.cards.filter(card => card.key !== key), target: { filePaths: rest } };
-  });
   const submit = () => {
     if (busy) return;
     if (staged) { const question = text.trim(); begin(staged.target, { cards: staged.cards, text: question || undefined }, question || undefined); setStaged(null); setText(''); }
@@ -66,14 +41,7 @@ export function AgentHome() {
     try { setText(await navigator.clipboard.readText()); box.current?.focus(); }
     catch { setNotice(vi ? 'Không đọc được bộ nhớ tạm; hãy dán trực tiếp vào ô (Ctrl+V).' : 'Cannot read the clipboard; paste directly into the box (Ctrl+V).'); box.current?.focus(); }
   };
-  const drop = (event: DragEvent) => {
-    event.preventDefault(); setDragging(false);
-    if (busy) return;
-    const paths = Array.from(event.dataTransfer.files).map(file => (SUPPORTED.includes(file.name.slice(file.name.lastIndexOf('.')).toLowerCase()) ? api?.getPathForFile?.(file) : undefined));
-    if (!paths.length || paths.some(path => !path)) { setNotice(vi ? 'Chỉ nhận tệp .txt, .md, .pdf, .docx, .doc, .csv, .json, .xml, .html.' : 'Only .txt, .md, .pdf, .docx, .doc, .csv, .json, .xml and .html files are supported.'); return; }
-    stageFiles([...new Set(paths as string[])]);
-    setNotice('');
-  };
+  const drop = (event: DragEvent) => { setDragging(false); dropFiles(event); };
 
   const status = !ollama.checked ? (vi ? 'Đang kiểm tra Ollama' : 'Checking Ollama') : ollama.available ? (vi ? 'Ollama đang chạy' : 'Ollama is running') : (vi ? 'Ollama không khả dụng' : 'Ollama unavailable');
   const cards: Array<[string, string, string, string, () => void]> = [

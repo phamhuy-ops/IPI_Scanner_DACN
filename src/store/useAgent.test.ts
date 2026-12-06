@@ -79,6 +79,27 @@ describe('useAgent', () => {
     expect(useAgent.getState().sessions.f1.followups.map(item => item.status)).toEqual(['done', 'done', 'done', 'done']);
   });
 
+  it('quét thêm tệp trong cùng cuộc trò chuyện: giữ tệp cũ, cộng dồn tệp mới, ghi lượt quét vào tin nhắn', async () => {
+    (globalThis as { window?: unknown }).window = { owaspWorkbench: { agentScan: async () => ({ ok: true }) } };
+    await useAgent.getState().start('m1', { filePaths: ['a.md'] }, { cards: [], text: 'x' });
+    useAgent.getState().applyEvent('agent:files', ['a.md']);
+    useAgent.getState().applyEvent('agent:file', { file: 'a.md', row: row('a.md', true), positions: [] });
+    const done = useAgent.getState().add('m1', { filePaths: ['b.md', 'a.md'] }, { cards: [{ key: 'b', name: 'b.md', badge: 'MD' }], text: 'thêm' });
+    useAgent.getState().applyEvent('agent:files', ['b.md', 'a.md']);
+    useAgent.getState().applyEvent('agent:file', { file: 'b.md', row: row('b.md'), positions: [] });
+    await done;
+    const session = useAgent.getState().sessions.m1;
+    expect(session.files).toEqual(['a.md', 'b.md']);
+    expect(session.byFile['a.md'].run).toBeUndefined(); // tệp quét lại bị bỏ kết quả cũ
+    expect(session.byFile['b.md'].run?.flagged).toBe(false);
+    const item = session.followups.find(entry => entry.scan);
+    expect(item?.scan?.files).toEqual(['b.md', 'a.md']);
+    expect(item?.scan?.finishedAt).toBeTypeOf('number');
+    expect(session.followups[0].cards?.[0].name).toBe('b.md');
+    expect(session.running).toBe(false);
+    expect(useAgent.getState().scanItem).toBeNull();
+  });
+
   it('lần quét mới cất phiên cũ chứ không xóa; mở lại phiên cũ thì hoán đổi hai phiên', () => {
     const make = (id: string, text: string) => ({ ...EMPTY_SESSION, id, prompt: { cards: [], text } });
     useAgent.setState({ sessions: { p: make('a', 'cũ') }, archive: {} });
