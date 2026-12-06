@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { askQuickQuestion } from '../ai/agents/askQuestion';
+import { useProjects } from './useProjects';
 import type { AgentPosition, AgentRun, AgentStep } from '../types';
 
 export interface AgentFileState { steps: AgentStep[]; run?: AgentRun; positions?: AgentPosition[]; doneAt?: number }
@@ -14,6 +15,16 @@ export interface AgentSession {
 }
 
 export const EMPTY_SESSION: AgentSession = { prompt: null, answer: null, files: [], byFile: {}, focus: null, running: false, error: '', startedAt: null, finishedAt: null, cancelled: false };
+
+const STORAGE_KEY = 'kora-agent-sessions-v1';
+
+/** Đọc các phiên chat đã lưu. Phiên đang chạy dở khi app đóng được đánh dấu là đã dừng. */
+function loadSessions(): Record<string, AgentSession> {
+  try {
+    const saved = JSON.parse(globalThis.localStorage?.getItem(STORAGE_KEY) ?? '{}') as Record<string, AgentSession>;
+    return Object.fromEntries(Object.entries(saved).map(([id, session]) => [id, { ...EMPTY_SESSION, ...session, running: false, cancelled: session.cancelled || session.running }]));
+  } catch { return {}; }
+}
 
 interface AgentState {
   /** Phiên quét theo project (chỉ trong bộ nhớ, chưa lưu qua lần mở lại ứng dụng). */
@@ -34,7 +45,7 @@ const update = (state: AgentState, projectId: string, patch: (session: AgentSess
   ({ sessions: { ...state.sessions, [projectId]: patch(state.sessions[projectId] ?? EMPTY_SESSION) } });
 
 export const useAgent = create<AgentState>((set, get) => ({
-  sessions: {},
+  sessions: loadSessions(),
   runningProject: null,
   lastProject: null,
   start: async (projectId, target, prompt, question) => {
@@ -82,3 +93,19 @@ export const useAgent = create<AgentState>((set, get) => ({
     }));
   },
 }));
+
+// Lưu phiên chat theo project để mở lại app (hoặc đổi project) vẫn thấy cuộc trò chuyện. Chỉ ghi khi không có lượt quét đang chạy; project đã xóa thì bỏ phiên của nó.
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    if (useAgent.getState().runningProject) return;
+    try {
+      const alive = new Set(useProjects.getState().projects.map(project => project.id));
+      const kept = Object.fromEntries(Object.entries(useAgent.getState().sessions).filter(([id, session]) => alive.has(id) && session.prompt));
+      globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(kept));
+    } catch { /* shortcut: quá hạn mức localStorage thì bỏ qua việc lưu, nâng cấp lên lưu tệp khi phiên lớn */ }
+  }, 400);
+}
+useAgent.subscribe(scheduleSave);
+useProjects.subscribe(scheduleSave);

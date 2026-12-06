@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AgentRun } from '../types';
 import { useAgent } from './useAgent';
+import { useProjects } from './useProjects';
 
 const row = (file: string, flagged = false): AgentRun => ({ file, extractOk: true, flagged, evidence: [], steps: [], ms: 1000 });
 
@@ -47,5 +48,19 @@ describe('useAgent', () => {
     finish({ ok: true });
     await done;
     expect(useAgent.getState().sessions.p2.running).toBe(false);
+  });
+
+  it('lưu phiên chat của project còn tồn tại và bỏ phiên của project đã xóa', async () => {
+    vi.useFakeTimers();
+    const data = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => data.set(key, value) });
+    useProjects.setState({ projects: [{ id: 'keep', name: 'A' }] as never });
+    const session = (text: string) => ({ prompt: { cards: [], text }, answer: null, files: [], byFile: {}, focus: null, running: false, error: '', startedAt: 1, finishedAt: 2, cancelled: false });
+    useAgent.setState({ sessions: { keep: session('giữ'), gone: session('xóa') } });
+    vi.advanceTimersByTime(500);
+    const saved = JSON.parse(data.get('kora-agent-sessions-v1') ?? '{}');
+    expect(Object.keys(saved)).toEqual(['keep']);
+    expect(saved.keep.prompt.text).toBe('giữ');
+    vi.useRealTimers(); vi.unstubAllGlobals(); useProjects.setState({ projects: [] });
   });
 });
