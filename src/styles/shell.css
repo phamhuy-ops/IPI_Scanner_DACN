@@ -306,10 +306,10 @@ i.seg-system { background: var(--seg-system); } i.seg-steps { background: var(--
 .side-context-steps small { grid-column: 1 / -1; font-size: 11.5px; }
 .chat-stopped { margin: 0; color: var(--sh-var); font-size: 12.5px; font-style: italic; }
 /* Tên phiên đang mở, nằm ngay cạnh đường viền dọc của thanh bên; chừa chỗ cho cụm tab ở giữa */
-.shell-session-title { position: absolute; top: 50%; left: calc(var(--brand-w) + 56px); transform: translateY(-50%); max-width: max(0px, calc(var(--nav-w) + (100% - var(--nav-w)) / 2 - 160px - var(--brand-w) - 72px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sh-var); font-size: 13px; font-weight: 500; }
-.shell-nav-toggle { position: absolute; top: 50%; left: calc(var(--brand-w) + 12px); transform: translateY(-50%); }
+.shell-session-title { position: absolute; top: 50%; left: calc(var(--brand-w) + 20px); transform: translateY(-50%); max-width: max(0px, calc(var(--nav-w) + (100% - var(--nav-w)) / 2 - 160px - var(--brand-w) - 36px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sh-var); font-size: 13px; font-weight: 500; }
+.shell-nav-toggle { position: absolute; top: 50%; left: calc(var(--brand-w) - 44px); transform: translateY(-50%); }
 /* Đóng/mở thanh bên trái: một biến chiều rộng chạy mượt (thanh bên trượt ra khỏi khung; khi đóng thì ẩn khỏi bàn phím) */
 @property --nav-w { syntax: '<length>'; inherits: true; initial-value: 296px; }
-.agent-shell { --nav-w: 296px; --brand-w: max(var(--nav-w), 156px); transition: --nav-w .28s cubic-bezier(.2, 0, 0, 1); }
+.agent-shell { --nav-w: 296px; --brand-w: max(var(--nav-w), 190px); transition: --nav-w .28s cubic-bezier(.2, 0, 0, 1); }
 .agent-shell.nav-collapsed { --nav-w: 0px; }
 .agent-shell.nav-collapsed .shell-sidebar { visibility: hidden; transition: visibility 0s .28s; }
