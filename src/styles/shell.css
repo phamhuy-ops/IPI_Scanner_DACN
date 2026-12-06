@@ -137,6 +137,7 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-composer-tools button:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
 .shell-send { flex: 0 0 auto; background: var(--sh-primary); color: var(--sh-on-primary); }
 .shell-send svg { width: 16px; height: 16px; }
+.shell-send.is-stop path { fill: currentColor; }
 .shell-send:disabled, .shell-composer-tools button:disabled, .shell-card:disabled { opacity: .45; cursor: not-allowed; }
 .shell-model { display: inline-flex; align-items: center; height: 32px; color: var(--sh-var); font-size: 12px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
 .shell-notice { margin: -12px 0 0; color: var(--sh-error); font-size: 12px; }
