@@ -182,7 +182,35 @@ body.theme-light .shell-logo-light { display: block; }
 .chat-composer small { color: var(--sh-var); font-size: 11.5px; }
 .chat-open { padding: 0; border: 0; background: none; color: var(--sh-accent); font-size: 13.5px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
-:is(.shell-tabs button, .shell-nav > button, .shell-recent button, .shell-card, .shell-composer-tools button, .shell-send, .shell-link, .chat-open, .chat-steps-toggle, .chat-file):focus-visible { outline: 2px solid var(--sh-accent); outline-offset: 2px; }
+/* Thanh bên phải: môi trường, tiến trình, kết quả */
+.shell-side { flex: 0 0 288px; overflow-y: auto; padding: 20px 16px 24px; border-left: 1px solid color-mix(in srgb, var(--sh-outline) 40%, transparent); background: var(--sh-side-bg, transparent); text-align: left; }
+.shell-side .shell-label { padding: 0 8px; margin: 18px 0 8px; } .shell-side .shell-label:first-child { margin-top: 0; }
+.side-list { margin: 0; padding: 0; list-style: none; display: grid; }
+.side-list > li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; padding: 6px 8px; border-radius: 8px; font-size: 13px; color: var(--sh-on); }
+.side-list > li > span { min-width: 0; display: flex; align-items: center; gap: 10px; color: var(--sh-var); }
+.side-list > li > b { min-width: 0; display: inline-flex; align-items: center; gap: 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; font-size: 12.5px; }
+.side-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-outline); } .side-dot.ok { background: var(--sh-safe); }
+.side-steps > li { border-top: 1px solid color-mix(in srgb, var(--sh-outline) 28%, transparent); border-radius: 0; }
+.side-steps > li:first-child { border-top: 0; }
+.side-steps em { font-style: normal; color: var(--sh-on); white-space: nowrap; }
+.side-steps small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sh-var); font-size: 11.5px; }
+.side-steps > li > b { color: var(--sh-var); font-variant-numeric: tabular-nums; }
+.side-check { color: var(--sh-safe); font-style: normal; font-size: 12px; }
+.side-results > li { padding: 0; }
+.side-results button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 8px; border: 0; border-radius: 8px; background: none; color: inherit; text-align: left; cursor: pointer; }
+.side-results button:hover { background: color-mix(in srgb, var(--sh-high) 45%, transparent); }
+.side-results strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; }
+.side-pill { flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-style: normal; font-weight: 600; background: var(--sh-high); color: var(--sh-var); }
+.side-pill.pill-block { background: color-mix(in srgb, var(--sh-error) 18%, transparent); color: var(--sh-error); }
+.side-pill.pill-review { background: color-mix(in srgb, var(--sh-warn) 18%, transparent); color: var(--sh-warn); }
+.side-pill.pill-allow { background: color-mix(in srgb, var(--sh-safe) 18%, transparent); color: var(--sh-safe); }
+.side-spot button { display: grid; gap: 2px; justify-content: stretch; }
+.side-spot span { color: var(--sh-warn); font-size: 12px; font-weight: 600; word-break: break-all; }
+.side-spot small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--sh-var); font: 11.5px var(--font-mono); overflow-wrap: anywhere; }
+.side-empty, .side-running { color: var(--sh-var) !important; font-size: 12px !important; }
+@media (max-width: 1180px) { .shell-side { display: none; } }
+
+:is(.shell-tabs button, .shell-nav > button, .shell-recent button, .shell-card, .shell-composer-tools button, .shell-send, .shell-link, .chat-open, .chat-steps-toggle, .chat-file, .side-results button):focus-visible { outline: 2px solid var(--sh-accent); outline-offset: 2px; }
 
 @media (max-width: 900px) {
   .shell-tabs { left: 50%; }
