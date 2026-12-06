@@ -154,7 +154,11 @@ body.theme-light .shell-logo-light { display: block; }
 .chat-steps-toggle:hover { color: var(--sh-on); }
 .chat-steps-toggle small { color: var(--sh-var); }
 .chat-chevron { display: grid; transition: transform .2s; } .chat-chevron.is-open { transform: rotate(180deg); }
-.chat-live { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-accent); animation: shell-blink 1.2s ease-in-out infinite; }
+.chat-dots { display: inline-flex; align-items: center; gap: 4px; height: 14px; }
+.chat-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--sh-accent); animation: chat-bounce 1.2s ease-in-out infinite; }
+.chat-dots i:nth-child(2) { animation-delay: .3s; } .chat-dots i:nth-child(3) { animation-delay: .6s; }
+@keyframes chat-bounce { 0% { transform: translateY(0); } 25% { transform: translateY(-5px); } 50%, 100% { transform: translateY(0); } }
+@keyframes chat-fade { 0%, 100% { opacity: .35; } 25% { opacity: 1; } }
 .chat-steps { width: 100%; margin: 0; padding: 0; list-style: none; overflow: hidden; border: 1px solid color-mix(in srgb, var(--sh-outline) 35%, transparent); border-radius: 12px; background: transparent; }
 .chat-steps > li + li { border-top: 1px solid color-mix(in srgb, var(--sh-outline) 28%, transparent); }
 .chat-steps ol { margin: 0; padding: 0; list-style: none; }
@@ -183,3 +187,5 @@ body.theme-light .shell-logo-light { display: block; }
 }
 /* Chấm Ollama chớp dịu 1 giây/lần giữ nguyên cả khi hệ điều hành bật giảm chuyển động (theo yêu cầu; chỉ đổi độ mờ, không di chuyển). */
 @media (prefers-reduced-motion: reduce) { .dot-running { animation: none; } }
+/* Giảm chuyển động: ba chấm không nhảy mà sáng lần lượt (chỉ đổi độ mờ). */
+@media (prefers-reduced-motion: reduce) { .chat-dots i { animation: chat-fade 1.2s ease-in-out infinite !important; } .chat-dots i:nth-child(2) { animation-delay: .3s !important; } .chat-dots i:nth-child(3) { animation-delay: .6s !important; } }

@@ -48,12 +48,12 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
     </div>}
     <div className="chat-bot" aria-live="polite">
       {answer && <div className="chat-answer">
-        {answer.status === 'asking' ? <p className="chat-asking"><i className="chat-live" aria-hidden="true" />{vi ? 'Đang trả lời câu hỏi của bạn…' : 'Answering your question…'}</p>
+        {answer.status === 'asking' ? <p className="chat-asking"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{vi ? 'Đang trả lời câu hỏi của bạn…' : 'Answering your question…'}</p>
           : answer.status === 'done' ? <p className="chat-text">{answer.text}</p>
             : <p className="shell-notice" role="alert">{vi ? 'Chưa trả lời được câu hỏi (mô hình local không phản hồi); phần quét tài liệu vẫn chạy bình thường.' : 'Could not answer the question (the local model did not respond); the document scan still runs.'}</p>}
       </div>}
       <button type="button" className="chat-steps-toggle" aria-expanded={open} onClick={() => setOpen(value => !value)}>
-        {running && <i className="chat-live" aria-hidden="true" />}<span>{title}</span>
+        {running && <span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>}<span>{title}</span>
         {!running && elapsed > 0 && <small>· {formatDuration(elapsed, locale)}</small>}
         <span className={`chat-chevron ${open ? 'is-open' : ''}`}><Icon d={ICONS.chevron} size={14} /></span>
       </button>
