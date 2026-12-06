@@ -87,10 +87,6 @@ export function AgentHome() {
     <span className="shell-chip"><i className={ollama.available ? 'ok' : ''} aria-hidden="true" />{status}</span>
     <h1>{greeting(new Date().getHours(), vi)}</h1>
     <div className="shell-composer">
-      <textarea ref={box} rows={3} value={text} disabled={busy} onChange={event => setText(event.target.value)}
-        onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); submit(); } }}
-        placeholder={vi ? 'Dán nội dung cần kiểm tra, hoặc kéo thả tệp vào đây…' : 'Paste text to check, or drop files here…'}
-        aria-label={vi ? 'Nội dung cần kiểm tra' : 'Text to check'} />
       {staged && <ul className="shell-staged" aria-label={vi ? 'Mục đã chọn' : 'Selected items'}>
         {staged.cards.map(card => <li key={card.key} className="shell-attach">
           <button type="button" className="shell-attach-x" onClick={() => unstage(card.key)} aria-label={vi ? `Bỏ ${card.name}` : `Remove ${card.name}`}><Icon d={ICONS.close} size={12} /></button>
@@ -98,6 +94,10 @@ export function AgentHome() {
           <span><em>{card.badge}</em>{card.sub && <small>{card.sub}</small>}</span>
         </li>)}
       </ul>}
+      <textarea ref={box} rows={3} value={text} disabled={busy} onChange={event => setText(event.target.value)}
+        onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); submit(); } }}
+        placeholder={vi ? 'Dán nội dung cần kiểm tra, hoặc kéo thả tệp vào đây…' : 'Paste text to check, or drop files here…'}
+        aria-label={vi ? 'Nội dung cần kiểm tra' : 'Text to check'} />
       <div className="shell-composer-bar">
         <div className="shell-composer-tools">
           <button type="button" disabled={busy} onClick={() => void pick('files')} aria-label={vi ? 'Đính kèm tệp' : 'Attach files'} title={vi ? 'Đính kèm tệp' : 'Attach files'}><Icon d={ICONS.clip} /></button>
