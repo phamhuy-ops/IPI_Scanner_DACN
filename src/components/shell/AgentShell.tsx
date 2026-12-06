@@ -28,7 +28,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   // Gần đây = các lượt quét CHƯA lưu thành dự án (kho tạm); mỗi mục là một cuộc trò chuyện. Lưu bằng nút trên từng mục.
   const recentCurrent = useAgent(state => state.sessions[RECENT]);
   const recentArchive = useAgent(state => state.archive[RECENT]);
-  const recent = useMemo(() => [recentCurrent, ...(recentArchive ?? [])].filter(item => item?.prompt).slice(0, 8).map(item => {
+  const recent = useMemo(() => [recentCurrent, ...(recentArchive ?? [])].filter(item => item?.prompt).sort((x, y) => (y.startedAt ?? 0) - (x.startedAt ?? 0)).slice(0, 8).map(item => {
     const runs = item.files.map(file => item.byFile[file]?.run);
     const verdicts = runs.map(run => (run ? runVerdict(run, locale) : null));
     const verdict = item.running ? 'running' : (['block', 'review', 'error', 'allow'] as const).find(kind => verdicts.includes(kind)) ?? 'pending';
