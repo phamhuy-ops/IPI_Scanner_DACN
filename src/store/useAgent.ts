@@ -14,25 +14,41 @@ export interface AgentAnswer { status: 'asking' | 'done' | 'error'; text: string
 /** Một tin nhắn hỏi thêm sau khi quét (bên người dùng hoặc trợ lý). */
 export interface FollowUp { id: string; role: 'user' | 'assistant'; text: string; status?: 'asking' | 'done' | 'error' }
 export interface AgentSession {
+  /** Mã phiên (để mở lại từ danh sách Gần đây). */
+  id: string;
   prompt: AgentPrompt | null; answer: AgentAnswer | null; followups: FollowUp[];
   files: string[]; byFile: Record<string, AgentFileState>; focus: string | null; running: boolean; error: string; startedAt: number | null; finishedAt: number | null; cancelled: boolean;
 }
 
-export const EMPTY_SESSION: AgentSession = { prompt: null, answer: null, followups: [], files: [], byFile: {}, focus: null, running: false, error: '', startedAt: null, finishedAt: null, cancelled: false };
+export const EMPTY_SESSION: AgentSession = { id: '', prompt: null, answer: null, followups: [], files: [], byFile: {}, focus: null, running: false, error: '', startedAt: null, finishedAt: null, cancelled: false };
 
 const STORAGE_KEY = 'kora-agent-sessions-v1';
+const ARCHIVE_KEY = 'kora-agent-archive-v1';
+const ARCHIVE_LIMIT = 20;
+
+const revive = (projectId: string, session: AgentSession, index: number): AgentSession =>
+  ({ ...EMPTY_SESSION, ...session, id: session.id || `legacy-${projectId}-${index}`, running: false, cancelled: session.cancelled || session.running });
 
 /** Đọc các phiên chat đã lưu. Phiên đang chạy dở khi app đóng được đánh dấu là đã dừng. */
 function loadSessions(): Record<string, AgentSession> {
   try {
     const saved = JSON.parse(globalThis.localStorage?.getItem(STORAGE_KEY) ?? '{}') as Record<string, AgentSession>;
-    return Object.fromEntries(Object.entries(saved).map(([id, session]) => [id, { ...EMPTY_SESSION, ...session, running: false, cancelled: session.cancelled || session.running }]));
+    return Object.fromEntries(Object.entries(saved).map(([id, session]) => [id, revive(id, session, 0)]));
+  } catch { return {}; }
+}
+
+function loadArchive(): Record<string, AgentSession[]> {
+  try {
+    const saved = JSON.parse(globalThis.localStorage?.getItem(ARCHIVE_KEY) ?? '{}') as Record<string, AgentSession[]>;
+    return Object.fromEntries(Object.entries(saved).map(([id, list]) => [id, list.map((session, index) => revive(id, session, index + 1))]));
   } catch { return {}; }
 }
 
 interface AgentState {
   /** Phiên quét theo project (chỉ trong bộ nhớ, chưa lưu qua lần mở lại ứng dụng). */
   sessions: Record<string, AgentSession>;
+  /** Các lượt quét/chat cũ của từng project (mới nhất trước), hiện trong Gần đây. */
+  archive: Record<string, AgentSession[]>;
   /** Project đang có lượt quét chạy; sự kiện từ tiến trình chính không mang tên project nên gán vào đây. */
   runningProject: string | null;
   /** Project của lượt quét gần nhất; sự kiện đến muộn sau khi quét xong vẫn gán vào đây. */
@@ -42,6 +58,8 @@ interface AgentState {
   ask: (projectId: string, question: string) => Promise<void>;
   /** Xóa phiên của project để bắt đầu lượt mới (không làm khi đang quét). */
   reset: (projectId: string) => void;
+  /** Mở lại một phiên cũ; phiên đang xem được cất vào danh sách cũ (không làm khi đang quét). */
+  open: (projectId: string, sessionId: string) => void;
   /** Chọn tài liệu để xem chi tiết (dùng chung giữa danh sách gần đây và bảng kết quả). */
   setFocus: (projectId: string, file: string | null) => void;
   applyEvent: (channel: 'agent:files' | 'agent:step' | 'agent:file', data: unknown) => void;
@@ -52,12 +70,13 @@ const update = (state: AgentState, projectId: string, patch: (session: AgentSess
 
 export const useAgent = create<AgentState>((set, get) => ({
   sessions: loadSessions(),
+  archive: loadArchive(),
   runningProject: null,
   lastProject: null,
   start: async (projectId, target, prompt, question) => {
     const api = window.owaspWorkbench;
     if (!api?.agentScan || get().runningProject) return;
-    set(state => ({ runningProject: projectId, lastProject: projectId, ...update(state, projectId, () => ({ ...EMPTY_SESSION, prompt: prompt ?? null, answer: question ? { status: 'asking', text: '' } : null, running: true, startedAt: Date.now() })) }));
+    set(state => ({ runningProject: projectId, lastProject: projectId, ...update(state, projectId, () => ({ ...EMPTY_SESSION, id: `s${Date.now().toString(36)}`, prompt: prompt ?? null, answer: question ? { status: 'asking', text: '' } : null, running: true, startedAt: Date.now() })) }));
     try {
       if (question) {
         // Trả lời trước rồi mới quét; lỗi ở đây không được làm hỏng lượt quét.
@@ -95,7 +114,25 @@ export const useAgent = create<AgentState>((set, get) => ({
     try { patch({ text: await askQuickQuestion(text, { context, history }), status: 'done' }); }
     catch (cause) { patch({ text: cause instanceof Error ? cause.message : String(cause), status: 'error' }); }
   },
-  reset: projectId => { if (get().runningProject !== projectId) set(state => update(state, projectId, () => EMPTY_SESSION)); },
+  // Lần quét mới không xóa lượt trước: cất phiên đang xem vào danh sách cũ để vẫn mở lại được từ Gần đây.
+  reset: projectId => {
+    if (get().runningProject === projectId) return;
+    set(state => {
+      const current = state.sessions[projectId];
+      const archive = current?.prompt ? { ...state.archive, [projectId]: [current, ...(state.archive[projectId] ?? [])].slice(0, ARCHIVE_LIMIT) } : state.archive;
+      return { archive, ...update(state, projectId, () => EMPTY_SESSION) };
+    });
+  },
+  open: (projectId, sessionId) => {
+    if (get().runningProject === projectId) return;
+    set(state => {
+      const target = (state.archive[projectId] ?? []).find(session => session.id === sessionId);
+      if (!target) return state;
+      const current = state.sessions[projectId];
+      const rest = (state.archive[projectId] ?? []).filter(session => session.id !== sessionId);
+      return { archive: { ...state.archive, [projectId]: current?.prompt ? [current, ...rest] : rest }, ...update(state, projectId, () => target) };
+    });
+  },
   setFocus: (projectId, file) => set(state => update(state, projectId, session => ({ ...session, focus: file }))),
   applyEvent: (channel, data) => {
     const projectId = get().runningProject ?? get().lastProject;
@@ -124,6 +161,7 @@ function scheduleSave() {
       const alive = new Set(useProjects.getState().projects.map(project => project.id));
       const kept = Object.fromEntries(Object.entries(useAgent.getState().sessions).filter(([id, session]) => alive.has(id) && session.prompt));
       globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(kept));
+      globalThis.localStorage?.setItem(ARCHIVE_KEY, JSON.stringify(Object.fromEntries(Object.entries(useAgent.getState().archive).filter(([id, list]) => alive.has(id) && list.length))));
     } catch { /* shortcut: quá hạn mức localStorage thì bỏ qua việc lưu, nâng cấp lên lưu tệp khi phiên lớn */ }
   }, 400);
 }

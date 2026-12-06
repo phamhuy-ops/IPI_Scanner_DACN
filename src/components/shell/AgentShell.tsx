@@ -10,8 +10,6 @@ import { AgentHome } from './AgentHome';
 import { AgentChat } from './AgentChat';
 import { Icon, ICONS } from './icons';
 
-const baseName = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
-
 type Tab = 'scan' | 'results';
 
 /** Khung chính kiểu chatbot: thanh tiêu đề tự vẽ, thanh bên, hai tab (Quét tài liệu / Kết quả quét). */
@@ -23,12 +21,16 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   const [tab, setTab] = useState<Tab>('scan');
   const reduced = useReducedMotion();
 
-  const focusFile = session.focus;
-  const recent = useMemo(() => session.files.slice(0, 8).map(file => {
-    const run = session.byFile[file]?.run;
-    const verdict = run ? runVerdict(run, locale) : session.running ? 'running' : 'pending';
-    return { file, verdict };
-  }), [session, locale]);
+  const archive = useAgent(state => state.archive[projectId]);
+  // Gần đây = các lượt quét của project này (đang xem trước, rồi các lượt cũ); mỗi mục là một cuộc trò chuyện.
+  const recent = useMemo(() => [session, ...(archive ?? [])].filter(item => item.prompt).slice(0, 8).map(item => {
+    const runs = item.files.map(file => item.byFile[file]?.run);
+    const verdicts = runs.map(run => (run ? runVerdict(run, locale) : null));
+    const verdict = item.running ? 'running' : (['block', 'review', 'error', 'allow'] as const).find(kind => verdicts.includes(kind)) ?? 'pending';
+    const cards = item.prompt?.cards ?? [];
+    const title = cards.length ? `${cards[0].name}${cards.length > 1 ? ` (+${cards.length - 1})` : ''}` : (item.prompt?.text ?? '').replace(/\s+/g, ' ').slice(0, 48) || (vi ? 'Lượt quét' : 'Scan');
+    return { id: item.id, title, verdict, current: item === session };
+  }), [session, archive, locale, vi]);
   const verdictText: Record<string, string> = vi
     ? { block: 'Phát hiện chỉ dẫn đáng ngờ', review: 'Cần xem xét', allow: 'Không phát hiện', error: 'Không đọc được', running: 'Đang điều tra', pending: 'Đang chờ' }
     : { block: 'Suspicious instruction found', review: 'Needs review', allow: 'Nothing found', error: 'Could not read', running: 'Investigating', pending: 'Queued' };
@@ -63,9 +65,9 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         </nav>
         <ProjectList />
         <h2 className="shell-label">{vi ? 'GẦN ĐÂY' : 'RECENT'}</h2>
-        <ul className="shell-recent">{recent.length ? recent.map(({ file, verdict }) => <li key={file}>
-          <button type="button" className={file === focusFile ? 'is-focus' : ''} onClick={() => { useAgent.getState().setFocus(projectId, file); setTab('scan'); }}>
-            <span><strong title={file}>{baseName(file)}</strong><small>{verdictText[verdict]}</small></span><i className={`dot dot-${verdict}`} aria-hidden="true" />
+        <ul className="shell-recent">{recent.length ? recent.map(({ id, title, verdict, current }) => <li key={id}>
+          <button type="button" className={current ? 'is-focus' : ''} onClick={() => { if (!current) useAgent.getState().open(projectId, id); setTab('scan'); }}>
+            <span><strong title={title}>{title}</strong><small>{verdictText[verdict]}</small></span><i className={`dot dot-${verdict}`} aria-hidden="true" />
           </button>
         </li>) : <li className="shell-empty">{vi ? 'Chưa có lượt điều tra nào.' : 'No investigations yet.'}</li>}</ul>
         <div className="shell-sidebar-foot">
