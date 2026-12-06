@@ -18,6 +18,7 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
   const [open, setOpen] = useState(true);
   const [now, setNow] = useState(() => Date.now());
   const end = useRef<HTMLDivElement>(null);
+  const { answer } = session;
 
   useEffect(() => {
     if (!running) return undefined;
@@ -33,7 +34,8 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
   const paragraphs = running || !files.length ? [] : conclusion(files, runs, locale, session.cancelled);
   const firstFlagged = files.find(file => byFile[file]?.run && ['block', 'review'].includes(runVerdict(byFile[file].run!, locale))) ?? files[0] ?? null;
   const elapsed = session.startedAt ? Math.max(0, (session.finishedAt ?? now) - session.startedAt) : 0;
-  useEffect(() => { end.current?.scrollIntoView?.({ block: 'end', behavior: 'smooth' }); }, [stepCount, running, paragraphs.length]);
+  // Chỉ cuộn xuống khi có câu trả lời/kết luận mới, để tin nhắn của người dùng không bị đẩy khuất trong lúc quét.
+  useEffect(() => { end.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [answer?.status, paragraphs.length]);
 
   const mark: Record<string, string> = { done: '✓', active: '●', error: '✕' };
   const verdictText: Record<RunVerdict, string> = vi ? { block: 'đáng ngờ', review: 'cần xem xét', allow: 'không phát hiện', error: 'không đọc được' } : { block: 'suspicious', review: 'needs review', allow: 'nothing found', error: 'unreadable' };
@@ -46,6 +48,11 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
       {prompt.text && <p className="chat-user-text">{prompt.text}</p>}
     </div>}
     <div className="chat-bot" aria-live="polite">
+      {answer && <div className="chat-answer">
+        {answer.status === 'asking' ? <p className="chat-asking"><i className="chat-live" aria-hidden="true" />{vi ? 'Đang trả lời câu hỏi của bạn…' : 'Answering your question…'}</p>
+          : answer.status === 'done' ? <p className="chat-text">{answer.text}</p>
+            : <p className="shell-notice" role="alert">{vi ? 'Chưa trả lời được câu hỏi (mô hình local không phản hồi); phần quét tài liệu vẫn chạy bình thường.' : 'Could not answer the question (the local model did not respond); the document scan still runs.'}</p>}
+      </div>}
       <button type="button" className="chat-steps-toggle" aria-expanded={open} onClick={() => setOpen(value => !value)}>
         {running && <i className="chat-live" aria-hidden="true" />}<span>{title}</span>
         {!running && elapsed > 0 && <small>· {formatDuration(elapsed, locale)}</small>}

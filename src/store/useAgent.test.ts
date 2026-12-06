@@ -15,6 +15,19 @@ describe('useAgent', () => {
     expect(useAgent.getState().sessions.p1.byFile['a.md'].run?.flagged).toBe(true);
   });
 
+  it('trả lời câu hỏi chung trước rồi mới quét; model không phản hồi thì vẫn quét', async () => {
+    const order: string[] = [];
+    const bridge = (aiFetch: () => Promise<unknown>) => ({ owaspWorkbench: { aiFetch, agentScan: async () => { order.push('scan'); return { ok: true }; } } });
+    (globalThis as { window?: unknown }).window = bridge(async () => { order.push('ask'); return { ok: true, status: 200, body: JSON.stringify({ message: { content: 'Trả lời' } }) }; });
+    await useAgent.getState().start('q1', { filePaths: ['a.md'] }, { cards: [], text: 'IPI là gì?' }, 'IPI là gì?');
+    expect(order).toEqual(['ask', 'scan']);
+    expect(useAgent.getState().sessions.q1.answer).toEqual({ status: 'done', text: 'Trả lời' });
+    (globalThis as { window?: unknown }).window = bridge(async () => ({ ok: false, status: 0, body: '', error: 'down' }));
+    await useAgent.getState().start('q2', { filePaths: ['a.md'] }, undefined, 'x');
+    expect(useAgent.getState().sessions.q2.answer?.status).toBe('error');
+    expect(useAgent.getState().sessions.q2.error).toBe('');
+  });
+
   it('bù kết quả từ phản hồi cuối cho tệp chưa nhận được sự kiện', async () => {
     (globalThis as { window?: unknown }).window = { owaspWorkbench: { agentScan: async () => ({ ok: true, rows: [row('b.md', true)] }) } };
     const done = useAgent.getState().start('p3', { filePaths: ['b.md'] });
