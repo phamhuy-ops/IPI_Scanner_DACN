@@ -8,6 +8,7 @@ import { AgentDashboard } from '../AgentDashboard';
 import { ProjectList } from './ProjectList';
 import { AgentHome } from './AgentHome';
 import { AgentChat } from './AgentChat';
+import { AgentSidePanel } from './AgentSidePanel';
 import { Icon, ICONS } from './icons';
 
 type Tab = 'scan' | 'results';
@@ -83,6 +84,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
           </motion.div>
         </AnimatePresence>
       </main>
+      {tab === 'scan' && session.prompt && <AgentSidePanel onOpenResults={file => { useAgent.getState().setFocus(projectId, file); setTab('results'); }} />}
     </div>
   </div>;
 }

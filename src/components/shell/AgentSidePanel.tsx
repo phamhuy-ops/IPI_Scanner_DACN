@@ -1,0 +1,68 @@
+import { useEffect, useMemo } from 'react';
+import { buildPipeline, formatStep, runVerdict, suspiciousSpots, type RunVerdict } from '../../ai/agents/agentView';
+import { EMPTY_SESSION, useAgent } from '../../store/useAgent';
+import { useProjects } from '../../store/useProjects';
+import { useStore } from '../../store/useStore';
+import { Icon, ICONS } from './icons';
+
+const baseName = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
+const MAX_STEPS = 14, MAX_SPOTS = 6;
+
+/** Thanh bên phải của khung chat: môi trường (Ollama, thư mục, tài liệu), tiến trình các bước đã chạy và kết quả các vị trí đáng ngờ. */
+export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string) => void }) {
+  const locale = useStore(state => state.locale);
+  const ollama = useStore(state => state.ollamaStatus);
+  const vi = locale === 'vi';
+  const projectId = useProjects(state => state.activeId) ?? '';
+  const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
+  const { files, byFile, running, prompt } = session;
+  useEffect(() => { void useStore.getState().checkOllamaStatus(); }, []);
+
+  const folder = prompt?.cards.find(card => card.badge === 'THƯ MỤC' || card.badge === 'FOLDER');
+  const steps = useMemo(() => files.flatMap(file => {
+    const state = byFile[file], run = state?.run;
+    return buildPipeline(state?.steps ?? [], Boolean(run), locale, run ? !run.extractOk : false)
+      .filter(stage => stage.status === 'done' && stage.id !== 'conclude' && stage.id !== 'read')
+      .map(stage => ({ key: `${file}:${stage.id}`, label: stage.label, file, ms: stage.ms }));
+  }).slice(-MAX_STEPS), [files, byFile, locale]);
+  const spots = useMemo(() => files.flatMap(file => {
+    const state = byFile[file];
+    return state?.run ? suspiciousSpots(state.run, state.positions, locale).map((spot, index) => ({ ...spot, file, key: `${file}:${index}` })) : [];
+  }), [files, byFile, locale]);
+  const verdicts = files.map(file => ({ file, verdict: byFile[file]?.run ? runVerdict(byFile[file].run!, locale) : null }));
+
+  const verdictText: Record<RunVerdict, string> = vi ? { block: 'Đáng ngờ', review: 'Cần xem xét', allow: 'Không phát hiện', error: 'Không đọc được' } : { block: 'Suspicious', review: 'Needs review', allow: 'Nothing found', error: 'Unreadable' };
+  const ollamaText = !ollama.checked ? (vi ? 'Đang kiểm tra' : 'Checking') : ollama.available ? (vi ? 'Đang chạy' : 'Running') : (vi ? 'Không khả dụng' : 'Unavailable');
+
+  return <aside className="shell-side" aria-label={vi ? 'Môi trường, tiến trình và kết quả' : 'Environment, progress and results'}>
+    <h2 className="shell-label">{vi ? 'MÔI TRƯỜNG' : 'ENVIRONMENT'}</h2>
+    <ul className="side-list">
+      <li><span><Icon d={ICONS.shield} size={16} />Ollama</span><b><i className={`side-dot ${ollama.available ? 'ok' : ''}`} aria-hidden="true" />{ollamaText}</b></li>
+      <li><span><Icon d={ICONS.scan} size={16} />{vi ? 'Mô hình' : 'Model'}</span><b>Qwen3-4B</b></li>
+      <li><span><Icon d={ICONS.folder} size={16} />{vi ? 'Thư mục' : 'Folder'}</span><b title={folder?.key}>{folder ? folder.name : '—'}</b></li>
+      <li><span><Icon d={ICONS.file} size={16} />{vi ? 'Tài liệu' : 'Documents'}</span><b>{files.length ? `${files.length} ${vi ? 'tệp' : files.length === 1 ? 'file' : 'files'}` : '—'}</b></li>
+    </ul>
+
+    <h2 className="shell-label">{vi ? 'TIẾN TRÌNH' : 'PROGRESS'}</h2>
+    <ul className="side-list side-steps">
+      {steps.map(step => <li key={step.key}><span title={baseName(step.file)}><i className="side-check" aria-hidden="true">✓</i><em>{step.label}</em><small>{baseName(step.file)}</small></span><b>{step.ms !== undefined ? formatStep(step.ms, locale) : ''}</b></li>)}
+      {running && <li className="side-running"><span><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{vi ? 'Đang chạy…' : 'Running…'}</span></li>}
+      {!steps.length && !running && <li className="side-empty">{vi ? 'Chưa có bước nào.' : 'No steps yet.'}</li>}
+    </ul>
+
+    <h2 className="shell-label">{vi ? 'KẾT QUẢ' : 'RESULTS'}</h2>
+    <ul className="side-list side-results">
+      {verdicts.filter(item => item.verdict).map(({ file, verdict }) => <li key={file}>
+        <button type="button" onClick={() => onOpenResults(file)} title={file}><span><strong>{baseName(file)}</strong></span><em className={`side-pill pill-${verdict}`}>{verdictText[verdict!]}</em></button>
+      </li>)}
+      {spots.slice(0, MAX_SPOTS).map(spot => <li key={spot.key} className="side-spot">
+        <button type="button" onClick={() => onOpenResults(spot.file)}>
+          <span>{spot.line ? `${vi ? 'dòng' : 'line'} ${spot.line}` : spot.viewLabel}{spot.ruleId ? ` · ${spot.ruleId}` : spot.basis === 'model' ? ` · ${vi ? 'mô hình' : 'model'}` : ''}</span>
+          <small>{spot.text}</small>
+        </button>
+      </li>)}
+      {spots.length > MAX_SPOTS && <li className="side-empty">{vi ? `và ${spots.length - MAX_SPOTS} vị trí khác trong Kết quả quét` : `and ${spots.length - MAX_SPOTS} more in Scan results`}</li>}
+      {!verdicts.some(item => item.verdict) && <li className="side-empty">{vi ? 'Chưa có kết quả.' : 'No results yet.'}</li>}
+    </ul>
+  </aside>;
+}
