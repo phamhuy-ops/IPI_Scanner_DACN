@@ -21,10 +21,12 @@ body.theme-light .agent-shell {
 .agent-shell button { font-family: inherit; }
 
 /* Thanh tiêu đề tự vẽ (cửa sổ không khung): kéo được, nút bên trong không kéo */
-.shell-titlebar { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; height: 52px; flex: 0 0 auto; border-bottom: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); background: var(--sh-surface); }
+.shell-titlebar { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; height: 52px; flex: 0 0 auto; background: var(--sh-surface); }
 .desktop-window .shell-titlebar { -webkit-app-region: drag; user-select: none; }
 .shell-titlebar button, .shell-titlebar .header-actions { -webkit-app-region: no-drag; }
-.shell-brand { display: flex; align-items: center; gap: 9px; padding: 0 20px; }
+.shell-brand { display: flex; align-items: center; gap: 9px; padding: 0 20px; box-sizing: border-box; width: 296px; height: 100%; border-right: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); }
+/* Đường kẻ ngang dưới thanh tiêu đề chỉ chạy từ mép thanh bên sang phải, để đường dọc của thanh bên liền lên tới đỉnh cửa sổ */
+.shell-titlebar::after { content: ''; position: absolute; left: 296px; right: 0; bottom: 0; height: 1px; background: color-mix(in srgb, var(--sh-outline) 60%, transparent); pointer-events: none; }
 /* Hai bản logo: bản chữ sáng cho giao diện tối, bản chữ đậm cho giao diện sáng */
 .shell-logo { width: 26px; height: 26px; flex: 0 0 26px; }
 .shell-logo-light { display: none; }
