@@ -304,3 +304,5 @@ i.seg-system { background: var(--seg-system); } i.seg-steps { background: var(--
 .side-context-steps em { color: var(--sh-on); font-style: normal; font-variant-numeric: tabular-nums; text-align: right; }
 .side-context-steps small { grid-column: 1 / -1; font-size: 11.5px; }
 .chat-stopped { margin: 0; color: var(--sh-var); font-size: 12.5px; font-style: italic; }
+/* Tên phiên đang mở, nằm ngay cạnh đường viền dọc của thanh bên; chừa chỗ cho cụm tab ở giữa */
+.shell-session-title { position: absolute; top: 50%; left: 316px; transform: translateY(-50%); max-width: calc((100% - 296px - 320px) / 2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sh-var); font-size: 13px; font-weight: 500; }
