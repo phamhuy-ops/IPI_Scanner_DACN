@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { greeting } from '../../ai/agents/agentView';
 import { Icon, ICONS } from './icons';
-import { useAgent, type AgentPrompt, type AttachCard } from '../../store/useAgent';
+import { RECENT, useAgent, type AgentPrompt, type AttachCard } from '../../store/useAgent';
 import { AttachCards } from './AttachCards';
 import { useAutoGrow } from './useAutoGrow';
 import { useProjects } from '../../store/useProjects';
@@ -9,10 +9,9 @@ import { useStore } from '../../store/useStore';
 
 const SUPPORTED = ['.txt', '.md', '.pdf', '.docx', '.doc', '.csv', '.json', '.xml', '.html'];
 
-/** Lấy project đang mở; chưa có thì tạo một project mặc định để lượt quét có chỗ lưu kết quả. */
-export function ensureProject(name: string): string | null {
-  if (!useProjects.getState().activeId) useProjects.getState().createProject(name);
-  return useProjects.getState().activeId;
+/** Vùng lưu lượt quét: dự án đang mở, hoặc "Gần đây" (chưa lưu). Tuyệt đối không tự tạo dự án; người dùng tự lưu sau. */
+export function scanScope(): string {
+  return useProjects.getState().activeId ?? RECENT;
 }
 
 type Target = { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean };
@@ -36,8 +35,8 @@ export function AgentHome() {
   useEffect(() => { void useStore.getState().checkOllamaStatus(); }, []);
 
   const begin = (target: Target, prompt: AgentPrompt, question?: string) => {
-    const projectId = ensureProject(vi ? 'Điều tra tài liệu' : 'Investigation');
-    if (!projectId || useAgent.getState().runningProject) return;
+    const projectId = scanScope();
+    if (useAgent.getState().runningProject) return;
     setNotice('');
     void useAgent.getState().start(projectId, target, prompt, question);
   };

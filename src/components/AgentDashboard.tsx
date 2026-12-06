@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { buildPipeline, formatDuration, recommendations, reviewNotes, runVerdict, suspiciousSpots, totals, type RunVerdict } from '../ai/agents/agentView';
-import { EMPTY_SESSION, useAgent } from '../store/useAgent';
+import { EMPTY_SESSION, RECENT, useAgent } from '../store/useAgent';
 import { useProjects } from '../store/useProjects';
 import { useStore } from '../store/useStore';
 import type { AppLocale } from '../i18n/locale';
@@ -57,7 +57,7 @@ function Distribution({ summary, locale }: { summary: ReturnType<typeof totals>;
 export function AgentDashboard() {
   const locale = useStore(state => state.locale);
   const vi = locale === 'vi';
-  const projectId = useProjects(state => state.activeId) ?? '';
+  const projectId = useProjects(state => state.activeId) ?? RECENT;
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const now = useNow(session.running);
   const { files, byFile } = session;

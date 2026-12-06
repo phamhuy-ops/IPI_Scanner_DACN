@@ -22,6 +22,8 @@ type ProjectsState = {
   createProject: (name: string) => void;
   renameProject: (id: string, name: string) => void;
   selectProject: (id: string) => void;
+  /** Bỏ chọn dự án (về vùng "Gần đây" chưa lưu); không xóa gì. */
+  clearActive: () => void;
   deleteProject: (id: string) => void;
 };
 const storageKey = 'kora-projects-v1';
@@ -76,6 +78,11 @@ export const useProjects = create<ProjectsState>((set, get) => ({
     const state = useStore.getState();
     if (!name.trim() || state.ipiRunning || state.pickingSource) return;
     set(current => ({ projects: current.projects.map(project => project.id === id ? { ...project, name: name.trim().slice(0, 80) } : project) }));
+  },
+  clearActive: () => {
+    const state = useStore.getState();
+    if (state.ipiRunning || state.pickingSource) return;
+    set({ activeId: null });
   },
   selectProject: (id) => {
     const state = useStore.getState();

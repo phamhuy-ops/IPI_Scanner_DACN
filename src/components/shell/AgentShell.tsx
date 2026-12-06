@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { runVerdict } from '../../ai/agents/agentView';
-import { EMPTY_SESSION, useAgent } from '../../store/useAgent';
+import { EMPTY_SESSION, RECENT, useAgent } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import { AgentDashboard } from '../AgentDashboard';
@@ -17,26 +17,29 @@ type Tab = 'scan' | 'results';
 export function AgentShell({ actions }: { actions: ReactNode }) {
   const locale = useStore(state => state.locale);
   const vi = locale === 'vi';
-  const projectId = useProjects(state => state.activeId) ?? '';
+  const activeId = useProjects(state => state.activeId);
+  const projectId = activeId ?? RECENT;
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const [tab, setTab] = useState<Tab>('scan');
   const reduced = useReducedMotion();
 
-  const archive = useAgent(state => state.archive[projectId]);
-  // Gần đây = các lượt quét của project này (đang xem trước, rồi các lượt cũ); mỗi mục là một cuộc trò chuyện.
-  const recent = useMemo(() => [session, ...(archive ?? [])].filter(item => item.prompt).slice(0, 8).map(item => {
+  // Gần đây = các lượt quét CHƯA lưu thành dự án (kho tạm); mỗi mục là một cuộc trò chuyện. Lưu bằng nút trên từng mục.
+  const recentCurrent = useAgent(state => state.sessions[RECENT]);
+  const recentArchive = useAgent(state => state.archive[RECENT]);
+  const recent = useMemo(() => [recentCurrent, ...(recentArchive ?? [])].filter(item => item?.prompt).slice(0, 8).map(item => {
     const runs = item.files.map(file => item.byFile[file]?.run);
     const verdicts = runs.map(run => (run ? runVerdict(run, locale) : null));
     const verdict = item.running ? 'running' : (['block', 'review', 'error', 'allow'] as const).find(kind => verdicts.includes(kind)) ?? 'pending';
     const cards = item.prompt?.cards ?? [];
     const title = cards.length ? `${cards[0].name}${cards.length > 1 ? ` (+${cards.length - 1})` : ''}` : (item.prompt?.text ?? '').replace(/\s+/g, ' ').slice(0, 48) || (vi ? 'Lượt quét' : 'Scan');
-    return { id: item.id, title, verdict, current: item === session };
-  }), [session, archive, locale, vi]);
+    return { id: item.id, title, verdict, current: item === recentCurrent && activeId === null };
+  }), [recentCurrent, recentArchive, activeId, locale, vi]);
   const verdictText: Record<string, string> = vi
     ? { block: 'Phát hiện chỉ dẫn đáng ngờ', review: 'Cần xem xét', allow: 'Không phát hiện', error: 'Không đọc được', running: 'Đang điều tra', pending: 'Đang chờ' }
     : { block: 'Suspicious instruction found', review: 'Needs review', allow: 'Nothing found', error: 'Could not read', running: 'Investigating', pending: 'Queued' };
   const soon = vi ? 'Sắp có' : 'Soon';
-  const newScan = () => { if (projectId) useAgent.getState().reset(projectId); setTab('scan'); };
+  // Lần quét mới: rời dự án đang mở (dự án giữ nguyên) và cất lượt tạm hiện tại vào Gần đây.
+  const newScan = () => { useProjects.getState().clearActive(); useAgent.getState().reset(RECENT); setTab('scan'); };
 
   return <div className="agent-shell">
     <header className="shell-titlebar">
@@ -67,9 +70,15 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         <ProjectList />
         <h2 className="shell-label">{vi ? 'GẦN ĐÂY' : 'RECENT'}</h2>
         <ul className="shell-recent">{recent.length ? recent.map(({ id, title, verdict, current }) => <li key={id}>
-          <button type="button" className={current ? 'is-focus' : ''} onClick={() => { if (!current) useAgent.getState().open(projectId, id); setTab('scan'); }}>
+          <button type="button" className={current ? 'is-focus' : ''} onClick={() => {
+            useProjects.getState().clearActive();
+            if (id !== recentCurrent?.id) useAgent.getState().open(RECENT, id);
+            setTab('scan');
+          }}>
             <span><strong title={title}>{title}</strong><small>{verdictText[verdict]}</small></span><i className={`dot dot-${verdict}`} aria-hidden="true" />
           </button>
+          <button type="button" className="shell-recent-save" disabled={verdict === 'running'} aria-label={vi ? 'Lưu thành dự án' : 'Save as project'} title={vi ? 'Lưu thành dự án' : 'Save as project'}
+            onClick={() => { useAgent.getState().save(id, title); setTab('scan'); }}><Icon d={ICONS.save} size={14} /></button>
         </li>) : <li className="shell-empty">{vi ? 'Chưa có lượt điều tra nào.' : 'No investigations yet.'}</li>}</ul>
         <div className="shell-sidebar-foot">
           <span>Agent ReAct · Qwen3-4B · K = 16</span>
