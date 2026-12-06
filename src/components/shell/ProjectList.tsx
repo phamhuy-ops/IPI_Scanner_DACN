@@ -28,13 +28,12 @@ export function ProjectList() {
   return <section className="shell-projects" aria-label={vi ? 'Dự án đã lưu' : 'Saved projects'}>
     <div className="shell-group-head">
       <button type="button" className="shell-group-toggle" aria-expanded={open} onClick={() => setOpen(value => !value)}>
-        <span>{vi ? 'DỰ ÁN ĐÃ LƯU' : 'SAVED PROJECTS'}</span><small>{projects.length}</small>
+        <span>{vi ? 'DỰ ÁN ĐÃ LƯU' : 'SAVED PROJECTS'}</span>
         <span className={`shell-chevron ${open ? 'open' : ''}`}><Icon d={ICONS.chevron} size={14} /></span>
       </button>
       <button type="button" className="shell-icon-btn" disabled={busy || editing !== null} onClick={add} aria-label={vi ? 'Tạo dự án mới' : 'New project'} title={vi ? 'Tạo dự án mới' : 'New project'}><Icon d={ICONS.plus} size={15} /></button>
     </div>
     {open && <ul className="shell-project-list">
-      {!projects.length && <li className="shell-empty">{vi ? 'Chưa có dự án. Bấm + để tạo.' : 'No projects yet. Press + to create one.'}</li>}
       {projects.map(project => <li key={project.id}>
         {editing === project.id ? <form className="shell-project-edit" onSubmit={event => { event.preventDefault(); save(project.id); }}>
           <input autoFocus maxLength={80} value={name} aria-label={vi ? 'Tên dự án' : 'Project name'} onFocus={event => event.currentTarget.select()} onChange={event => setName(event.target.value)}
