@@ -15,7 +15,7 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
   const projectId = useProjects(state => state.activeId) ?? '';
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const { files, byFile, running, prompt } = session;
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false); // luôn gập sẵn; người dùng bấm vào tiêu đề khi muốn xem từng bước
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [now, setNow] = useState(() => Date.now());
   const end = useRef<HTMLDivElement>(null);
@@ -26,8 +26,6 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, [running]);
-  // Khi quét xong thì gập phần tiến trình lại, chỉ để kết luận nổi bật.
-  useEffect(() => { setOpen(running); }, [running]);
 
   const runs = useMemo(() => Object.fromEntries(files.map(file => [file, byFile[file]?.run])), [files, byFile]);
   const stepCount = files.reduce((sum, file) => sum + (byFile[file]?.steps.length ?? 0), 0);
