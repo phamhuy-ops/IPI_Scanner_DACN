@@ -98,10 +98,6 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-recent button:hover { background: var(--sh-container); }
 .shell-recent li { position: relative; }
 .shell-recent span { min-width: 0; display: grid; }
-.shell-recent .shell-recent-save { position: absolute; top: 50%; right: 28px; width: 26px; height: 26px; padding: 0; display: grid; place-items: center; transform: translateY(-50%); border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); opacity: 0; transition: opacity .15s ease-out, background .15s ease-out; cursor: pointer; }
-.shell-recent li:hover .shell-recent-save, .shell-recent .shell-recent-save:focus-visible { opacity: 1; }
-.shell-recent .shell-recent-save:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-accent); }
-.shell-recent .shell-recent-save:disabled { cursor: not-allowed; }
 .shell-recent strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; }
 .shell-recent small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sh-var); font-size: 11.5px; }
 .shell-empty { padding: 4px 12px; color: var(--sh-var); font-size: 12px; }

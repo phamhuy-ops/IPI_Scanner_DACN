@@ -85,8 +85,6 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
           }}>
             <span><strong title={title}>{title}</strong><small>{verdictText[verdict]}</small></span><i className={`dot dot-${verdict}`} aria-hidden="true" />
           </button>
-          <button type="button" className="shell-recent-save" disabled={verdict === 'running'} aria-label={vi ? 'Lưu thành dự án' : 'Save as project'} title={vi ? 'Lưu thành dự án' : 'Save as project'}
-            onClick={() => { useAgent.getState().save(id, title); setTab('scan'); }}><Icon d={ICONS.save} size={14} /></button>
         </li>) : <li className="shell-empty">{vi ? 'Chưa có lượt điều tra nào.' : 'No investigations yet.'}</li>}</ul>
         <div className="shell-sidebar-foot">
           <span>Agent ReAct · Qwen3-4B · K = 16</span>
