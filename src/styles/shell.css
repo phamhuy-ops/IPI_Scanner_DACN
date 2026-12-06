@@ -175,7 +175,7 @@ body.theme-light .shell-logo-light { display: block; }
 .chat-answer p { margin: 0; }
 .chat-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .chat-asking { display: inline-flex; align-items: center; gap: 8px; color: var(--sh-var); }
-.chat-composer { position: sticky; bottom: 0; display: grid; gap: 8px; justify-items: center; margin-top: auto; padding-top: 8px; text-align: center; }
+.chat-composer { position: sticky; bottom: 0; display: grid; gap: 8px; justify-items: center; margin-top: auto; padding-top: 24px; text-align: center; background: linear-gradient(to top, color-mix(in srgb, var(--sh-surface) 94%, transparent) 72%, transparent); }
 .chat-composer .shell-composer { padding: 12px 18px 8px; border-radius: 20px; }
 .chat-composer textarea { max-height: 160px; }
 .chat-composer .shell-composer-bar { justify-content: flex-end; margin-top: 4px; }
@@ -224,9 +224,13 @@ body.theme-light .shell-logo-light { display: block; }
 .agent-shell ::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
 .agent-shell ::-webkit-scrollbar-track, .agent-shell ::-webkit-scrollbar-corner { background: transparent; }
 .agent-shell ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-/* Trình duyệt tính độ dài thanh trượt theo tỉ lệ khung nhìn/nội dung và không cho đặt trực tiếp; chừa hai đầu rãnh trống để rút ngắn rãnh, nên thanh trượt ngắn đi theo. */
-.agent-shell ::-webkit-scrollbar-button:vertical:start:decrement, .agent-shell ::-webkit-scrollbar-button:vertical:end:increment { display: block; width: 10px; height: 72px; background: transparent; }
-.agent-shell ::-webkit-scrollbar-button:horizontal:start:decrement, .agent-shell ::-webkit-scrollbar-button:horizontal:end:increment { display: block; width: 72px; height: 10px; background: transparent; }
+/* Mũi tên nhỏ ở hai đầu thanh cuộn (độ dài thanh trượt do trình duyệt tính theo tỉ lệ nội dung nên chat càng dài thanh càng ngắn). */
+.agent-shell ::-webkit-scrollbar-button:vertical:start:decrement, .agent-shell ::-webkit-scrollbar-button:vertical:end:increment { display: block; width: 10px; height: 14px; background-color: transparent; background-repeat: no-repeat; background-position: center; }
+.agent-shell ::-webkit-scrollbar-button:vertical:start:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 3 8.5 7h-7z' fill='%23a8a096'/%3E%3C/svg%3E"); }
+.agent-shell ::-webkit-scrollbar-button:vertical:end:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 7 1.5 3h7z' fill='%23a8a096'/%3E%3C/svg%3E"); }
+.agent-shell ::-webkit-scrollbar-button:vertical:start:decrement:hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 3 8.5 7h-7z' fill='%23e8e4de'/%3E%3C/svg%3E"); }
+.agent-shell ::-webkit-scrollbar-button:vertical:end:increment:hover { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 7 1.5 3h7z' fill='%23e8e4de'/%3E%3C/svg%3E"); }
+.agent-shell ::-webkit-scrollbar-button:horizontal:start:decrement, .agent-shell ::-webkit-scrollbar-button:horizontal:end:increment { display: none; }
 .agent-shell ::-webkit-scrollbar-thumb { min-height: 28px; min-width: 28px; border: 3px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--sh-var) 26%, transparent); background-clip: padding-box; }
 .agent-shell ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--sh-var) 55%, transparent); background-clip: padding-box; }
 .agent-shell .shell-side::-webkit-scrollbar { display: none; }
@@ -243,3 +247,5 @@ body.theme-light .shell-logo-light { display: block; }
 @media (prefers-reduced-motion: reduce) { .dot-running { animation: none; } }
 /* Giảm chuyển động: ba chấm không nhảy mà sáng lần lượt (chỉ đổi độ mờ). */
 @media (prefers-reduced-motion: reduce) { .chat-dots i { animation: chat-fade 1.2s ease-in-out infinite !important; } .chat-dots i:nth-child(2) { animation-delay: .3s !important; } .chat-dots i:nth-child(3) { animation-delay: .6s !important; } }
+body.theme-light .agent-shell ::-webkit-scrollbar-button:vertical:start:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 3 8.5 7h-7z' fill='%236b645b'/%3E%3C/svg%3E"); }
+body.theme-light .agent-shell ::-webkit-scrollbar-button:vertical:end:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 7 1.5 3h7z' fill='%236b645b'/%3E%3C/svg%3E"); }
