@@ -11,17 +11,6 @@ import { Icon, ICONS } from './icons';
 const baseName = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
 
 /** Khung chat sau khi gửi: tin của người dùng căn phải, câu trả lời căn trái không khung (tiến trình, kết luận, đường dẫn sang Kết quả quét). */
-/** Khung xương mô phỏng bố cục câu trả lời sắp hiện (đoạn văn, danh sách đánh số, lời dẫn sang Kết quả quét), giảm giật khi nội dung thay vào. */
-const SKELETON = {
-  answer: [['p', 100, 94, 56], ['li', 86, 48], ['li', 90, 62], ['li', 82], ['p', 72]],
-  conclusion: [['p', 96, 58], ['p', 84], ['link', 38]],
-} as const;
-function ChatSkeleton({ label, kind }: { label: string; kind: keyof typeof SKELETON }) {
-  return <div className={`chat-skeleton chat-skeleton-${kind}`} role="status" aria-label={label}>{SKELETON[kind].map(([type, ...widths], index) => <div key={index} className={`skel-${type}`}>
-    {type === 'li' && <b />}<span>{widths.map((width, line) => <i key={line} style={{ width: `${width}%` }} />)}</span>
-  </div>)}</div>;
-}
-
 export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | null) => void }) {
   const locale = useStore(state => state.locale);
   const vi = locale === 'vi';
@@ -69,7 +58,7 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
     </div>}
     <div className="chat-bot" aria-live="polite">
       {answer && <div className="chat-answer">
-        {answer.status === 'asking' ? <ChatSkeleton kind="answer" label={vi ? 'Đang trả lời câu hỏi của bạn…' : 'Answering your question…'} />
+        {answer.status === 'asking' ? <p className="chat-asking"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{vi ? 'Đang trả lời câu hỏi của bạn…' : 'Answering your question…'}</p>
           : answer.status === 'done' ? <ChatText text={answer.text} />
             : <p className="shell-notice" role="alert">{vi ? 'Chưa trả lời được câu hỏi (mô hình local không phản hồi); phần quét tài liệu vẫn chạy bình thường.' : 'Could not answer the question (the local model did not respond); the document scan still runs.'}</p>}
       </div>}
@@ -95,7 +84,6 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
       }) : <li className="chat-wait">{vi ? 'Đang đọc tài liệu…' : 'Reading documents…'}</li>}</ul>}
       {running && <button type="button" className="shell-link" onClick={() => void window.owaspWorkbench?.stopScan()}>{vi ? 'Dừng quét' : 'Stop'}</button>}
       {session.error && <p className="shell-notice" role="alert">{session.error}</p>}
-      {running && paragraphs.length === 0 && <ChatSkeleton label={vi ? 'Đang tổng hợp kết luận…' : 'Preparing the conclusion…'} kind="conclusion" />}
       {paragraphs.length > 0 && <div className="chat-answer">
         {paragraphs.map(text => <p key={text}>{text}</p>)}
         <button type="button" className="chat-open" onClick={() => onOpenResults(firstFlagged)}>{vi ? 'Xem chi tiết trong Kết quả quét' : 'See details in Scan results'} →</button>
@@ -104,7 +92,7 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
     {followups.map(item => item.role === 'user'
       ? <div key={item.id} className="chat-user"><p className="chat-user-text">{item.text}</p></div>
       : <div key={item.id} className="chat-bot">{item.status === 'asking'
-        ? <ChatSkeleton kind="answer" label={vi ? 'Đang trả lời…' : 'Answering…'} />
+        ? <p className="chat-asking"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{vi ? 'Đang trả lời…' : 'Answering…'}</p>
         : item.status === 'error' ? <p className="shell-notice" role="alert">{vi ? 'Chưa trả lời được (mô hình local không phản hồi).' : 'Could not answer (the local model did not respond).'}</p>
           : <ChatText text={item.text} />}</div>)}
     {!running && !asking && files.length > 0 && suggestions.length > 0 && <div className="chat-suggest" aria-label={vi ? 'Gợi ý câu hỏi' : 'Suggested questions'}>
