@@ -33,11 +33,11 @@ export function AgentHome() {
 
   useEffect(() => { void useStore.getState().checkOllamaStatus(); }, []);
 
-  const begin = (target: Target, prompt: AgentPrompt) => {
+  const begin = (target: Target, prompt: AgentPrompt, question?: string) => {
     const projectId = ensureProject(vi ? 'Điều tra tài liệu' : 'Investigation');
     if (!projectId || useAgent.getState().runningProject) return;
     setNotice('');
-    void useAgent.getState().start(projectId, target, prompt);
+    void useAgent.getState().start(projectId, target, prompt, question);
   };
   const pick = async (kind: 'files' | 'folder') => {
     if (busy || !api) return;
@@ -58,7 +58,7 @@ export function AgentHome() {
   });
   const submit = () => {
     if (busy) return;
-    if (staged) { begin(staged.target, { cards: staged.cards }); setStaged(null); setText(''); }
+    if (staged) { const question = text.trim(); begin(staged.target, { cards: staged.cards, text: question || undefined }, question || undefined); setStaged(null); setText(''); }
     else if (text.trim()) { begin({ text }, { cards: [], text }); setText(''); }
   };
   const pasteFromClipboard = async () => {
