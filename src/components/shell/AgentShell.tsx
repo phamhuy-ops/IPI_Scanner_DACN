@@ -64,7 +64,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         <ProjectList />
         <h2 className="shell-label">{vi ? 'GẦN ĐÂY' : 'RECENT'}</h2>
         <ul className="shell-recent">{recent.length ? recent.map(({ file, verdict }) => <li key={file}>
-          <button type="button" className={tab === 'results' && file === focusFile ? 'is-focus' : ''} onClick={() => { useAgent.getState().setFocus(projectId, file); setTab('results'); }}>
+          <button type="button" className={file === focusFile ? 'is-focus' : ''} onClick={() => { useAgent.getState().setFocus(projectId, file); setTab('scan'); }}>
             <span><strong title={file}>{baseName(file)}</strong><small>{verdictText[verdict]}</small></span><i className={`dot dot-${verdict}`} aria-hidden="true" />
           </button>
         </li>) : <li className="shell-empty">{vi ? 'Chưa có lượt điều tra nào.' : 'No investigations yet.'}</li>}</ul>
