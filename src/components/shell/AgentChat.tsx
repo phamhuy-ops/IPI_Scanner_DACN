@@ -82,7 +82,6 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
           </li>)}</ol>}
         </li>;
       }) : <li className="chat-wait">{vi ? 'Đang đọc tài liệu…' : 'Reading documents…'}</li>}</ul>}
-      {running && <button type="button" className="shell-link" onClick={() => void window.owaspWorkbench?.stopScan()}>{vi ? 'Dừng quét' : 'Stop'}</button>}
       {session.error && <p className="shell-notice" role="alert">{session.error}</p>}
       {paragraphs.length > 0 && <div className="chat-answer">
         {paragraphs.map(text => <p key={text}>{text}</p>)}
@@ -107,7 +106,9 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
           placeholder={vi ? 'Hỏi thêm về kết quả hoặc về chỉ dẫn ẩn…' : 'Ask a follow-up about the results or hidden instructions…'} aria-label={vi ? 'Hỏi thêm' : 'Ask a follow-up'} />
         <div className="shell-composer-bar">
           <span className="shell-model" title="qwen3:4b-instruct-2507-q4_K_M">Qwen3-4B · K = 16</span>
-          <button type="button" className="shell-send" disabled={running || asking || !draft.trim()} onClick={send} aria-label={vi ? 'Gửi' : 'Send'}><Icon d={ICONS.up} /></button>
+          {running
+            ? <button type="button" className="shell-send is-stop" onClick={() => void window.owaspWorkbench?.stopScan()} aria-label={vi ? 'Dừng quét' : 'Stop'} title={vi ? 'Dừng quét' : 'Stop'}><Icon d={ICONS.stop} /></button>
+            : <button type="button" className="shell-send" disabled={asking || !draft.trim()} onClick={send} aria-label={vi ? 'Gửi' : 'Send'}><Icon d={ICONS.up} /></button>}
         </div>
       </div>
       <small>{vi ? 'Kora.i chạy mô hình nhỏ trên máy nên có thể sai. Hãy kiểm tra lại thông tin quan trọng.' : 'Kora.i runs a small on-device model and can make mistakes. Verify important information.'}</small>
