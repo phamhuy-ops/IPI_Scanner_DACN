@@ -32,7 +32,7 @@ body.theme-light .shell-logo-dark { display: none; }
 body.theme-light .shell-logo-light { display: block; }
 .shell-brand strong { font-family: "Source Serif 4", "Be Vietnam Pro", Georgia, serif; font-size: 18px; font-weight: 600; letter-spacing: -.2px; }
 /* Công tắc hai tab: căn giữa theo vùng nội dung (bên phải thanh bên 260 px), viên trượt chuyển động khi đổi tab */
-.shell-tabs { position: absolute; top: 50%; left: calc(260px + (100% - 260px) / 2); transform: translate(-50%, -50%); display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--sh-tab-track); }
+.shell-tabs { position: absolute; top: 50%; left: calc(296px + (100% - 296px) / 2); transform: translate(-50%, -50%); display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--sh-tab-track); }
 .shell-tabs button { position: relative; min-width: 104px; height: 30px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--sh-var); font-size: 13px; font-weight: 500; cursor: pointer; transition: color .18s ease-out; }
 .shell-tabs button:hover { color: var(--sh-on); }
 .shell-tabs button.active { color: var(--sh-on); }
@@ -55,7 +55,7 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-titlebar .window-close:hover:not(:disabled) { background: color-mix(in srgb, var(--sh-error) 12%, var(--sh-container)); color: var(--sh-error); }
 
 .shell-body { flex: 1 1 auto; min-height: 0; display: flex; }
-.shell-sidebar { flex: 0 0 260px; display: flex; flex-direction: column; gap: 14px; padding: 16px 12px; overflow-y: auto; border-right: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); background: var(--sh-surface); }
+.shell-sidebar { flex: 0 0 296px; display: flex; flex-direction: column; gap: 14px; padding: 16px 12px; overflow-y: auto; border-right: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); background: var(--sh-surface); }
 .shell-nav { display: flex; flex-direction: column; gap: 4px; }
 .shell-nav-main { padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); }
 .shell-nav > button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--sh-var); font-size: 12.5px; font-weight: 500; text-align: left; cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
@@ -199,7 +199,7 @@ body.theme-light .shell-logo-light { display: block; }
 .chat-open { padding: 0; border: 0; background: none; color: var(--sh-accent); font-size: 13.5px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Thanh bên phải: cùng nền, lề, cỡ chữ, bo góc và kiểu nhãn với thanh bên trái (.shell-sidebar) */
-.shell-side { flex: 0 0 288px; display: flex; flex-direction: column; gap: 4px; padding: 16px 12px; overflow-x: hidden; overflow-y: auto; border-left: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); background: var(--sh-surface); text-align: left; }
+.shell-side { flex: 0 0 324px; display: flex; flex-direction: column; gap: 4px; padding: 16px 12px; overflow-x: hidden; overflow-y: auto; border-left: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); background: var(--sh-surface); text-align: left; }
 .shell-side .shell-label { margin: 0 0 4px; padding: 14px 12px 0; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 40%, transparent); }
 .shell-side .shell-label:first-child { padding-top: 0; border-top: 0; }
 .shell-side .side-list { margin-bottom: 14px; } .shell-side .side-list:last-child { margin-bottom: 0; }
