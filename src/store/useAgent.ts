@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { askQuickQuestion } from '../ai/agents/askQuestion';
+import { askQuickQuestion, type ChatTurn } from '../ai/agents/askQuestion';
 import { resultsContext } from '../ai/agents/agentView';
 import { useStore } from './useStore';
 import { useProjects } from './useProjects';
@@ -77,6 +77,14 @@ interface AgentState {
   applyEvent: (channel: 'agent:files' | 'agent:step' | 'agent:file', data: unknown) => void;
 }
 
+/** Phần đưa cho mô hình khi chat: tóm tắt kết quả (không kèm câu chữ trong tài liệu) và lịch sử hỏi đáp. */
+export function chatInputs(session: AgentSession, locale: 'vi' | 'en'): { context?: string; history: ChatTurn[] } {
+  const history = session.followups.filter(item => item.status !== 'error' && item.text && !item.cards && !item.scan).map(item => ({ role: item.role, text: item.text }));
+  const runs = Object.fromEntries(session.files.map(file => [file, session.byFile[file]?.run]));
+  const positions = Object.fromEntries(session.files.map(file => [file, session.byFile[file]?.positions]));
+  return { context: session.files.length ? resultsContext(session.files, runs, positions, locale) : undefined, history };
+}
+
 const patchScan = (session: AgentSession, itemId: string | null, change: Partial<ScanRound>): AgentSession => (itemId
   ? { ...session, followups: session.followups.map(item => (item.id === itemId && item.scan ? { ...item, scan: { ...item.scan, ...change } } : item)) } : session);
 
@@ -135,10 +143,7 @@ export const useAgent = create<AgentState>((set, get) => {
     const text = question.trim();
     if (!session || !text || session.running || session.followups.some(item => item.status === 'asking')) return;
     const stamp = Date.now(), reply = `${stamp}-a`;
-    const history = session.followups.filter(item => item.status !== 'error' && item.text && !item.cards && !item.scan).map(item => ({ role: item.role, text: item.text }));
-    const runs = Object.fromEntries(session.files.map(file => [file, session.byFile[file]?.run]));
-    const positions = Object.fromEntries(session.files.map(file => [file, session.byFile[file]?.positions]));
-    const context = session.files.length ? resultsContext(session.files, runs, positions, useStore.getState().locale) : undefined;
+    const { context, history } = chatInputs(session, useStore.getState().locale);
     const patch = (change: Partial<FollowUp>) => set(state => update(state, projectId, current => ({ ...current, followups: current.followups.map(item => (item.id === reply ? { ...item, ...change } : item)) })));
     set(state => update(state, projectId, current => ({ ...current, followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text, status: 'done' }, { id: reply, role: 'assistant', text: '', status: 'asking' }] })));
     try { patch({ text: await askQuickQuestion(text, { context, history }), status: 'done' }); }

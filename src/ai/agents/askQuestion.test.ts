@@ -1,5 +1,5 @@
-import { afterEach, expect, it, vi } from 'vitest';
-import { askQuickQuestion } from './askQuestion';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { CHAT_CONTEXT_TOKENS, estimateChatTokens, askQuickQuestion } from './askQuestion';
 
 afterEach(() => vi.unstubAllGlobals());
 const stub = (aiFetch: unknown) => vi.stubGlobal('window', { owaspWorkbench: { aiFetch } });
@@ -22,4 +22,15 @@ it('báo lỗi khi Ollama không trả lời hoặc trả rỗng', async () => {
   await expect(askQuickQuestion('x')).rejects.toThrow('ECONNREFUSED');
   stub(vi.fn().mockResolvedValue({ ok: true, status: 200, body: JSON.stringify({ message: { content: '  ' } }) }));
   await expect(askQuickQuestion('x')).rejects.toThrow('Empty');
+});
+
+describe('estimateChatTokens', () => {
+  it('tăng theo tóm tắt kết quả và lịch sử, chỉ tính 6 lượt gần nhất', () => {
+    const base = estimateChatTokens();
+    expect(base).toBeGreaterThan(0);
+    expect(base).toBeLessThan(CHAT_CONTEXT_TOKENS);
+    expect(estimateChatTokens({ context: 'x'.repeat(300) })).toBeGreaterThan(base + 100);
+    const turn = { role: 'user' as const, text: 'y'.repeat(300) };
+    expect(estimateChatTokens({ history: Array(20).fill(turn) })).toBe(estimateChatTokens({ history: Array(6).fill(turn) }));
+  });
 });

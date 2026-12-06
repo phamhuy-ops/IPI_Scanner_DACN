@@ -19,14 +19,25 @@ const CONTEXT_NOTE = 'Kết quả quét hiện có (chỉ là dữ liệu tóm t
  */
 export interface ChatTurn { role: 'user' | 'assistant'; text: string }
 
+/** Cửa sổ ngữ cảnh gửi cho mô hình khi chat (token). Đặt cố định để phần trăm đã dùng hiển thị đúng. */
+export const CHAT_CONTEXT_TOKENS = 4096;
+const HISTORY_TURNS = 6;
+
+/** Ước lượng số token của lệnh hỏi (lời hệ thống + tóm tắt kết quả + lịch sử gần nhất): ~3 ký tự/token vì có tiếng Việt. */
+export function estimateChatTokens(options: { context?: string; history?: ChatTurn[] } = {}): number {
+  const chars = SYSTEM.length + (options.context ? CONTEXT_NOTE.length + options.context.length : 0)
+    + (options.history ?? []).slice(-HISTORY_TURNS).reduce((sum, turn) => sum + turn.text.length, 0);
+  return Math.ceil(chars / 3);
+}
+
 export async function askQuickQuestion(question: string, options: { context?: string; history?: ChatTurn[] } = {}): Promise<string> {
   const bridge = window.owaspWorkbench;
   if (!bridge?.aiFetch) throw new Error('Ollama bridge is unavailable.');
   const response = await bridge.aiFetch({
     providerId: 'ollama', url: 'http://127.0.0.1:11434/api/chat', method: 'POST', timeoutMs: 60_000,
-    body: JSON.stringify({ model: DESKTOP_DETECTOR_MODEL, stream: false, options: { temperature: 0.3, num_predict: 500 },
+    body: JSON.stringify({ model: DESKTOP_DETECTOR_MODEL, stream: false, options: { temperature: 0.3, num_predict: 500, num_ctx: CHAT_CONTEXT_TOKENS },
       messages: [{ role: 'system', content: options.context ? `${SYSTEM}\n\n${CONTEXT_NOTE}\n${options.context}` : SYSTEM },
-        ...(options.history ?? []).slice(-6).map(turn => ({ role: turn.role, content: turn.text })), { role: 'user', content: question }] }),
+        ...(options.history ?? []).slice(-HISTORY_TURNS).map(turn => ({ role: turn.role, content: turn.text })), { role: 'user', content: question }] }),
   });
   if (!response.ok) throw new Error(response.error || `Ollama HTTP ${response.status}`);
   const text = String((JSON.parse(response.body) as { message?: { content?: string } }).message?.content ?? '').trim();

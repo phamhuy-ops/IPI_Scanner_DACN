@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { buildPipeline, formatStep, runVerdict, suspiciousSpots, type RunVerdict } from '../../ai/agents/agentView';
-import { EMPTY_SESSION, RECENT, useAgent } from '../../store/useAgent';
+import { CHAT_CONTEXT_TOKENS, estimateChatTokens } from '../../ai/agents/askQuestion';
+import { EMPTY_SESSION, RECENT, chatInputs, useAgent } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import { Icon, ICONS } from './icons';
@@ -30,6 +31,9 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
     const state = byFile[file];
     return state?.run ? suspiciousSpots(state.run, state.positions, locale).map((spot, index) => ({ ...spot, file, key: `${file}:${index}` })) : [];
   }), [files, byFile, locale]);
+  const used = useMemo(() => estimateChatTokens(chatInputs(session, locale)), [session, locale]);
+  const percent = Math.round(used / CHAT_CONTEXT_TOKENS * 100);
+  const tier = percent > 75 ? 3 : percent > 50 ? 2 : percent > 25 ? 1 : 0; // xanh lá → vàng → cam → đỏ
   const verdicts = files.map(file => ({ file, verdict: byFile[file]?.run ? runVerdict(byFile[file].run!, locale) : null }));
 
   const verdictText: Record<RunVerdict, string> = vi ? { block: 'Đáng ngờ', review: 'Cần xem xét', allow: 'Không phát hiện', error: 'Không đọc được' } : { block: 'Suspicious', review: 'Needs review', allow: 'Nothing found', error: 'Unreadable' };
@@ -43,6 +47,13 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
       <li><span><Icon d={ICONS.folder} size={16} />{vi ? 'Thư mục' : 'Folder'}</span><b title={folder?.key}>{folder ? folder.name : '—'}</b></li>
       <li><span><Icon d={ICONS.file} size={16} />{vi ? 'Tài liệu' : 'Documents'}</span><b>{files.length ? `${files.length} ${vi ? 'tệp' : files.length === 1 ? 'file' : 'files'}` : '—'}</b></li>
     </ul>
+
+    <h2 className="shell-label">{vi ? 'NGỮ CẢNH' : 'CONTEXT'}</h2>
+    <div className={`side-context tier-${tier}`} title={vi ? 'Ước lượng phần cửa sổ ngữ cảnh của mô hình đã dùng trong phiên này' : 'Estimated share of the model context window used in this session'}>
+      <div className="side-context-head"><span>{vi ? 'Đã dùng' : 'Used'}</span><b>{percent}%</b></div>
+      <div className="side-meter" role="progressbar" aria-label={vi ? 'Ngữ cảnh đã dùng' : 'Context used'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}><i style={{ width: `${Math.min(percent, 100)}%` }} /></div>
+      <small>{percent > 100 ? (vi ? 'Vượt giới hạn: mô hình có thể quên phần đầu cuộc trò chuyện' : 'Over the limit: the model may forget the start of the chat') : `≈ ${used.toLocaleString(vi ? 'vi-VN' : 'en-US')} / ${CHAT_CONTEXT_TOKENS.toLocaleString(vi ? 'vi-VN' : 'en-US')} token`}</small>
+    </div>
 
     <h2 className="shell-label">{vi ? 'TIẾN TRÌNH' : 'PROGRESS'}</h2>
     <ul className="side-list side-steps">
