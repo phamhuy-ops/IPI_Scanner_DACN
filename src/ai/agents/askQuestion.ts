@@ -61,7 +61,7 @@ export function fitChat(question: string, options: { context?: string; history?:
   }
   const fixed = context ? tokensOf(CONTEXT_NOTE.length + context.length) : 0;
   const history = (options.history ?? []).slice(-HISTORY_TURNS);
-  let dropped = (options.history ?? []).length - history.length;
+  let dropped = 0; // chỉ đếm lượt bị bỏ vì hết chỗ, không đếm lượt nằm ngoài 6 lượt gần nhất
   while (history.length && fixed + tokensOf(history.reduce((sum, turn) => sum + turn.text.length, 0)) > budget) {
     history.shift(); dropped += 1;
     if (history[0]?.role === 'assistant') { history.shift(); dropped += 1; } // không để lịch sử bắt đầu bằng câu trả lời mồ côi
