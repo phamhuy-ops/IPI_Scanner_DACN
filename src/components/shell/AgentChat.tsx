@@ -16,6 +16,7 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const { files, byFile, running, prompt } = session;
   const [open, setOpen] = useState(true);
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [now, setNow] = useState(() => Date.now());
   const end = useRef<HTMLDivElement>(null);
   const { answer } = session;
@@ -61,9 +62,13 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
       {open && <ul className="chat-steps">{files.length ? files.map(file => {
         const state = byFile[file], run = state?.run;
         const stages = buildPipeline(state?.steps ?? [], Boolean(run), locale, run ? !run.extractOk : false).filter(stage => ['done', 'active', 'error'].includes(stage.status) && stage.id !== 'conclude');
+        const expanded = toggled[file] ?? !run; // đang điều tra thì mở sẵn, xong thì gập
         return <li key={file}>
-          <div className="chat-file"><strong title={file}>{baseName(file)}</strong><small>{run ? verdictText[runVerdict(run, locale)] : state ? (vi ? 'đang điều tra' : 'investigating') : (vi ? 'đang chờ' : 'queued')}</small></div>
-          {stages.length > 0 && <ol>{stages.map(stage => <li key={stage.id} className={`chat-stage chat-stage-${stage.status}`}>
+          <button type="button" className="chat-file" aria-expanded={expanded} onClick={() => setToggled(current => ({ ...current, [file]: !expanded }))}>
+            <strong title={file}>{baseName(file)}</strong><small>{run ? verdictText[runVerdict(run, locale)] : state ? (vi ? 'đang điều tra' : 'investigating') : (vi ? 'đang chờ' : 'queued')}</small>
+            <span className={`chat-chevron chat-row-chevron ${expanded ? 'is-open' : ''}`}><Icon d={ICONS.chevron} size={14} /></span>
+          </button>
+          {expanded && stages.length > 0 && <ol>{stages.map(stage => <li key={stage.id} className={`chat-stage chat-stage-${stage.status}`}>
             <b aria-hidden="true">{mark[stage.status]}</b><span>{stage.label}</span>
             <small>{stage.status === 'done' && stage.ms !== undefined ? formatStep(stage.ms, locale) : stage.status === 'active' ? (vi ? 'đang chạy' : 'running') : ''}</small>
           </li>)}</ol>}
