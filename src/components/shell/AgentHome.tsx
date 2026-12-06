@@ -14,7 +14,8 @@ export function ensureProject(name: string): string | null {
 }
 
 type Target = { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean };
-interface Staged { label: string; meta: string; target: Target }
+interface Staged { cards: Array<{ key: string; name: string; badge: string; sub?: string }>; target: Target }
+const extOf = (file: string) => (file.includes('.') ? file.slice(file.lastIndexOf('.') + 1).toUpperCase() : 'FILE');
 const nameOf = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
 
 export function AgentHome() {
@@ -44,11 +45,16 @@ export function AgentHome() {
       if (picked?.ok && picked.filePaths.length) stageFiles(picked.filePaths);
     } else {
       const picked = await api.pickFolder();
-      if (picked?.ok && picked.folderPath) setStaged({ label: `${nameOf(picked.folderPath)}/`, meta: typeof picked.folderFileCount === 'number' ? `${picked.folderFileCount} ${vi ? 'tệp' : 'files'}` : '', target: { folderPath: picked.folderPath } });
+      if (picked?.ok && picked.folderPath) setStaged({ cards: [{ key: picked.folderPath, name: nameOf(picked.folderPath), badge: vi ? 'THƯ MỤC' : 'FOLDER', sub: typeof picked.folderFileCount === 'number' ? `${picked.folderFileCount} ${vi ? 'tệp' : 'files'}` : undefined }], target: { folderPath: picked.folderPath } });
     }
     setNotice('');
   };
-  const stageFiles = (paths: string[]) => setStaged({ label: paths.length === 1 ? nameOf(paths[0]) : `${nameOf(paths[0])} (+${paths.length - 1})`, meta: `${paths.length} ${vi ? 'tệp' : paths.length === 1 ? 'file' : 'files'}`, target: { filePaths: paths } });
+  const stageFiles = (paths: string[]) => setStaged(paths.length ? { cards: paths.map(path => ({ key: path, name: nameOf(path), badge: extOf(path) })), target: { filePaths: paths } } : null);
+  const unstage = (key: string) => setStaged(current => {
+    if (!current?.target.filePaths || current.target.filePaths.length < 2) return null;
+    const rest = current.target.filePaths.filter(path => path !== key);
+    return { cards: current.cards.filter(card => card.key !== key), target: { filePaths: rest } };
+  });
   const submit = () => {
     if (busy) return;
     if (staged) { begin(staged.target); setStaged(null); setText(''); }
@@ -85,10 +91,13 @@ export function AgentHome() {
         onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); submit(); } }}
         placeholder={vi ? 'Dán nội dung cần kiểm tra, hoặc kéo thả tệp vào đây…' : 'Paste text to check, or drop files here…'}
         aria-label={vi ? 'Nội dung cần kiểm tra' : 'Text to check'} />
-      {staged && <div className="shell-staged">
-        <span><b aria-hidden="true">▤</b><strong title={staged.label}>{staged.label}</strong>{staged.meta && <small>{staged.meta}</small>}</span>
-        <button type="button" onClick={() => setStaged(null)} aria-label={vi ? 'Bỏ chọn' : 'Remove'}>×</button>
-      </div>}
+      {staged && <ul className="shell-staged" aria-label={vi ? 'Mục đã chọn' : 'Selected items'}>
+        {staged.cards.map(card => <li key={card.key} className="shell-attach">
+          <button type="button" className="shell-attach-x" onClick={() => unstage(card.key)} aria-label={vi ? `Bỏ ${card.name}` : `Remove ${card.name}`}><Icon d={ICONS.close} size={12} /></button>
+          <strong title={card.key}>{card.name}</strong>
+          <span><em>{card.badge}</em>{card.sub && <small>{card.sub}</small>}</span>
+        </li>)}
+      </ul>}
       <div className="shell-composer-bar">
         <div className="shell-composer-tools">
           <button type="button" disabled={busy} onClick={() => void pick('files')} aria-label={vi ? 'Đính kèm tệp' : 'Attach files'} title={vi ? 'Đính kèm tệp' : 'Attach files'}><Icon d={ICONS.clip} /></button>

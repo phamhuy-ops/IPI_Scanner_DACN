@@ -118,12 +118,14 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-composer { width: 100%; padding: 18px 22px 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 22px; background: var(--sh-card); box-shadow: 0 8px 30px rgba(28, 27, 26, .08); text-align: left; transition: border-color .15s, box-shadow .15s; }
 .shell-composer textarea { display: block; width: 100%; min-height: 44px; resize: none; border: 0; outline: 0; padding: 0; background: transparent; color: var(--sh-on); font: inherit; font-size: 13.5px; line-height: 20px; }
 .shell-composer textarea::placeholder { color: var(--sh-var); }
-.shell-staged { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); border-radius: 10px; background: var(--sh-low); }
-.shell-staged span { min-width: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; font-size: 12px; }
-.shell-staged strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 12px var(--font-mono); font-weight: 500; }
-.shell-staged small { flex: 0 0 auto; color: var(--sh-var); }
-.shell-staged button { width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; }
-.shell-staged button:hover { background: var(--sh-high); }
+.shell-staged { display: flex; gap: 10px; margin: 12px 0 0; padding: 0 0 2px; list-style: none; overflow-x: auto; }
+.shell-attach { position: relative; flex: 0 0 148px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 96px; padding: 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); border-radius: 12px; background: var(--sh-low); }
+.shell-attach strong { padding-right: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: 12px; font-weight: 500; line-height: 1.4; }
+.shell-attach span { display: flex; align-items: center; gap: 8px; }
+.shell-attach em { padding: 2px 8px; border-radius: 6px; background: var(--sh-high); color: var(--sh-var); font-size: 10px; font-style: normal; font-weight: 600; letter-spacing: .04em; }
+.shell-attach small { color: var(--sh-var); font-size: 11px; }
+.shell-attach-x { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; }
+.shell-attach-x:hover { background: var(--sh-high); }
 .shell-composer-bar { display: flex; align-items: center; gap: 12px; height: 32px; margin-top: 8px; }
 .shell-composer-tools { display: flex; align-items: center; gap: 4px; margin: 0 auto 0 -7px; }
 .shell-composer-tools button, .shell-send { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
