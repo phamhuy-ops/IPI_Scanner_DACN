@@ -4,6 +4,7 @@ import { EMPTY_SESSION, useAgent } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import { AttachCards } from './AttachCards';
+import { useAutoGrow } from './useAutoGrow';
 import { Icon, ICONS } from './icons';
 
 const baseName = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
@@ -21,6 +22,8 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
   const end = useRef<HTMLDivElement>(null);
   const { answer, followups } = session;
   const [draft, setDraft] = useState('');
+  const draftBox = useRef<HTMLTextAreaElement>(null);
+  useAutoGrow(draftBox, draft, 160);
   const lastStatus = followups.at(-1)?.status;
   const asking = followups.some(item => item.status === 'asking');
   const send = () => { const text = draft.trim(); if (!text || running || asking) return; setDraft(''); void useAgent.getState().ask(projectId, text); };
@@ -92,7 +95,7 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
     <div ref={end} />
     <div className="chat-composer">
       <div className="shell-composer">
-        <textarea rows={1} value={draft} disabled={running || asking} onChange={event => setDraft(event.target.value)}
+        <textarea ref={draftBox} rows={1} value={draft} disabled={running || asking} onChange={event => setDraft(event.target.value)}
           onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(); } }}
           placeholder={vi ? 'Hỏi thêm về kết quả hoặc về chỉ dẫn ẩn…' : 'Ask a follow-up about the results or hidden instructions…'} aria-label={vi ? 'Hỏi thêm' : 'Ask a follow-up'} />
         <div className="shell-composer-bar">

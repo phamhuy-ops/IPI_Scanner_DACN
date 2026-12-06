@@ -3,6 +3,7 @@ import { greeting } from '../../ai/agents/agentView';
 import { Icon, ICONS } from './icons';
 import { useAgent, type AgentPrompt, type AttachCard } from '../../store/useAgent';
 import { AttachCards } from './AttachCards';
+import { useAutoGrow } from './useAutoGrow';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 
@@ -30,6 +31,7 @@ export function AgentHome() {
   const [staged, setStaged] = useState<Staged | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const api = window.owaspWorkbench;
+  useAutoGrow(box, text);
 
   useEffect(() => { void useStore.getState().checkOllamaStatus(); }, []);
 
@@ -89,7 +91,7 @@ export function AgentHome() {
     <h1>{greeting(new Date().getHours(), vi)}</h1>
     <div className="shell-composer">
       {staged && <AttachCards cards={staged.cards} onRemove={unstage} label={vi ? 'Mục đã chọn' : 'Selected items'} removeLabel={name => (vi ? `Bỏ ${name}` : `Remove ${name}`)} />}
-      <textarea ref={box} rows={3} value={text} disabled={busy} onChange={event => setText(event.target.value)}
+      <textarea ref={box} rows={1} value={text} disabled={busy} onChange={event => setText(event.target.value)}
         onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); submit(); } }}
         placeholder={vi ? 'Dán nội dung cần kiểm tra, hoặc kéo thả tệp vào đây…' : 'Paste text to check, or drop files here…'}
         aria-label={vi ? 'Nội dung cần kiểm tra' : 'Text to check'} />

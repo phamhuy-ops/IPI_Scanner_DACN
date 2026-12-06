@@ -116,7 +116,7 @@ body.theme-light .shell-logo-light { display: block; }
 @keyframes shell-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
 .shell-home h1 { margin: 0; font-size: 34px; line-height: 42px; letter-spacing: -.6px; font-weight: 500; text-wrap: balance; }
 .shell-composer { width: 100%; padding: 18px 22px 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 22px; background: var(--sh-card); box-shadow: 0 8px 30px rgba(28, 27, 26, .08); text-align: left; transition: border-color .15s, box-shadow .15s; }
-.shell-composer textarea { display: block; width: 100%; min-height: 44px; resize: none; border: 0; outline: 0; padding: 0; background: transparent; color: var(--sh-on); font: inherit; font-size: 13.5px; line-height: 20px; }
+.shell-composer textarea { display: block; width: 100%; min-height: 24px; max-height: 200px; resize: none; border: 0; outline: 0; padding: 0; background: transparent; color: var(--sh-on); font: inherit; font-size: 13.5px; line-height: 20px; }
 .shell-composer textarea::placeholder { color: var(--sh-var); }
 .shell-staged { display: flex; gap: 10px; margin: 0 0 10px; padding: 0 0 2px; list-style: none; overflow-x: auto; }
 .shell-attach { position: relative; flex: 0 0 148px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-height: 96px; padding: 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); border-radius: 12px; background: var(--sh-low); }
@@ -177,7 +177,7 @@ body.theme-light .shell-logo-light { display: block; }
 .chat-asking { display: inline-flex; align-items: center; gap: 8px; color: var(--sh-var); }
 .chat-composer { position: sticky; bottom: 0; display: grid; gap: 8px; justify-items: center; margin-top: auto; padding-top: 8px; text-align: center; }
 .chat-composer .shell-composer { padding: 12px 18px 8px; border-radius: 20px; }
-.chat-composer textarea { min-height: 28px; max-height: 120px; }
+.chat-composer textarea { max-height: 160px; }
 .chat-composer .shell-composer-bar { justify-content: flex-end; margin-top: 4px; }
 .chat-composer small { color: var(--sh-var); font-size: 11.5px; }
 .chat-open { padding: 0; border: 0; background: none; color: var(--sh-accent); font-size: 13.5px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
