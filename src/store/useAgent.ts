@@ -22,6 +22,8 @@ export interface AgentSession {
 
 export const EMPTY_SESSION: AgentSession = { id: '', prompt: null, answer: null, followups: [], files: [], byFile: {}, focus: null, running: false, error: '', startedAt: null, finishedAt: null, cancelled: false };
 
+/** Vùng chứa các lượt quét CHƯA lưu thành dự án (hiện ở "Gần đây"). Chỉ khi người dùng bấm lưu mới thành dự án. */
+export const RECENT = '__recent__';
 const STORAGE_KEY = 'kora-agent-sessions-v1';
 const ARCHIVE_KEY = 'kora-agent-archive-v1';
 const ARCHIVE_LIMIT = 20;
@@ -58,6 +60,8 @@ interface AgentState {
   ask: (projectId: string, question: string) => Promise<void>;
   /** Xóa phiên của project để bắt đầu lượt mới (không làm khi đang quét). */
   reset: (projectId: string) => void;
+  /** Lưu một lượt quét ở "Gần đây" thành dự án có tên `name` (chuyển cả cuộc trò chuyện sang dự án). Trả về mã dự án. */
+  save: (sessionId: string, name: string) => string | null;
   /** Mở lại một phiên cũ; phiên đang xem được cất vào danh sách cũ (không làm khi đang quét). */
   open: (projectId: string, sessionId: string) => void;
   /** Chọn tài liệu để xem chi tiết (dùng chung giữa danh sách gần đây và bảng kết quả). */
@@ -123,6 +127,21 @@ export const useAgent = create<AgentState>((set, get) => ({
       return { archive, ...update(state, projectId, () => EMPTY_SESSION) };
     });
   },
+  save: (sessionId, name) => {
+    const state = get();
+    if (state.runningProject) return null;
+    const current = state.sessions[RECENT];
+    const target = current?.id === sessionId ? current : (state.archive[RECENT] ?? []).find(session => session.id === sessionId);
+    if (!target?.prompt) return null;
+    useProjects.getState().createProject(name);
+    const id = useProjects.getState().activeId;
+    if (!id) return null;
+    set(next => ({
+      sessions: { ...next.sessions, [id]: target, ...(current?.id === sessionId ? { [RECENT]: EMPTY_SESSION } : {}) },
+      archive: { ...next.archive, [RECENT]: (next.archive[RECENT] ?? []).filter(session => session.id !== sessionId) },
+    }));
+    return id;
+  },
   open: (projectId, sessionId) => {
     if (get().runningProject === projectId) return;
     set(state => {
@@ -158,7 +177,7 @@ function scheduleSave() {
   saveTimer = setTimeout(() => {
     if (useAgent.getState().runningProject) return;
     try {
-      const alive = new Set(useProjects.getState().projects.map(project => project.id));
+      const alive = new Set([RECENT, ...useProjects.getState().projects.map(project => project.id)]);
       const kept = Object.fromEntries(Object.entries(useAgent.getState().sessions).filter(([id, session]) => alive.has(id) && session.prompt));
       globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(kept));
       globalThis.localStorage?.setItem(ARCHIVE_KEY, JSON.stringify(Object.fromEntries(Object.entries(useAgent.getState().archive).filter(([id, list]) => alive.has(id) && list.length))));

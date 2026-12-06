@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AgentRun } from '../types';
-import { EMPTY_SESSION, useAgent } from './useAgent';
+import { EMPTY_SESSION, RECENT, useAgent } from './useAgent';
 import { useProjects } from './useProjects';
 
 const row = (file: string, flagged = false): AgentRun => ({ file, extractOk: true, flagged, evidence: [], steps: [], ms: 1000 });
@@ -91,5 +91,19 @@ describe('useAgent', () => {
     expect(useAgent.getState().archive.p.map(item => item.id)).toEqual(['b']);
     useAgent.getState().reset('p'); useAgent.getState().reset('p'); // phiên trống không được cất
     expect(useAgent.getState().archive.p.map(item => item.id)).toEqual(['a', 'b']);
+  });
+
+  it('lượt quét ở Gần đây không tự thành dự án; chỉ khi bấm lưu mới chuyển cả cuộc trò chuyện sang dự án', () => {
+    const make = (id: string, text: string) => ({ ...EMPTY_SESSION, id, prompt: { cards: [], text } });
+    useProjects.setState({ projects: [], activeId: null });
+    useAgent.setState({ sessions: { [RECENT]: make('a', 'mới') }, archive: { [RECENT]: [make('b', 'cũ')] } });
+    expect(useProjects.getState().projects).toHaveLength(0);
+    const id = useAgent.getState().save('b', 'Dự án B');
+    expect(id).toBeTruthy();
+    expect(useProjects.getState().projects.map(project => project.name)).toEqual(['Dự án B']);
+    expect(useAgent.getState().sessions[id!].prompt?.text).toBe('cũ');
+    expect(useAgent.getState().archive[RECENT]).toEqual([]);
+    expect(useAgent.getState().sessions[RECENT].id).toBe('a');
+    useProjects.setState({ projects: [], activeId: null });
   });
 });

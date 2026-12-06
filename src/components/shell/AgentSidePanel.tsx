@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { buildPipeline, formatStep, runVerdict, suspiciousSpots, type RunVerdict } from '../../ai/agents/agentView';
-import { EMPTY_SESSION, useAgent } from '../../store/useAgent';
+import { EMPTY_SESSION, RECENT, useAgent } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import { Icon, ICONS } from './icons';
@@ -13,7 +13,7 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
   const locale = useStore(state => state.locale);
   const ollama = useStore(state => state.ollamaStatus);
   const vi = locale === 'vi';
-  const projectId = useProjects(state => state.activeId) ?? '';
+  const projectId = useProjects(state => state.activeId) ?? RECENT;
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const { files, byFile, running, prompt } = session;
   const [showAll, setShowAll] = useState(false);

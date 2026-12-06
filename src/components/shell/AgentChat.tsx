@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { buildPipeline, conclusion, formatDuration, formatStep, runVerdict, suggestQuestions, totals, type RunVerdict } from '../../ai/agents/agentView';
-import { EMPTY_SESSION, useAgent } from '../../store/useAgent';
+import { EMPTY_SESSION, RECENT, useAgent } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import { AttachCards } from './AttachCards';
@@ -14,7 +14,7 @@ const baseName = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || 
 export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | null) => void }) {
   const locale = useStore(state => state.locale);
   const vi = locale === 'vi';
-  const projectId = useProjects(state => state.activeId) ?? '';
+  const projectId = useProjects(state => state.activeId) ?? RECENT;
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const { files, byFile, running, prompt } = session;
   const [open, setOpen] = useState(false); // luôn gập sẵn; người dùng bấm vào tiêu đề khi muốn xem từng bước
