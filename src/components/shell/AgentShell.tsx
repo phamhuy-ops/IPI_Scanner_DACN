@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { runVerdict } from '../../ai/agents/agentView';
-import { EMPTY_SESSION, RECENT, useAgent } from '../../store/useAgent';
+import { EMPTY_SESSION, RECENT, useAgent, type AgentSession } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import { AgentDashboard } from '../AgentDashboard';
@@ -12,6 +12,12 @@ import { AgentSidePanel } from './AgentSidePanel';
 import { Icon, ICONS } from './icons';
 
 type Tab = 'scan' | 'results';
+
+/** Tên một lượt quét: tệp đầu tiên (kèm số tệp còn lại) hoặc đoạn đầu của văn bản. */
+function sessionTitle(item: AgentSession, vi: boolean): string {
+  const cards = item.prompt?.cards ?? [];
+  return cards.length ? `${cards[0].name}${cards.length > 1 ? ` (+${cards.length - 1})` : ''}` : (item.prompt?.text ?? '').replace(/\s+/g, ' ').slice(0, 48) || (vi ? 'Lượt quét' : 'Scan');
+}
 
 /** Khung chính kiểu chatbot: thanh tiêu đề tự vẽ, thanh bên, hai tab (Quét tài liệu / Kết quả quét). */
 export function AgentShell({ actions }: { actions: ReactNode }) {
@@ -28,12 +34,14 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   // Gần đây = các lượt quét CHƯA lưu thành dự án (kho tạm); mỗi mục là một cuộc trò chuyện. Lưu bằng nút trên từng mục.
   const recentCurrent = useAgent(state => state.sessions[RECENT]);
   const recentArchive = useAgent(state => state.archive[RECENT]);
+  // Tên hiện cạnh đường viền dọc ở thanh tiêu đề: tên dự án đang mở, hoặc tên lượt quét tạm.
+  const projectName = useProjects(state => state.projects.find(project => project.id === activeId)?.name);
+  const headerTitle = session.prompt ? (projectName || sessionTitle(session, vi)) : '';
   const recent = useMemo(() => [recentCurrent, ...(recentArchive ?? [])].filter(item => item?.prompt).sort((x, y) => (y.startedAt ?? 0) - (x.startedAt ?? 0)).slice(0, 8).map(item => {
     const runs = item.files.map(file => item.byFile[file]?.run);
     const verdicts = runs.map(run => (run ? runVerdict(run, locale) : null));
     const verdict = item.running ? 'running' : (['block', 'review', 'error', 'allow'] as const).find(kind => verdicts.includes(kind)) ?? 'pending';
-    const cards = item.prompt?.cards ?? [];
-    const title = cards.length ? `${cards[0].name}${cards.length > 1 ? ` (+${cards.length - 1})` : ''}` : (item.prompt?.text ?? '').replace(/\s+/g, ' ').slice(0, 48) || (vi ? 'Lượt quét' : 'Scan');
+    const title = sessionTitle(item, vi);
     return { id: item.id, title, verdict, current: item === recentCurrent && activeId === null };
   }), [recentCurrent, recentArchive, activeId, locale, vi]);
   const verdictText: Record<string, string> = vi
@@ -52,6 +60,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         <img className="shell-logo shell-logo-light" src="./logo-light.png" alt="" aria-hidden="true" />
         <strong>Kora.i</strong>
       </div>
+      {headerTitle && <span className="shell-session-title" title={headerTitle}>{headerTitle}</span>}
       <div className="shell-tabs" role="tablist" aria-label={vi ? 'Màn hình' : 'Screens'}>
         {([['scan', vi ? 'Quét tài liệu' : 'Scan'], ['results', vi ? 'Kết quả quét' : 'Results']] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
           {tab === id && <motion.span layoutId="shell-tab-pill" className="shell-tab-pill" transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 40 }} />}
