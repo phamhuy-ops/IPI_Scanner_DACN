@@ -174,3 +174,20 @@ export function conclusion(files: string[], runs: Record<string, AgentRun | unde
   if (summary.done) out.push(vi ? 'Kết quả do mô hình nhỏ chạy trên máy đưa ra nên vẫn có thể bỏ sót hoặc báo nhầm.' : 'A small on-device model produced this result, so it can still miss or over-flag.');
   return out;
 }
+
+/**
+ * Tóm tắt có cấu trúc của kết quả quét để làm ngữ cảnh cho câu hỏi tiếp theo.
+ * Cố ý KHÔNG đưa câu chữ trong tài liệu (chỉ kết luận, luật khớp, dòng, loại góc nhìn), vì đó là nội dung không tin cậy và có thể chứa chỉ dẫn chèn.
+ */
+export function resultsContext(files: string[], runs: Record<string, AgentRun | undefined>, positions: Record<string, AgentPosition[] | undefined>, locale: AppLocale): string {
+  const vi = isVi(locale);
+  const safeName = (file: string) => nameOfFile(file).replace(/[^\p{L}\p{N} ._()-]/gu, '?').slice(0, 80);
+  const lines = files.slice(0, 30).map(file => {
+    const run = runs[file];
+    if (!run) return `- "${safeName(file)}": ${vi ? 'chưa có kết quả' : 'no result yet'}`;
+    const spots = suspiciousSpots(run, positions[file], locale).slice(0, 5)
+      .map(spot => `${spot.basis === 'rule' ? `${vi ? 'luật' : 'rule'} ${spot.ruleId ?? ''}`.trim() : vi ? 'mô hình' : 'model'}${spot.line ? ` ${vi ? 'dòng' : 'line'} ${spot.line}` : ''} (${spot.viewLabel})`);
+    return `- "${safeName(file)}": ${runVerdict(run, locale)}${spots.length ? `; ${spots.join('; ')}` : ''}`;
+  });
+  return lines.join('\n');
+}

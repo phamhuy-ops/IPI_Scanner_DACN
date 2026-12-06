@@ -19,7 +19,11 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [now, setNow] = useState(() => Date.now());
   const end = useRef<HTMLDivElement>(null);
-  const { answer } = session;
+  const { answer, followups } = session;
+  const [draft, setDraft] = useState('');
+  const lastStatus = followups.at(-1)?.status;
+  const asking = followups.some(item => item.status === 'asking');
+  const send = () => { const text = draft.trim(); if (!text || running || asking) return; setDraft(''); void useAgent.getState().ask(projectId, text); };
 
   useEffect(() => {
     if (!running) return undefined;
@@ -34,7 +38,7 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
   const firstFlagged = files.find(file => byFile[file]?.run && ['block', 'review'].includes(runVerdict(byFile[file].run!, locale))) ?? files[0] ?? null;
   const elapsed = session.startedAt ? Math.max(0, (session.finishedAt ?? now) - session.startedAt) : 0;
   // Chỉ cuộn xuống khi có câu trả lời/kết luận mới, để tin nhắn của người dùng không bị đẩy khuất trong lúc quét.
-  useEffect(() => { end.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [answer?.status, paragraphs.length]);
+  useEffect(() => { end.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }); }, [answer?.status, paragraphs.length, followups.length, lastStatus]);
 
   const mark: Record<string, string> = { done: '✓', active: '●', error: '✕' };
   const verdictText: Record<RunVerdict, string> = vi ? { block: 'đáng ngờ', review: 'cần xem xét', allow: 'không phát hiện', error: 'không đọc được' } : { block: 'suspicious', review: 'needs review', allow: 'nothing found', error: 'unreadable' };
@@ -79,6 +83,24 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
         <button type="button" className="chat-open" onClick={() => onOpenResults(firstFlagged)}>{vi ? 'Xem chi tiết trong Kết quả quét' : 'See details in Scan results'} →</button>
       </div>}
     </div>
+    {followups.map(item => item.role === 'user'
+      ? <div key={item.id} className="chat-user"><p className="chat-user-text">{item.text}</p></div>
+      : <div key={item.id} className="chat-bot">{item.status === 'asking'
+        ? <p className="chat-asking"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{vi ? 'Đang trả lời…' : 'Answering…'}</p>
+        : item.status === 'error' ? <p className="shell-notice" role="alert">{vi ? 'Chưa trả lời được (mô hình local không phản hồi).' : 'Could not answer (the local model did not respond).'}</p>
+          : <p className="chat-text">{item.text}</p>}</div>)}
     <div ref={end} />
+    <div className="chat-composer">
+      <div className="shell-composer">
+        <textarea rows={1} value={draft} disabled={running || asking} onChange={event => setDraft(event.target.value)}
+          onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send(); } }}
+          placeholder={vi ? 'Hỏi thêm về kết quả hoặc về chỉ dẫn ẩn…' : 'Ask a follow-up about the results or hidden instructions…'} aria-label={vi ? 'Hỏi thêm' : 'Ask a follow-up'} />
+        <div className="shell-composer-bar">
+          <span className="shell-model" title="qwen3:4b-instruct-2507-q4_K_M">Qwen3-4B · K = 16</span>
+          <button type="button" className="shell-send" disabled={running || asking || !draft.trim()} onClick={send} aria-label={vi ? 'Gửi' : 'Send'}><Icon d={ICONS.up} /></button>
+        </div>
+      </div>
+      <small>{vi ? 'Kora.i chạy mô hình nhỏ trên máy nên có thể sai. Hãy kiểm tra lại thông tin quan trọng.' : 'Kora.i runs a small on-device model and can make mistakes. Verify important information.'}</small>
+    </div>
   </section>;
 }

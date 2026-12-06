@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { askQuickQuestion } from '../ai/agents/askQuestion';
+import { resultsContext } from '../ai/agents/agentView';
+import { useStore } from './useStore';
 import { useProjects } from './useProjects';
 import type { AgentPosition, AgentRun, AgentStep } from '../types';
 
@@ -9,12 +11,14 @@ export interface AttachCard { key: string; name: string; badge: string; sub?: st
 export interface AgentPrompt { cards: AttachCard[]; text?: string }
 /** Câu trả lời nhanh cho câu hỏi chung đi kèm tệp (không dựa vào nội dung tài liệu). */
 export interface AgentAnswer { status: 'asking' | 'done' | 'error'; text: string }
+/** Một tin nhắn hỏi thêm sau khi quét (bên người dùng hoặc trợ lý). */
+export interface FollowUp { id: string; role: 'user' | 'assistant'; text: string; status?: 'asking' | 'done' | 'error' }
 export interface AgentSession {
-  prompt: AgentPrompt | null; answer: AgentAnswer | null;
+  prompt: AgentPrompt | null; answer: AgentAnswer | null; followups: FollowUp[];
   files: string[]; byFile: Record<string, AgentFileState>; focus: string | null; running: boolean; error: string; startedAt: number | null; finishedAt: number | null; cancelled: boolean;
 }
 
-export const EMPTY_SESSION: AgentSession = { prompt: null, answer: null, files: [], byFile: {}, focus: null, running: false, error: '', startedAt: null, finishedAt: null, cancelled: false };
+export const EMPTY_SESSION: AgentSession = { prompt: null, answer: null, followups: [], files: [], byFile: {}, focus: null, running: false, error: '', startedAt: null, finishedAt: null, cancelled: false };
 
 const STORAGE_KEY = 'kora-agent-sessions-v1';
 
@@ -34,6 +38,8 @@ interface AgentState {
   /** Project của lượt quét gần nhất; sự kiện đến muộn sau khi quét xong vẫn gán vào đây. */
   lastProject: string | null;
   start: (projectId: string, target: { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean }, prompt?: AgentPrompt, question?: string) => Promise<void>;
+  /** Hỏi thêm sau khi quét; trả lời dựa trên tóm tắt kết quả (không kèm câu chữ trong tài liệu). */
+  ask: (projectId: string, question: string) => Promise<void>;
   /** Xóa phiên của project để bắt đầu lượt mới (không làm khi đang quét). */
   reset: (projectId: string) => void;
   /** Chọn tài liệu để xem chi tiết (dùng chung giữa danh sách gần đây và bảng kết quả). */
@@ -74,6 +80,20 @@ export const useAgent = create<AgentState>((set, get) => ({
     } finally {
       set({ runningProject: null });
     }
+  },
+  ask: async (projectId, question) => {
+    const session = get().sessions[projectId];
+    const text = question.trim();
+    if (!session || !text || session.running || session.followups.some(item => item.status === 'asking')) return;
+    const stamp = Date.now(), reply = `${stamp}-a`;
+    const history = session.followups.filter(item => item.status !== 'error' && item.text).map(item => ({ role: item.role, text: item.text }));
+    const runs = Object.fromEntries(session.files.map(file => [file, session.byFile[file]?.run]));
+    const positions = Object.fromEntries(session.files.map(file => [file, session.byFile[file]?.positions]));
+    const context = session.files.length ? resultsContext(session.files, runs, positions, useStore.getState().locale) : undefined;
+    const patch = (change: Partial<FollowUp>) => set(state => update(state, projectId, current => ({ ...current, followups: current.followups.map(item => (item.id === reply ? { ...item, ...change } : item)) })));
+    set(state => update(state, projectId, current => ({ ...current, followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text, status: 'done' }, { id: reply, role: 'assistant', text: '', status: 'asking' }] })));
+    try { patch({ text: await askQuickQuestion(text, { context, history }), status: 'done' }); }
+    catch (cause) { patch({ text: cause instanceof Error ? cause.message : String(cause), status: 'error' }); }
   },
   reset: projectId => { if (get().runningProject !== projectId) set(state => update(state, projectId, () => EMPTY_SESSION)); },
   setFocus: (projectId, file) => set(state => update(state, projectId, session => ({ ...session, focus: file }))),
