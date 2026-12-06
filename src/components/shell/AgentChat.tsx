@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { buildPipeline, conclusion, formatDuration, formatStep, runVerdict, totals, type RunVerdict } from '../../ai/agents/agentView';
+import { buildPipeline, conclusion, formatDuration, formatStep, runVerdict, suggestQuestions, totals, type RunVerdict } from '../../ai/agents/agentView';
 import { EMPTY_SESSION, useAgent } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import { AttachCards } from './AttachCards';
+import { ChatText } from './ChatText';
 import { useAutoGrow } from './useAutoGrow';
 import { Icon, ICONS } from './icons';
 
@@ -35,6 +36,8 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
   }, [running]);
 
   const runs = useMemo(() => Object.fromEntries(files.map(file => [file, byFile[file]?.run])), [files, byFile]);
+  const asked = useMemo(() => [prompt?.text, ...followups.filter(item => item.role === 'user').map(item => item.text)].filter((text): text is string => Boolean(text)), [prompt?.text, followups]);
+  const suggestions = useMemo(() => suggestQuestions(files, runs, asked, locale), [files, runs, asked, locale]);
   const stepCount = files.reduce((sum, file) => sum + (byFile[file]?.steps.length ?? 0), 0);
   const summary = totals(files, runs, locale);
   const paragraphs = running || !files.length ? [] : conclusion(files, runs, locale, session.cancelled);
@@ -56,7 +59,7 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
     <div className="chat-bot" aria-live="polite">
       {answer && <div className="chat-answer">
         {answer.status === 'asking' ? <p className="chat-asking"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{vi ? 'Đang trả lời câu hỏi của bạn…' : 'Answering your question…'}</p>
-          : answer.status === 'done' ? <p className="chat-text">{answer.text}</p>
+          : answer.status === 'done' ? <ChatText text={answer.text} />
             : <p className="shell-notice" role="alert">{vi ? 'Chưa trả lời được câu hỏi (mô hình local không phản hồi); phần quét tài liệu vẫn chạy bình thường.' : 'Could not answer the question (the local model did not respond); the document scan still runs.'}</p>}
       </div>}
       <button type="button" className="chat-steps-toggle" aria-expanded={open} onClick={() => setOpen(value => !value)}>
@@ -91,7 +94,11 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
       : <div key={item.id} className="chat-bot">{item.status === 'asking'
         ? <p className="chat-asking"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{vi ? 'Đang trả lời…' : 'Answering…'}</p>
         : item.status === 'error' ? <p className="shell-notice" role="alert">{vi ? 'Chưa trả lời được (mô hình local không phản hồi).' : 'Could not answer (the local model did not respond).'}</p>
-          : <p className="chat-text">{item.text}</p>}</div>)}
+          : <ChatText text={item.text} />}</div>)}
+    {!running && !asking && files.length > 0 && suggestions.length > 0 && <div className="chat-suggest" aria-label={vi ? 'Gợi ý câu hỏi' : 'Suggested questions'}>
+      <small>{vi ? 'Gợi ý' : 'Suggestions'}</small>
+      {suggestions.map(question => <button key={question} type="button" onClick={() => void useAgent.getState().ask(projectId, question)}>{question}<Icon d={ICONS.up} size={14} /></button>)}
+    </div>}
     <div ref={end} />
     <div className="chat-composer">
       <div className="shell-composer">

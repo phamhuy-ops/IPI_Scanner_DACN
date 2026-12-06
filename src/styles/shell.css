@@ -174,6 +174,16 @@ body.theme-light .shell-logo-light { display: block; }
 .chat-answer { display: grid; gap: 10px; justify-items: start; }
 .chat-answer p { margin: 0; }
 .chat-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-md { display: grid; gap: 10px; overflow-wrap: anywhere; }
+.chat-md p { margin: 0; white-space: pre-line; }
+.chat-md ol, .chat-md ul { margin: 0; padding-left: 1.6em; display: grid; gap: 6px; }
+.chat-md li { padding-left: .25em; line-height: 22px; } .chat-md li::marker { color: var(--sh-var); font-variant-numeric: tabular-nums; }
+.chat-md strong { font-weight: 600; color: var(--sh-on); }
+.chat-suggest { display: grid; gap: 0; width: 100%; }
+.chat-suggest small { padding: 0 0 6px; color: var(--sh-var); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; }
+.chat-suggest button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 2px; border: 0; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 35%, transparent); background: none; color: var(--sh-var); font-size: 13px; text-align: left; cursor: pointer; transition: color .15s ease-out; }
+.chat-suggest button:hover { color: var(--sh-on); }
+.chat-suggest button svg { flex: 0 0 auto; opacity: .6; transform: rotate(45deg); }
 .chat-asking { display: inline-flex; align-items: center; gap: 8px; color: var(--sh-var); }
 .chat-composer { position: sticky; bottom: 0; display: grid; gap: 8px; justify-items: center; margin-top: auto; padding-top: 24px; text-align: center; background: linear-gradient(to top, color-mix(in srgb, var(--sh-surface) 94%, transparent) 72%, transparent); }
 .chat-composer .shell-composer { padding: 12px 18px 8px; border-radius: 20px; }

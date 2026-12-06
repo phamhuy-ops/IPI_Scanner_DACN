@@ -191,3 +191,24 @@ export function resultsContext(files: string[], runs: Record<string, AgentRun | 
   });
   return lines.join('\n');
 }
+
+/**
+ * Gợi ý câu hỏi tiếp theo (tối đa 3): ưu tiên chủ đề của câu hỏi vừa rồi, rồi đến kết quả quét; bỏ câu người dùng đã hỏi.
+ * Dựng bằng luật cố định (không nhờ mô hình nhỏ) để gợi ý luôn đúng với những gì app thật sự làm được.
+ */
+export function suggestQuestions(files: string[], runs: Record<string, AgentRun | undefined>, asked: string[], locale: AppLocale): string[] {
+  const vi = isVi(locale);
+  const summary = totals(files, runs, locale);
+  const last = (asked.at(-1) ?? '').toLowerCase();
+  const topic: string[] = [];
+  const has = (pattern: RegExp) => pattern.test(last);
+  if (has(/model|mô hình|qwen|ollama|k\s*=|đổi/)) topic.push(vi ? 'Vì sao Kora.i dùng mô hình nhỏ chạy trên máy?' : 'Why does Kora.i use a small on-device model?', vi ? 'K = 16 ảnh hưởng thế nào đến kết quả?' : 'How does K = 16 affect the result?');
+  if (has(/bước|quy trình|thứ tự|công cụ|step|tool/)) topic.push(vi ? 'Bước nào chạy lâu nhất và vì sao?' : 'Which step takes the longest and why?');
+  if (has(/xử lý|sửa|an toàn|phòng|nên/)) topic.push(vi ? 'Làm sao phòng tránh chỉ dẫn ẩn trong tài liệu?' : 'How can I guard against hidden instructions in documents?');
+  const fromResults = summary.block || summary.review
+    ? [vi ? 'Những vị trí đáng ngờ nằm ở đâu trong tài liệu?' : 'Where are the suspicious spots in the document?', vi ? 'Vì sao tài liệu này bị đánh dấu đáng ngờ?' : 'Why was this document flagged?', vi ? 'Tôi nên xử lý tài liệu này thế nào?' : 'What should I do with this document?']
+    : summary.done ? [vi ? 'Vì sao không phát hiện chỉ dẫn đáng ngờ nào?' : 'Why was nothing suspicious found?', vi ? 'Kết quả này đáng tin đến mức nào?' : 'How far can I trust this result?'] : [];
+  const generic = [vi ? 'Chỉ dẫn ẩn (prompt injection gián tiếp) là gì?' : 'What is indirect prompt injection?', vi ? 'Kora.i kiểm tra tài liệu theo những bước nào?' : 'Which steps does Kora.i take to check a document?'];
+  const seen = new Set(asked.map(question => question.trim().toLowerCase()));
+  return [...topic, ...fromResults, ...generic].filter((question, index, all) => !seen.has(question.toLowerCase()) && all.indexOf(question) === index).slice(0, 3);
+}

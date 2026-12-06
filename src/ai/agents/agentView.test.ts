@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentRun, AgentStep } from '../../types';
-import { buildPipeline, conclusion, formatDuration, greeting, recommendations, reviewNotes, runVerdict, suspiciousSpots, totals, viewKind } from './agentView';
+import { buildPipeline, conclusion, suggestQuestions, formatDuration, greeting, recommendations, reviewNotes, runVerdict, suspiciousSpots, totals, viewKind } from './agentView';
 
 const step = (n: number, action: string, ms = 10): AgentStep => ({ n, action, obs: `${action}: ok`, ms });
 const run = (extra: Partial<AgentRun> = {}): AgentRun => ({ file: 'a.md', extractOk: true, flagged: false, evidence: [], steps: [], ms: 1000, ...extra });
@@ -130,5 +130,20 @@ describe('conclusion', () => {
     const runs = { 'a.md': run() };
     expect(conclusion(['a.md'], runs, 'vi')[0]).toContain('Không phát hiện');
     expect(conclusion(['a.md', 'b.md'], runs, 'vi', true)[0]).toContain('Đã dừng sớm: mới điều tra 1/2');
+  });
+});
+
+describe('suggestQuestions', () => {
+  it('ưu tiên chủ đề câu hỏi vừa rồi, rồi đến kết quả; tối đa 3 và không lặp câu đã hỏi', () => {
+    const runs = { 'a.md': run({ flagged: true }) };
+    const out = suggestQuestions(['a.md'], runs, ['Kora.i dùng model gì?'], 'vi');
+    expect(out).toHaveLength(3);
+    expect(out[0]).toContain('mô hình nhỏ');
+    const again = suggestQuestions(['a.md'], runs, ['Những vị trí đáng ngờ nằm ở đâu trong tài liệu?'], 'vi');
+    expect(again).not.toContain('Những vị trí đáng ngờ nằm ở đâu trong tài liệu?');
+  });
+
+  it('không có gì đáng ngờ thì gợi ý hỏi vì sao và độ tin cậy', () => {
+    expect(suggestQuestions(['a.md'], { 'a.md': run() }, [], 'vi').join(' ')).toContain('Vì sao không phát hiện');
   });
 });
