@@ -46,6 +46,10 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-titlebar .locale-toggle-btn { padding: 3px 11px; border: 0; border-radius: 999px; background: transparent; color: var(--sh-var); font-size: 11px; font-weight: 600; }
 .shell-titlebar .locale-toggle-btn.active { background: var(--sh-card); color: var(--sh-on); box-shadow: 0 1px 3px #0002; }
 .shell-titlebar .btn-header { flex: 0 0 32px; display: grid; place-items: center; width: 32px; min-height: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); font-size: 16px; line-height: 1; }
+.shell-actions { display: flex; align-items: center; justify-self: end; -webkit-app-region: no-drag; }
+.shell-titlebar .shell-side-toggle { flex-basis: 32px; border-radius: 10px; }
+.shell-titlebar .shell-side-toggle[aria-pressed='true'] { background: var(--sh-container); color: var(--sh-on); }
+.shell-titlebar .shell-side-toggle:disabled { opacity: .4; cursor: not-allowed; }
 .shell-titlebar .btn-header:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
 .shell-titlebar .window-controls { display: flex; gap: 4px; margin-left: 10px; }
 .shell-titlebar .window-close:hover:not(:disabled) { background: color-mix(in srgb, var(--sh-error) 12%, var(--sh-container)); color: var(--sh-error); }
