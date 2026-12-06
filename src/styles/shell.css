@@ -83,7 +83,10 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-project-delete, .shell-project-confirm button { display: grid; place-items: center; width: 26px; height: 26px; margin-right: 4px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; }
 .shell-project-delete { opacity: 0; transition: opacity .15s ease-out, background .15s ease-out; }
 .shell-project:hover .shell-project-delete, .shell-project:focus-within .shell-project-delete { opacity: 1; }
-.shell-project-delete:hover:not(:disabled), .shell-project-confirm button:hover { background: color-mix(in srgb, var(--sh-error) 12%, var(--sh-container)); color: var(--sh-error); }
+.shell-project-delete:hover:not(:disabled), .shell-project-confirm button:last-child:hover { background: color-mix(in srgb, var(--sh-error) 12%, var(--sh-container)); color: var(--sh-error); }
+/* Dấu tick xác nhận xóa màu xanh lá, dấu × hủy chuyển đỏ khi rê chuột */
+.shell-project-confirm button:first-child { color: var(--sh-safe); }
+.shell-project-confirm button:first-child:hover:not(:disabled) { background: color-mix(in srgb, var(--sh-safe) 16%, var(--sh-container)); }
 .shell-project-confirm { display: inline-flex; }
 .shell-project-edit input { width: 100%; padding: 7px 12px; border: 1px solid var(--sh-accent); border-radius: 12px; background: var(--sh-card); color: var(--sh-on); font: inherit; font-size: 12.5px; outline: none; }
 .shell-projects .shell-notice { margin: 4px 12px 0; }
