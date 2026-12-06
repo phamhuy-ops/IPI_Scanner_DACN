@@ -21,6 +21,8 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   const projectId = activeId ?? RECENT;
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const [tab, setTab] = useState<Tab>('scan');
+  const [sideOpen, setSideOpen] = useState(() => { try { return localStorage.getItem('kora-side-open') !== '0'; } catch { return true; } });
+  const toggleSide = () => setSideOpen(open => { try { localStorage.setItem('kora-side-open', open ? '0' : '1'); } catch { /* không lưu được thì chỉ mất ghi nhớ */ } return !open; });
   const reduced = useReducedMotion();
 
   // Gần đây = các lượt quét CHƯA lưu thành dự án (kho tạm); mỗi mục là một cuộc trò chuyện. Lưu bằng nút trên từng mục.
@@ -41,6 +43,8 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   // Lần quét mới: rời dự án đang mở (dự án giữ nguyên) và cất lượt tạm hiện tại vào Gần đây.
   const newScan = () => { useProjects.getState().clearActive(); useAgent.getState().reset(RECENT); setTab('scan'); };
 
+  const hasSide = tab === 'scan' && Boolean(session.prompt);
+
   return <div className="agent-shell">
     <header className="shell-titlebar">
       <div className="shell-brand">
@@ -54,7 +58,11 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
           <span className="shell-tab-label">{label}</span>
         </button>)}
       </div>
-      {actions}
+      <div className="shell-actions">
+        <button type="button" className="btn-header shell-side-toggle" aria-pressed={sideOpen && hasSide} disabled={!hasSide} onClick={toggleSide}
+          aria-label={vi ? 'Môi trường, tiến trình và kết quả' : 'Environment, progress and results'} title={vi ? (sideOpen ? 'Ẩn thanh bên phải' : 'Hiện thanh bên phải') : (sideOpen ? 'Hide side panel' : 'Show side panel')}><Icon d={ICONS.list} size={17} /></button>
+        {actions}
+      </div>
     </header>
     <div className="shell-body">
       <aside className="shell-sidebar" aria-label={vi ? 'Điều hướng' : 'Navigation'}>
@@ -93,7 +101,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
           </motion.div>
         </AnimatePresence>
       </main>
-      {tab === 'scan' && session.prompt && <AgentSidePanel onOpenResults={file => { useAgent.getState().setFocus(projectId, file); setTab('results'); }} />}
+      {hasSide && sideOpen && <AgentSidePanel onOpenResults={file => { useAgent.getState().setFocus(projectId, file); setTab('results'); }} />}
     </div>
   </div>;
 }
