@@ -293,3 +293,6 @@ i.seg-system { background: var(--seg-system); } i.seg-steps { background: var(--
 .side-context.tier-2 .side-context-toggle b, .side-context.tier-2 .side-context-head strong { color: var(--sh-accent); } .side-context.tier-2 .side-meter-mini i { background-color: var(--sh-accent); }
 .side-context.tier-3 .side-context-toggle b, .side-context.tier-3 .side-context-head strong { color: var(--sh-error); } .side-context.tier-3 .side-meter-mini i { background-color: var(--sh-error); }
 @keyframes shell-fade-in { from { opacity: 0; transform: translateY(-4px); } }
+.side-context-warn { color: var(--sh-warn) !important; }
+.side-context-steps { display: flex; justify-content: space-between; gap: 10px; margin-top: 2px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 40%, transparent); color: var(--sh-var); font-size: 12px; font-weight: 400; }
+.side-context-steps em { color: var(--sh-on); font-style: normal; font-variant-numeric: tabular-nums; }

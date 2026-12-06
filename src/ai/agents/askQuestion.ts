@@ -40,14 +40,44 @@ export function estimateChatTokens(options: { context?: string; history?: ChatTu
   return parts.system + parts.results + parts.history;
 }
 
-export async function askQuickQuestion(question: string, options: { context?: string; history?: ChatTurn[] } = {}): Promise<string> {
+const REPLY_RESERVE = 500; // chừa chỗ cho câu trả lời (num_predict)
+
+export interface FittedChat { context?: string; history: ChatTurn[]; droppedTurns: number; contextCut: boolean }
+
+/**
+ * Gọt phần đưa cho mô hình cho vừa cửa sổ ngữ cảnh: giữ nguyên lời hệ thống và câu hỏi, bỏ các lượt hỏi đáp CŨ NHẤT trước,
+ * chỉ khi vẫn chưa vừa mới cắt bớt dòng cuối của tóm tắt kết quả. Nhờ vậy lời hệ thống không bao giờ bị Ollama tự cắt mất.
+ */
+export function fitChat(question: string, options: { context?: string; history?: ChatTurn[] } = {}): FittedChat {
+  const budget = CHAT_CONTEXT_TOKENS - REPLY_RESERVE - tokensOf(question.length) - tokensOf(SYSTEM.length);
+  let context = options.context, contextCut = false;
+  if (context && tokensOf(CONTEXT_NOTE.length + context.length) > budget) {
+    const kept: string[] = [];
+    for (const line of context.split('\n')) {
+      if (tokensOf(CONTEXT_NOTE.length + [...kept, line].join('\n').length) > budget) break;
+      kept.push(line);
+    }
+    context = kept.join('\n') || undefined; contextCut = true;
+  }
+  const fixed = context ? tokensOf(CONTEXT_NOTE.length + context.length) : 0;
+  const history = (options.history ?? []).slice(-HISTORY_TURNS);
+  let dropped = (options.history ?? []).length - history.length;
+  while (history.length && fixed + tokensOf(history.reduce((sum, turn) => sum + turn.text.length, 0)) > budget) {
+    history.shift(); dropped += 1;
+    if (history[0]?.role === 'assistant') { history.shift(); dropped += 1; } // không để lịch sử bắt đầu bằng câu trả lời mồ côi
+  }
+  return { context, history, droppedTurns: dropped, contextCut };
+}
+
+export async function askQuickQuestion(question: string, input: { context?: string; history?: ChatTurn[] } = {}): Promise<string> {
+  const options = fitChat(question, input);
   const bridge = window.owaspWorkbench;
   if (!bridge?.aiFetch) throw new Error('Ollama bridge is unavailable.');
   const response = await bridge.aiFetch({
     providerId: 'ollama', url: 'http://127.0.0.1:11434/api/chat', method: 'POST', timeoutMs: 60_000,
     body: JSON.stringify({ model: DESKTOP_DETECTOR_MODEL, stream: false, options: { temperature: 0.3, num_predict: 500, num_ctx: CHAT_CONTEXT_TOKENS },
       messages: [{ role: 'system', content: options.context ? `${SYSTEM}\n\n${CONTEXT_NOTE}\n${options.context}` : SYSTEM },
-        ...(options.history ?? []).slice(-HISTORY_TURNS).map(turn => ({ role: turn.role, content: turn.text })), { role: 'user', content: question }] }),
+        ...options.history.map(turn => ({ role: turn.role, content: turn.text })), { role: 'user', content: question }] }),
   });
   if (!response.ok) throw new Error(response.error || `Ollama HTTP ${response.status}`);
   const text = String((JSON.parse(response.body) as { message?: { content?: string } }).message?.content ?? '').trim();
