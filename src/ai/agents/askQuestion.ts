@@ -69,12 +69,12 @@ export function fitChat(question: string, options: { context?: string; history?:
   return { context, history, droppedTurns: dropped, contextCut };
 }
 
-export async function askQuickQuestion(question: string, input: { context?: string; history?: ChatTurn[] } = {}): Promise<string> {
+export async function askQuickQuestion(question: string, input: { context?: string; history?: ChatTurn[]; requestId?: string } = {}): Promise<string> {
   const options = fitChat(question, input);
   const bridge = window.owaspWorkbench;
   if (!bridge?.aiFetch) throw new Error('Ollama bridge is unavailable.');
   const response = await bridge.aiFetch({
-    providerId: 'ollama', url: 'http://127.0.0.1:11434/api/chat', method: 'POST', timeoutMs: 60_000,
+    providerId: 'ollama', url: 'http://127.0.0.1:11434/api/chat', method: 'POST', timeoutMs: 60_000, requestId: input.requestId,
     body: JSON.stringify({ model: DESKTOP_DETECTOR_MODEL, stream: false, options: { temperature: 0.3, num_predict: 500, num_ctx: CHAT_CONTEXT_TOKENS },
       messages: [{ role: 'system', content: options.context ? `${SYSTEM}\n\n${CONTEXT_NOTE}\n${options.context}` : SYSTEM },
         ...options.history.map(turn => ({ role: turn.role, content: turn.text })), { role: 'user', content: question }] }),

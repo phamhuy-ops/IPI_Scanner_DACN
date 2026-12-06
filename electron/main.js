@@ -261,6 +261,10 @@ ipcMain.handle('ai:ollama:check', async () => {
   }
 });
 
+// Các yêu cầu Ollama đang chờ, theo mã do giao diện đặt, để nút Dừng hủy được giữa chừng.
+const aiRequests = new Map();
+ipcMain.handle('ai:abort', (_event, requestId) => { aiRequests.get(String(requestId))?.abort(); return { ok: true }; });
+
 ipcMain.handle('ai:fetch', async (_event, payload) => {
   try {
     if (payload?.providerId !== 'ollama') throw new Error('Only local Ollama is supported.');
@@ -271,6 +275,8 @@ ipcMain.handle('ai:fetch', async (_event, payload) => {
     const requestedTimeout = Number(payload?.timeoutMs ?? 45_000);
     const timeoutMs = Number.isFinite(requestedTimeout) ? Math.min(Math.max(requestedTimeout, 1_000), 90_000) : 45_000;
     const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const requestId = typeof payload?.requestId === 'string' ? payload.requestId : '';
+    if (requestId) aiRequests.set(requestId, controller);
     try {
       const response = await fetch(url, {
         method: listLoadedModels ? 'GET' : 'POST',
@@ -281,6 +287,7 @@ ipcMain.handle('ai:fetch', async (_event, payload) => {
       return { ok: response.ok, status: response.status, body: await response.text() };
     } finally {
       clearTimeout(timer);
+      if (requestId) aiRequests.delete(requestId);
     }
   } catch (error) {
     return { ok: false, status: 0, body: '', error: error?.message || 'Ollama request failed.' };

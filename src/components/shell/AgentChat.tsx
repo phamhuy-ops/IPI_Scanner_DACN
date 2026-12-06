@@ -45,6 +45,7 @@ function ScanBlock({ files, byFile, active, startedAt, cancelled, answer, error,
     {answer && <div className="chat-answer">
       {answer.status === 'asking' ? <p className="chat-asking"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{vi ? 'Đang trả lời câu hỏi của bạn…' : 'Answering your question…'}</p>
         : answer.status === 'done' ? <ChatText text={answer.text} />
+        : answer.status === 'stopped' ? <p className="chat-stopped">{vi ? 'Đã dừng trả lời.' : 'Stopped.'}</p>
           : <p className="shell-notice" role="alert">{vi ? 'Chưa trả lời được câu hỏi (mô hình local không phản hồi); phần quét tài liệu vẫn chạy bình thường.' : 'Could not answer the question (the local model did not respond); the document scan still runs.'}</p>}
     </div>}
     <button type="button" className="chat-steps-toggle" aria-expanded={open} onClick={() => setOpen(value => !value)}>
@@ -137,6 +138,7 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
         </div>
         : <div key={item.id} className="chat-bot">{item.status === 'asking'
           ? <p className="chat-asking"><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{vi ? 'Đang trả lời…' : 'Answering…'}</p>
+          : item.status === 'stopped' ? <p className="chat-stopped">{vi ? 'Đã dừng trả lời.' : 'Stopped.'}</p>
           : item.status === 'error' ? <p className="shell-notice" role="alert">{vi ? 'Chưa trả lời được (mô hình local không phản hồi).' : 'Could not answer (the local model did not respond).'}</p>
             : <ChatText text={item.text} />}</div>)}
     {!busy && files.length > 0 && suggestions.length > 0 && <div className="chat-suggest" aria-label={vi ? 'Gợi ý câu hỏi' : 'Suggested questions'}>
@@ -157,9 +159,9 @@ export function AgentChat({ onOpenResults }: { onOpenResults: (file: string | nu
             <button type="button" disabled={busy} onClick={() => void pasteToScan()} aria-label={vi ? 'Dán văn bản để quét' : 'Paste text to scan'} title={vi ? 'Dán văn bản để quét' : 'Paste text to scan'}><Icon d={ICONS.paste} /></button>
           </div>
           <span className="shell-model" title="qwen3:4b-instruct-2507-q4_K_M">Qwen3-4B · K = 16</span>
-          {running
-            ? <button type="button" className="shell-send is-stop" onClick={() => void window.owaspWorkbench?.stopScan()} aria-label={vi ? 'Dừng quét' : 'Stop'} title={vi ? 'Dừng quét' : 'Stop'}><Icon d={ICONS.stop} /></button>
-            : <button type="button" className="shell-send" disabled={asking || (!draft.trim() && !staged)} onClick={send} aria-label={vi ? 'Gửi' : 'Send'}><Icon d={ICONS.up} /></button>}
+          {busy
+            ? <button type="button" className="shell-send is-stop" onClick={() => useAgent.getState().stop(projectId)} aria-label={vi ? 'Dừng' : 'Stop'} title={vi ? 'Dừng' : 'Stop'}><Icon d={ICONS.stop} /></button>
+            : <button type="button" className="shell-send" disabled={!draft.trim() && !staged} onClick={send} aria-label={vi ? 'Gửi' : 'Send'}><Icon d={ICONS.up} /></button>}
         </div>
       </div>
       {notice && <p className="shell-notice" role="alert">{notice}</p>}

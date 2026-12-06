@@ -100,6 +100,38 @@ describe('useAgent', () => {
     expect(useAgent.getState().scanItem).toBeNull();
   });
 
+  it('dừng giữa chừng khi đang trả lời: hủy yêu cầu, ghi "đã dừng" và không ghi đè bằng lỗi', async () => {
+    let release: (value: unknown) => void = () => {};
+    const aborted: string[] = [];
+    (globalThis as { window?: unknown }).window = { owaspWorkbench: {
+      aiFetch: () => new Promise(resolve => { release = resolve; }),
+      aiAbort: async (id: string) => { aborted.push(id); release({ ok: false, status: 0, body: '', error: 'aborted' }); return { ok: true }; },
+    } };
+    useAgent.setState({ sessions: { s1: { ...EMPTY_SESSION, prompt: { cards: [], text: 'x' } } } });
+    const pending = useAgent.getState().ask('s1', 'Chậm quá?');
+    useAgent.getState().stop('s1');
+    await pending;
+    expect(aborted).toHaveLength(1);
+    expect(useAgent.getState().sessions.s1.followups.at(-1)?.status).toBe('stopped');
+  });
+
+  it('dừng lúc đang trả lời câu hỏi chung trước khi quét thì không quét nữa', async () => {
+    let release: (value: unknown) => void = () => {};
+    let scanned = false;
+    (globalThis as { window?: unknown }).window = { owaspWorkbench: {
+      aiFetch: () => new Promise(resolve => { release = resolve; }),
+      aiAbort: async () => { release({ ok: false, status: 0, body: '', error: 'aborted' }); return { ok: true }; },
+      agentScan: async () => { scanned = true; return { ok: true }; },
+    } };
+    const done = useAgent.getState().start('s2', { filePaths: ['a.md'] }, { cards: [], text: 'q' }, 'IPI là gì?');
+    useAgent.getState().stop('s2');
+    await done;
+    expect(scanned).toBe(false);
+    expect(useAgent.getState().sessions.s2.answer?.status).toBe('stopped');
+    expect(useAgent.getState().sessions.s2.running).toBe(false);
+    expect(useAgent.getState().runningProject).toBeNull();
+  });
+
   it('lần quét mới cất phiên cũ chứ không xóa; mở lại phiên cũ thì hoán đổi hai phiên', () => {
     const make = (id: string, text: string) => ({ ...EMPTY_SESSION, id, prompt: { cards: [], text } });
     useAgent.setState({ sessions: { p: make('a', 'cũ') }, archive: {} });
