@@ -45,7 +45,7 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
 
     <h2 className="shell-label">{vi ? 'TIẾN TRÌNH' : 'PROGRESS'}</h2>
     <ul className="side-list side-steps">
-      {steps.map(step => <li key={step.key}><span title={baseName(step.file)}><i className="side-check" aria-hidden="true">✓</i><em>{step.label}</em><small>{baseName(step.file)}</small></span><b>{step.ms !== undefined ? formatStep(step.ms, locale) : ''}</b></li>)}
+      {steps.map(step => <li key={step.key}><span title={baseName(step.file)}><i className="side-check" aria-hidden="true">✓</i><span className="side-step-text"><em>{step.label}</em><small>{baseName(step.file)}</small></span></span><b>{step.ms !== undefined ? formatStep(step.ms, locale) : ''}</b></li>)}
       {running && <li className="side-running"><span><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{vi ? 'Đang chạy…' : 'Running…'}</span></li>}
       {!steps.length && !running && <li className="side-empty">{vi ? 'Chưa có bước nào.' : 'No steps yet.'}</li>}
     </ul>
