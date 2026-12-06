@@ -21,17 +21,21 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
   const [showAll, setShowAll] = useState(false);
   useEffect(() => { void useStore.getState().checkOllamaStatus(); }, []);
 
+  // Tiến trình và Kết quả chỉ hiện lượt quét gần nhất (lượt đầu nếu chưa quét thêm lần nào).
+  const lastScan = session.followups.filter(item => item.scan).at(-1)?.scan;
+  const latest = useMemo(() => (lastScan ? lastScan.files : files), [lastScan, files]);
+
   const folder = prompt?.cards.find(card => card.badge === 'THƯ MỤC' || card.badge === 'FOLDER');
-  const steps = useMemo(() => files.flatMap(file => {
+  const steps = useMemo(() => latest.flatMap(file => {
     const state = byFile[file], run = state?.run;
     return buildPipeline(state?.steps ?? [], Boolean(run), locale, run ? !run.extractOk : false)
       .filter(stage => stage.status === 'done' && stage.id !== 'conclude' && stage.id !== 'read')
       .map(stage => ({ key: `${file}:${stage.id}`, label: stage.label, file, ms: stage.ms }));
-  }).slice(-MAX_STEPS), [files, byFile, locale]);
-  const spots = useMemo(() => files.flatMap(file => {
+  }).slice(-MAX_STEPS), [latest, byFile, locale]);
+  const spots = useMemo(() => latest.flatMap(file => {
     const state = byFile[file];
     return state?.run ? suspiciousSpots(state.run, state.positions, locale).map((spot, index) => ({ ...spot, file, key: `${file}:${index}` })) : [];
-  }), [files, byFile, locale]);
+  }), [latest, byFile, locale]);
   // Ngữ cảnh gửi cho mô hình khi chat (đúng phần sẽ gửi sau khi đã gọt cho vừa) và, tách riêng, khối lượng các bước điều tra đã chạy. Mỗi số chạy dần tới giá trị mới.
   const target = useMemo(() => {
     const fit = fitChat('', chatInputs(session, locale));
