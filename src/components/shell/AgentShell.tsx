@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { runVerdict } from '../../ai/agents/agentView';
 import { EMPTY_SESSION, useAgent } from '../../store/useAgent';
@@ -7,6 +7,7 @@ import { useStore } from '../../store/useStore';
 import { AgentDashboard } from '../AgentDashboard';
 import { ProjectList } from './ProjectList';
 import { AgentHome } from './AgentHome';
+import { AgentChat } from './AgentChat';
 import { Icon, ICONS } from './icons';
 
 const baseName = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
@@ -21,8 +22,6 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const [tab, setTab] = useState<Tab>('scan');
   const reduced = useReducedMotion();
-
-  useEffect(() => { if (session.running) setTab('results'); }, [session.running]);
 
   const focusFile = session.focus;
   const recent = useMemo(() => session.files.slice(0, 8).map(file => {
@@ -78,7 +77,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} className="shell-page" initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={{ duration: reduced ? 0 : 0.22, ease: [0.2, 0, 0, 1] }}>
-            {tab === 'scan' ? <AgentHome /> : <div className="shell-results"><AgentDashboard /></div>}
+            {tab === 'scan' ? (session.prompt ? <AgentChat onOpenResults={file => { if (file) useAgent.getState().setFocus(projectId, file); setTab('results'); }} /> : <AgentHome />) : <div className="shell-results"><AgentDashboard /></div>}
           </motion.div>
         </AnimatePresence>
       </main>

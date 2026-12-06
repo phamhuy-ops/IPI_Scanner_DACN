@@ -154,3 +154,23 @@ export function greeting(hour: number, vi: boolean): string {
   if (vi) return hour >= 5 && hour < 11 ? 'Chào buổi sáng' : hour >= 11 && hour < 13 ? 'Chào buổi trưa' : hour >= 13 && hour < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
   return hour >= 5 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 18 ? 'Good afternoon' : 'Good evening';
 }
+
+const nameOfFile = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
+
+/** Đoạn kết luận ngắn cho khung chat, dựng từ kết quả đã có (không gọi thêm mô hình). */
+export function conclusion(files: string[], runs: Record<string, AgentRun | undefined>, locale: AppLocale, cancelled = false): string[] {
+  const vi = isVi(locale);
+  const summary = totals(files, runs, locale);
+  const names = (verdict: RunVerdict) => {
+    const list = files.filter(file => runs[file] && runVerdict(runs[file]!, locale) === verdict).map(nameOfFile);
+    return list.length > 3 ? `${list.slice(0, 3).join(', ')}${vi ? ` và ${list.length - 3} tệp khác` : ` and ${list.length - 3} more`}` : list.join(', ');
+  };
+  const out: string[] = [];
+  if (cancelled) out.push(vi ? `Đã dừng sớm: mới điều tra ${summary.done}/${summary.total} tài liệu.` : `Stopped early: only ${summary.done} of ${summary.total} documents were investigated.`);
+  if (summary.block) out.push(vi ? `Phát hiện chỉ dẫn đáng ngờ trong ${summary.block}/${summary.total} tài liệu: ${names('block')}. Chưa nên đưa các tài liệu này cho AI.` : `Suspicious instructions found in ${summary.block} of ${summary.total} documents: ${names('block')}. Do not pass these to an AI yet.`);
+  if (summary.review) out.push(vi ? `${summary.review} tài liệu cần xem xét thêm: ${names('review')}.` : `${summary.review} documents need a closer look: ${names('review')}.`);
+  if (summary.error) out.push(vi ? `${summary.error} tài liệu không đọc được: ${names('error')}.` : `${summary.error} documents could not be read: ${names('error')}.`);
+  if (!summary.block && !summary.review && summary.allow) out.push(vi ? `Không phát hiện chỉ dẫn đáng ngờ trong ${summary.allow} tài liệu đã đọc được.` : `No suspicious instructions found in the ${summary.allow} documents that could be read.`);
+  if (summary.done) out.push(vi ? 'Kết quả do mô hình nhỏ chạy trên máy đưa ra nên vẫn có thể bỏ sót hoặc báo nhầm.' : 'A small on-device model produced this result, so it can still miss or over-flag.');
+  return out;
+}

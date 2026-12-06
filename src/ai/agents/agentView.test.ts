@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentRun, AgentStep } from '../../types';
-import { buildPipeline, formatDuration, greeting, recommendations, reviewNotes, runVerdict, suspiciousSpots, totals, viewKind } from './agentView';
+import { buildPipeline, conclusion, formatDuration, greeting, recommendations, reviewNotes, runVerdict, suspiciousSpots, totals, viewKind } from './agentView';
 
 const step = (n: number, action: string, ms = 10): AgentStep => ({ n, action, obs: `${action}: ok`, ms });
 const run = (extra: Partial<AgentRun> = {}): AgentRun => ({ file: 'a.md', extractOk: true, flagged: false, evidence: [], steps: [], ms: 1000, ...extra });
@@ -114,5 +114,21 @@ describe('greeting', () => {
   it('chào theo giờ', () => {
     expect([6, 12, 15, 19, 2].map(hour => greeting(hour, true))).toEqual(['Chào buổi sáng', 'Chào buổi trưa', 'Chào buổi chiều', 'Chào buổi tối', 'Chào buổi tối']);
     expect([9, 14, 21].map(hour => greeting(hour, false))).toEqual(['Good morning', 'Good afternoon', 'Good evening']);
+  });
+});
+
+describe('conclusion', () => {
+  it('nêu tên tệp bị chặn, số tệp cần xem và lời nhắc về giới hạn', () => {
+    const runs = { 'C:/x/a.docx': run({ flagged: true }), 'C:/x/b.md': run(), 'C:/x/c.md': run({ extractOk: false, error: 'x' }) };
+    const text = conclusion(Object.keys(runs), runs, 'vi').join(' ');
+    expect(text).toContain('1/3 tài liệu: a.docx');
+    expect(text).toContain('1 tài liệu không đọc được: c.md');
+    expect(text).toContain('bỏ sót');
+  });
+
+  it('không có gì đáng ngờ thì nói đúng như vậy; dừng sớm thì ghi rõ', () => {
+    const runs = { 'a.md': run() };
+    expect(conclusion(['a.md'], runs, 'vi')[0]).toContain('Không phát hiện');
+    expect(conclusion(['a.md', 'b.md'], runs, 'vi', true)[0]).toContain('Đã dừng sớm: mới điều tra 1/2');
   });
 });

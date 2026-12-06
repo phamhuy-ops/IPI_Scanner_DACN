@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { greeting } from '../../ai/agents/agentView';
 import { Icon, ICONS } from './icons';
-import { useAgent } from '../../store/useAgent';
+import { useAgent, type AgentPrompt, type AttachCard } from '../../store/useAgent';
+import { AttachCards } from './AttachCards';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 
@@ -14,7 +15,7 @@ export function ensureProject(name: string): string | null {
 }
 
 type Target = { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean };
-interface Staged { cards: Array<{ key: string; name: string; badge: string; sub?: string }>; target: Target }
+interface Staged { cards: AttachCard[]; target: Target }
 const extOf = (file: string) => (file.includes('.') ? file.slice(file.lastIndexOf('.') + 1).toUpperCase() : 'FILE');
 const nameOf = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
 
@@ -32,11 +33,11 @@ export function AgentHome() {
 
   useEffect(() => { void useStore.getState().checkOllamaStatus(); }, []);
 
-  const begin = (target: Target) => {
+  const begin = (target: Target, prompt: AgentPrompt) => {
     const projectId = ensureProject(vi ? 'Điều tra tài liệu' : 'Investigation');
     if (!projectId || useAgent.getState().runningProject) return;
     setNotice('');
-    void useAgent.getState().start(projectId, target);
+    void useAgent.getState().start(projectId, target, prompt);
   };
   const pick = async (kind: 'files' | 'folder') => {
     if (busy || !api) return;
@@ -57,8 +58,8 @@ export function AgentHome() {
   });
   const submit = () => {
     if (busy) return;
-    if (staged) { begin(staged.target); setStaged(null); setText(''); }
-    else if (text.trim()) { begin({ text }); setText(''); }
+    if (staged) { begin(staged.target, { cards: staged.cards }); setStaged(null); setText(''); }
+    else if (text.trim()) { begin({ text }, { cards: [], text }); setText(''); }
   };
   const pasteFromClipboard = async () => {
     try { setText(await navigator.clipboard.readText()); box.current?.focus(); }
@@ -78,7 +79,7 @@ export function AgentHome() {
     [ICONS.file, vi ? 'Điều tra 1 tài liệu' : 'Investigate one document', vi ? 'Chọn một tệp để kiểm tra.' : 'Pick one file to check.', 'pick-file', () => void pick('files')],
     [ICONS.folder, vi ? 'Điều tra cả thư mục' : 'Investigate a folder', vi ? 'Kiểm tra nhiều tệp cùng lúc.' : 'Check many files at once.', 'pick-folder', () => void pick('folder')],
     [ICONS.paste, vi ? 'Kiểm tra văn bản sao chép' : 'Check copied text', vi ? 'Dán nội dung để tìm chỉ dẫn ẩn.' : 'Paste text to find hidden instructions.', 'paste', () => box.current?.focus()],
-    [ICONS.shield, vi ? 'Thử với mẫu có lệnh ẩn' : 'Try a sample with hidden commands', vi ? 'Xem agent chạy trên tài liệu mẫu.' : 'See the agent run on sample documents.', 'demo', () => begin({ demo: true })],
+    [ICONS.shield, vi ? 'Thử với mẫu có lệnh ẩn' : 'Try a sample with hidden commands', vi ? 'Xem agent chạy trên tài liệu mẫu.' : 'See the agent run on sample documents.', 'demo', () => begin({ demo: true }, { cards: [], text: vi ? 'Thử với mẫu có lệnh ẩn' : 'Try a sample with hidden commands' })],
   ];
 
   return <section className={`shell-home ${dragging ? 'is-dragging' : ''}`} aria-label={vi ? 'Quét tài liệu' : 'Scan documents'}
@@ -87,13 +88,7 @@ export function AgentHome() {
     <span className="shell-chip"><i className={ollama.available ? 'ok' : ''} aria-hidden="true" />{status}</span>
     <h1>{greeting(new Date().getHours(), vi)}</h1>
     <div className="shell-composer">
-      {staged && <ul className="shell-staged" aria-label={vi ? 'Mục đã chọn' : 'Selected items'}>
-        {staged.cards.map(card => <li key={card.key} className="shell-attach">
-          <button type="button" className="shell-attach-x" onClick={() => unstage(card.key)} aria-label={vi ? `Bỏ ${card.name}` : `Remove ${card.name}`}><Icon d={ICONS.close} size={12} /></button>
-          <strong title={card.key}>{card.name}</strong>
-          <span><em>{card.badge}</em>{card.sub && <small>{card.sub}</small>}</span>
-        </li>)}
-      </ul>}
+      {staged && <AttachCards cards={staged.cards} onRemove={unstage} label={vi ? 'Mục đã chọn' : 'Selected items'} removeLabel={name => (vi ? `Bỏ ${name}` : `Remove ${name}`)} />}
       <textarea ref={box} rows={3} value={text} disabled={busy} onChange={event => setText(event.target.value)}
         onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); submit(); } }}
         placeholder={vi ? 'Dán nội dung cần kiểm tra, hoặc kéo thả tệp vào đây…' : 'Paste text to check, or drop files here…'}

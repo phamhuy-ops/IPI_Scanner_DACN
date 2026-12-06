@@ -2,11 +2,15 @@ import { create } from 'zustand';
 import type { AgentPosition, AgentRun, AgentStep } from '../types';
 
 export interface AgentFileState { steps: AgentStep[]; run?: AgentRun; positions?: AgentPosition[]; doneAt?: number }
+export interface AttachCard { key: string; name: string; badge: string; sub?: string }
+/** Tin nhắn của người dùng trong khung chat: thẻ tệp/thư mục và/hoặc văn bản. */
+export interface AgentPrompt { cards: AttachCard[]; text?: string }
 export interface AgentSession {
+  prompt: AgentPrompt | null;
   files: string[]; byFile: Record<string, AgentFileState>; focus: string | null; running: boolean; error: string; startedAt: number | null; finishedAt: number | null; cancelled: boolean;
 }
 
-export const EMPTY_SESSION: AgentSession = { files: [], byFile: {}, focus: null, running: false, error: '', startedAt: null, finishedAt: null, cancelled: false };
+export const EMPTY_SESSION: AgentSession = { prompt: null, files: [], byFile: {}, focus: null, running: false, error: '', startedAt: null, finishedAt: null, cancelled: false };
 
 interface AgentState {
   /** Phiên quét theo project (chỉ trong bộ nhớ, chưa lưu qua lần mở lại ứng dụng). */
@@ -15,7 +19,7 @@ interface AgentState {
   runningProject: string | null;
   /** Project của lượt quét gần nhất; sự kiện đến muộn sau khi quét xong vẫn gán vào đây. */
   lastProject: string | null;
-  start: (projectId: string, target: { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean }) => Promise<void>;
+  start: (projectId: string, target: { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean }, prompt?: AgentPrompt) => Promise<void>;
   /** Xóa phiên của project để bắt đầu lượt mới (không làm khi đang quét). */
   reset: (projectId: string) => void;
   /** Chọn tài liệu để xem chi tiết (dùng chung giữa danh sách gần đây và bảng kết quả). */
@@ -30,10 +34,10 @@ export const useAgent = create<AgentState>((set, get) => ({
   sessions: {},
   runningProject: null,
   lastProject: null,
-  start: async (projectId, target) => {
+  start: async (projectId, target, prompt) => {
     const api = window.owaspWorkbench;
     if (!api?.agentScan || get().runningProject) return;
-    set(state => ({ runningProject: projectId, lastProject: projectId, ...update(state, projectId, () => ({ ...EMPTY_SESSION, running: true, startedAt: Date.now() })) }));
+    set(state => ({ runningProject: projectId, lastProject: projectId, ...update(state, projectId, () => ({ ...EMPTY_SESSION, prompt: prompt ?? null, running: true, startedAt: Date.now() })) }));
     try {
       const result = await api.agentScan(target);
       // Lưới an toàn: kết quả trả về cuối cùng bù cho tệp nào chưa nhận được sự kiện (không có vị trí dòng).
