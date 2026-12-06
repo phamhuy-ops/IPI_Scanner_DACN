@@ -40,7 +40,7 @@ describe('fitChat', () => {
   it('giữ nguyên khi vừa; quá dài thì bỏ lượt cũ nhất trước, không để lịch sử bắt đầu bằng câu trả lời', () => {
     const small = [turn('user', 30), turn('assistant', 30)];
     expect(fitChat('hỏi', { history: small })).toMatchObject({ history: small, droppedTurns: 0, contextCut: false });
-    const big = [turn('user', 3000), turn('assistant', 3000), turn('user', 3000), turn('assistant', 3000), turn('user', 20), turn('assistant', 20)];
+    const big = [turn('user', 10000), turn('assistant', 10000), turn('user', 10000), turn('assistant', 10000), turn('user', 20), turn('assistant', 20)];
     const fitted = fitChat('hỏi', { history: big });
     expect(fitted.droppedTurns).toBeGreaterThan(0);
     expect(fitted.history[0].role).toBe('user');
@@ -49,7 +49,7 @@ describe('fitChat', () => {
   });
 
   it('tóm tắt kết quả quá dài thì cắt các dòng cuối, vẫn vừa cửa sổ', () => {
-    const context = Array.from({ length: 400 }, (_, index) => `- "tep-${index}.docx": block; luật IPI-1 dòng ${index}`).join('\n');
+    const context = Array.from({ length: 1500 }, (_, index) => `- "tep-${index}.docx": block; luật IPI-1 dòng ${index}`).join('\n');
     const fitted = fitChat('hỏi', { context });
     expect(fitted.contextCut).toBe(true);
     expect(fitted.context?.startsWith('- "tep-0.docx"')).toBe(true);
