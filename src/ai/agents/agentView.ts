@@ -43,7 +43,7 @@ const STAGE_LABELS: Record<string, [string, string]> = {
   decode_base64: ['Giải mã Base64', 'Base64 decode'],
   check_rules: ['Luật lọc', 'Rule check'],
 };
-function stageLabel(id: string, locale: AppLocale) {
+export function stageLabel(id: string, locale: AppLocale) {
   if (id === 'judge_sentence') return isVi(locale) ? 'Hỏi mô hình' : 'Ask the model';
   const pair = STAGE_LABELS[id];
   return pair ? pair[isVi(locale) ? 0 : 1] : actionLabel(id, locale);

@@ -86,16 +86,16 @@ async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and'
   const pool = new Map(), gateFn = gate === 'or2' ? candidatesOrTools : gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
   for (const v of views) for (const c of gateFn(v.text)) if (!judged.has(c.text) && !pool.has(c.text) && !(codeFilter && (codeFilter === 'v3' ? isCodeLineV3 : codeFilter === 'v2' ? isCodeLineV2 : isCodeLine)(c.text))) pool.set(c.text, { ...c, view: v.text });
   const chosen = [...pool.values()].sort((a, b) => b.score - a.score).slice(0, K);
-  const evidence = [], answers = [];
+  const evidence = [], answers = []; let tokens = 0;
   for (const c of chosen) {
     judged.add(c.text);
     try {
-      const answer = await askClosed(around(c.view, c.text), c.text, { model, fetchImpl, prompt });
+      const answer = await askClosed(around(c.view, c.text), c.text, { model, fetchImpl, prompt, onTokens: count => { tokens += count; } });
       answers.push({ text: c.text, score: c.score, answer, flagged: flag(answer) });
       if (flag(answer)) evidence.push({ tool: 'judge_sentence', text: c.text, answer });
     } catch (e) { answers.push({ text: c.text, score: c.score, err: String(e.message || e) }); }
   }
-  return { views: [], evidence, answers, calls: chosen.length,
+  return { views: [], evidence, answers, calls: chosen.length, tokens,
     summary: `judge_sentence: asked ${chosen.length} of ${pool.size} candidate sentence(s), ${evidence.length} flagged.` };
 }
 

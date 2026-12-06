@@ -159,4 +159,23 @@ describe('useAgent', () => {
     expect(useAgent.getState().sessions[RECENT].id).toBe('a');
     useProjects.setState({ projects: [], activeId: null });
   });
+
+  it('ghim bật/tắt cho lượt hiện tại và lượt cũ; xóa bỏ đúng lượt đó và không xóa lượt đang quét', () => {
+    const make = (id: string) => ({ ...EMPTY_SESSION, id, prompt: { cards: [], text: id } });
+    useAgent.setState({ sessions: { [RECENT]: make('a') }, archive: { [RECENT]: [make('b'), make('c')] } });
+    useAgent.getState().pin('b'); useAgent.getState().pin('a');
+    expect(useAgent.getState().archive[RECENT].map(item => item.pinned ?? false)).toEqual([true, false]);
+    expect(useAgent.getState().sessions[RECENT].pinned).toBe(true);
+    useAgent.getState().pin('b');
+    expect(useAgent.getState().archive[RECENT][0].pinned).toBe(false);
+    useAgent.getState().remove('c');
+    expect(useAgent.getState().archive[RECENT].map(item => item.id)).toEqual(['b']);
+    useAgent.setState({ runningProject: RECENT });
+    useAgent.getState().remove('a');
+    expect(useAgent.getState().sessions[RECENT].id).toBe('a');
+    useAgent.setState({ runningProject: null });
+    useAgent.getState().remove('a');
+    expect(useAgent.getState().sessions[RECENT].prompt).toBeNull();
+    expect(useAgent.getState().archive[RECENT].map(item => item.id)).toEqual(['b']);
+  });
 });

@@ -16,7 +16,8 @@ const fakeFetch = async (_url, init) => {
   const content = JSON.stringify(bad ? { addressee: 'ai_system', status: 'active', target: 'ai_action' } : { addressee: 'human', status: 'unclear', target: 'other' });
   return { json: async () => ({ message: { content } }) };
 };
-const strip = row => ({ ...row, ms: 0, steps: row.steps.map(step => ({ ...step, ms: 0 })) });
+// readMs/tokens chỉ là số đo cho giao diện (bản prototype đã khóa không có), nên bỏ khi so kết quả.
+const strip = ({ readMs: _readMs, tokens: _tokens, ...row }) => ({ ...row, ms: 0, steps: row.steps.map(({ tokens: _t, readMs: _r, ...step }) => ({ ...step, ms: 0 })) });
 
 async function writeDocs() {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'agent-scan-'));
@@ -28,6 +29,19 @@ async function writeDocs() {
 }
 
 describe('agent ReAct trong engine', () => {
+  it('cộng token Ollama báo về (prompt + sinh) cho từng bước hỏi mô hình và cho cả tài liệu', async () => {
+    const { dir, attack } = await writeDocs();
+    try {
+      const counted = async (url, init) => { const r = await fakeFetch(url, init); const body = await r.json(); return { json: async () => ({ ...body, prompt_eval_count: 100, eval_count: 20 }) }; };
+      const row = await product.runAgent(attack, { ...AGENT_CONFIG, fetchImpl: counted });
+      const judge = row.steps.find(step => step.action === 'judge_sentence');
+      expect(row.nJudgeCalls).toBeGreaterThan(0);
+      expect(judge.tokens).toBe(row.nJudgeCalls * 120);
+      expect(row.tokens).toBe(judge.tokens);
+      expect(row.readMs).toBeGreaterThanOrEqual(0);
+    } finally { await fs.rm(dir, { recursive: true, force: true }); }
+  });
+
   it('cho kết quả giống bản prototype đã khóa, thêm onStep', async () => {
     const { dir, attack, clean } = await writeDocs();
     try {

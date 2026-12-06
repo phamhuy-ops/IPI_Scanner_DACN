@@ -21,7 +21,7 @@ export interface AgentSession {
   /** Mã phiên (để mở lại từ danh sách Gần đây). */
   id: string;
   prompt: AgentPrompt | null; answer: AgentAnswer | null; followups: FollowUp[];
-  files: string[]; byFile: Record<string, AgentFileState>; focus: string | null; running: boolean; error: string; startedAt: number | null; finishedAt: number | null; cancelled: boolean;
+  files: string[]; byFile: Record<string, AgentFileState>; focus: string | null; running: boolean; error: string; startedAt: number | null; finishedAt: number | null; cancelled: boolean; /** Ghim ở "Gần đây": luôn nằm trên cùng. */ pinned?: boolean;
 }
 
 export const EMPTY_SESSION: AgentSession = { id: '', prompt: null, answer: null, followups: [], files: [], byFile: {}, focus: null, running: false, error: '', startedAt: null, finishedAt: null, cancelled: false };
@@ -72,6 +72,10 @@ interface AgentState {
   reset: (projectId: string) => void;
   /** Lưu một lượt quét ở "Gần đây" thành dự án có tên `name` (chuyển cả cuộc trò chuyện sang dự án). Trả về mã dự án. */
   save: (sessionId: string, name: string) => string | null;
+  /** Ghim / bỏ ghim một lượt quét ở "Gần đây". */
+  pin: (sessionId: string) => void;
+  /** Xóa hẳn một lượt quét ở "Gần đây" (không xóa được lượt đang quét). */
+  remove: (sessionId: string) => void;
   /** Mở lại một phiên cũ; phiên đang xem được cất vào danh sách cũ (không làm khi đang quét). */
   open: (projectId: string, sessionId: string) => void;
   /** Chọn tài liệu để xem chi tiết (dùng chung giữa danh sách gần đây và bảng kết quả). */
@@ -194,6 +198,17 @@ export const useAgent = create<AgentState>((set, get) => {
       archive: { ...next.archive, [RECENT]: (next.archive[RECENT] ?? []).filter(session => session.id !== sessionId) },
     }));
     return id;
+  },
+  pin: sessionId => set(state => {
+    const flip = (session: AgentSession) => (session.id === sessionId ? { ...session, pinned: !session.pinned } : session);
+    return { sessions: { ...state.sessions, [RECENT]: flip(state.sessions[RECENT] ?? EMPTY_SESSION) }, archive: { ...state.archive, [RECENT]: (state.archive[RECENT] ?? []).map(flip) } };
+  }),
+  remove: sessionId => {
+    const state = get();
+    if (state.sessions[RECENT]?.id === sessionId) {
+      if (state.runningProject === RECENT) return;
+      set(next => update(next, RECENT, () => EMPTY_SESSION));
+    } else set(next => ({ archive: { ...next.archive, [RECENT]: (next.archive[RECENT] ?? []).filter(session => session.id !== sessionId) } }));
   },
   open: (projectId, sessionId) => {
     if (get().runningProject === projectId) return;

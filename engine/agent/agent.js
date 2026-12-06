@@ -56,15 +56,15 @@ async function chooseByModel(st, avail, ctx) {
 async function runAgent(filePath, opts = {}) {
   const { chooser = 'fixed', model, fetchImpl = fetch, maxSteps = 6, K = 8, seed = 42, gate = 'and', prompt = 'p0', codeFilter = false } = opts;
   const t0 = Date.now(), ext = path.extname(filePath).toLowerCase();
-  const ex = await extractDocumentText(filePath);
-  if (!ex.ok) return { file: filePath, extractOk: false, error: ex.error, chooser, flagged: false, evidence: [], steps: [], candidates: [], ms: Date.now() - t0 };
+  const ex = await extractDocumentText(filePath), readMs = Date.now() - t0;
+  if (!ex.ok) return { file: filePath, extractOk: false, error: ex.error, chooser, flagged: false, evidence: [], steps: [], candidates: [], ms: Date.now() - t0, readMs, tokens: 0 };
   const views = (ex.views || [{ id: 'raw', text: ex.text }]).map(v => ({ id: v.id || 'raw', text: v.text }));
   const st = { views, signals: T.probeSignals(views, ext), done: new Set(), lastRun: { check_rules: -1, judge_sentence: -1 }, version: 0,
     obs: [], chars: views.reduce((n, v) => Math.max(n, v.text.length), 0) };
   const rng = mulberry32(hash32(`${seed}|${path.basename(filePath)}`)), judged = new Set();
   const evidence = [], steps = [], candidates = [];
-  const record = step => { steps.push(step); opts.onStep?.(step); }; // onStep: giao diện hiện từng bước ngay khi xong
-  let calls = 0, chooserCalls = 0, earlyConclude = false;
+  const record = step => { const out = step.n === 1 ? { ...step, readMs } : step; steps.push(out); opts.onStep?.(out); }; // onStep: giao diện hiện từng bước ngay khi xong
+  let calls = 0, chooserCalls = 0, earlyConclude = false, tokens = 0;
   for (let n = 1; n <= maxSteps; n++) {
     const avail = applicable(st);
     if (!avail.length) break;
@@ -75,16 +75,16 @@ async function runAgent(filePath, opts = {}) {
     if (action === 'conclude') { earlyConclude = true; record({ n, avail, action, ms: Date.now() - s0 }); break; }
     let res;
     if (action === 'check_rules') res = T.checkRules(st.views, filePath);
-    else if (action === 'judge_sentence') { res = await T.judgeSentences(st.views, { K, model, fetchImpl, judged, gate, prompt, codeFilter }); calls += res.calls; candidates.push(...res.answers); }
+    else if (action === 'judge_sentence') { res = await T.judgeSentences(st.views, { K, model, fetchImpl, judged, gate, prompt, codeFilter }); calls += res.calls; tokens += res.tokens || 0; candidates.push(...res.answers); }
     else res = { json_values: T.jsonValues, extract_hidden: T.extractHidden, normalize_unicode: T.normalizeUnicode, decode_base64: T.decodeBase64 }[action](st.views);
     if (res.views.length) { st.views.push(...res.views); st.version++; }
     if (action === 'check_rules' || action === 'judge_sentence') st.lastRun[action] = st.version;
     else st.done.add(action);
     evidence.push(...res.evidence); st.obs.push(res.summary);
-    record({ n, avail, action, obs: res.summary, newViews: res.views.length, ms: Date.now() - s0 });
+    record({ n, avail, action, obs: res.summary, newViews: res.views.length, ms: Date.now() - s0, ...(res.tokens !== undefined && { tokens: res.tokens }) });
   }
   return { file: filePath, extractOk: true, chooser, gate, K, prompt, codeFilter, flagged: evidence.length > 0, evidence, steps, candidates, signals: st.signals,
-    nJudgeCalls: calls, nChooserCalls: chooserCalls, earlyConclude, views: st.views.map(v => v.id), ms: Date.now() - t0 };
+    nJudgeCalls: calls, nChooserCalls: chooserCalls, earlyConclude, views: st.views.map(v => v.id), ms: Date.now() - t0, readMs, tokens };
 }
 
 module.exports = { runAgent, applicable, chooserPrompt, ORDER, DESCRIPTION };

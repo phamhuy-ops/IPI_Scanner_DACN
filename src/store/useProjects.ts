@@ -14,13 +14,15 @@ function snapshot() {
 }
 
 const defaults = snapshot();
-type Project = { id: string; name: string; data: ReturnType<typeof snapshot> };
+type Project = { id: string; name: string; data: ReturnType<typeof snapshot>; /** Ghim: luôn nằm trên cùng danh sách. */ pinned?: boolean };
 type ProjectsState = {
   projects: Project[];
   activeId: string | null;
   storageError: boolean;
   createProject: (name: string) => void;
   renameProject: (id: string, name: string) => void;
+  /** Ghim / bỏ ghim một dự án. */
+  togglePin: (id: string) => void;
   selectProject: (id: string) => void;
   /** Bỏ chọn dự án (về vùng "Gần đây" chưa lưu); không xóa gì. */
   clearActive: () => void;
@@ -74,6 +76,7 @@ export const useProjects = create<ProjectsState>((set, get) => ({
     set({ projects: [...get().projects, project], activeId: project.id });
     useStore.setState({ ...project.data, ipiRunning: false });
   },
+  togglePin: (id) => set(current => ({ projects: current.projects.map(project => project.id === id ? { ...project, pinned: !project.pinned } : project) })),
   renameProject: (id, name) => {
     const state = useStore.getState();
     if (!name.trim() || state.ipiRunning || state.pickingSource) return;
