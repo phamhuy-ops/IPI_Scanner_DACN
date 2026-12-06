@@ -64,9 +64,29 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-nav > button:disabled { opacity: .55; cursor: not-allowed; }
 .shell-nav > button small { margin-left: auto; padding: 1px 7px; border-radius: 999px; background: var(--sh-container); font-size: 10px; font-weight: 600; }
 .shell-label { margin: 0; padding: 0 12px; color: var(--sh-var); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
-.shell-projects { margin: 2px 0 6px; padding: 8px; border-radius: 10px; background: var(--sh-low); }
-.shell-projects .project-sidebar { width: auto; padding: 0; border: 0; background: transparent; }
-.shell-projects .project-sidebar-brand { display: none; }
+/* Nhóm "Dự án đã lưu": tiêu đề nhóm gập được, mỗi dự án là một dòng chữ; dự án đang mở dùng hộp nổi như các mục khác */
+.shell-projects { display: flex; flex-direction: column; gap: 2px; }
+.shell-group-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 0 12px; }
+.shell-group-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; color: var(--sh-var); font-size: 11px; font-weight: 600; letter-spacing: .06em; cursor: pointer; }
+.shell-group-toggle small { font-weight: 500; letter-spacing: 0; opacity: .8; }
+.shell-chevron { display: inline-flex; transition: transform .18s ease-out; transform: rotate(-90deg); }
+.shell-chevron.open { transform: none; }
+.shell-icon-btn { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
+.shell-icon-btn:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
+.shell-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
+.shell-project-list { display: grid; gap: 2px; max-height: 184px; margin: 2px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.shell-project { display: flex; align-items: center; border: 1px solid transparent; border-radius: 12px; color: var(--sh-on); transition: background .18s ease-out, color .18s ease-out, box-shadow .18s ease-out, border-color .18s ease-out; }
+.shell-project:hover { background: var(--sh-container); }
+.shell-project.is-focus { background: var(--sh-card); color: var(--sh-accent); border-color: color-mix(in srgb, var(--sh-outline) 55%, transparent); box-shadow: 0 1px 4px rgba(28, 27, 26, .10); }
+.shell-project-open { flex: 1; min-width: 0; padding: 8px 12px; border: 0; background: transparent; color: inherit; font-size: 12.5px; font-weight: 500; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.shell-project-open:disabled { cursor: not-allowed; opacity: .7; }
+.shell-project-delete, .shell-project-confirm button { display: grid; place-items: center; width: 26px; height: 26px; margin-right: 4px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; }
+.shell-project-delete { opacity: 0; transition: opacity .15s ease-out, background .15s ease-out; }
+.shell-project:hover .shell-project-delete, .shell-project:focus-within .shell-project-delete { opacity: 1; }
+.shell-project-delete:hover:not(:disabled), .shell-project-confirm button:hover { background: color-mix(in srgb, var(--sh-error) 12%, var(--sh-container)); color: var(--sh-error); }
+.shell-project-confirm { display: inline-flex; }
+.shell-project-edit input { width: 100%; padding: 7px 12px; border: 1px solid var(--sh-accent); border-radius: 12px; background: var(--sh-card); color: var(--sh-on); font: inherit; font-size: 12.5px; outline: none; }
+.shell-projects .shell-notice { margin: 4px 12px 0; }
 .shell-recent { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .shell-recent button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 8px 12px; border-radius: 12px; background: transparent; color: var(--sh-on); text-align: left; cursor: pointer; }
 .shell-recent button:hover { background: var(--sh-container); }
