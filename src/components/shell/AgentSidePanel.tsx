@@ -6,7 +6,7 @@ import { useStore } from '../../store/useStore';
 import { Icon, ICONS } from './icons';
 
 const baseName = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
-const MAX_STEPS = 14, MAX_SPOTS = 6;
+const MAX_STEPS = 14, MAX_SPOTS = 5;
 
 /** Thanh bên phải của khung chat: môi trường (Ollama, thư mục, tài liệu), tiến trình các bước đã chạy và kết quả các vị trí đáng ngờ. */
 export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string) => void }) {

@@ -211,7 +211,8 @@ body.theme-light .shell-logo-light { display: block; }
 .side-list > li.side-empty, .side-list > li.side-running { color: var(--sh-var); font-size: 11.5px; font-weight: 400; }
 .side-running > span { gap: 10px; }
 .side-list > li.side-more { padding: 0 12px; }
-.side-more button { padding: 6px 0; border: 0; background: none; color: var(--sh-accent); font-size: 12px; font-weight: 500; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.side-more button { padding: 6px 0; border: 0; background: none; color: var(--sh-var); font-size: 12.5px; font-weight: 500; cursor: pointer; transition: color .15s ease-out; }
+.side-more button:hover { color: var(--sh-on); }
 @media (max-width: 1180px) { .shell-side { display: none; } }
 
 /* Thanh cuộn của khung chính: rất mảnh, không mũi tên, màu mờ, đậm dần khi rê chuột.
