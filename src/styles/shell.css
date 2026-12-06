@@ -70,7 +70,7 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-group-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; color: var(--sh-var); font-size: 11px; font-weight: 600; letter-spacing: .06em; cursor: pointer; }
 .shell-chevron { display: inline-flex; transition: transform .18s ease-out; transform: rotate(-90deg); }
 .shell-chevron.open { transform: none; }
-.shell-icon-btn { display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
+.shell-icon-btn { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
 .shell-icon-btn:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
 .shell-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
 .shell-project-list { display: grid; gap: 2px; max-height: 184px; margin: 2px 0 0; padding: 0; overflow-y: auto; list-style: none; }
@@ -79,7 +79,7 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-project.is-focus { background: var(--sh-card); color: var(--sh-accent); border-color: color-mix(in srgb, var(--sh-outline) 55%, transparent); box-shadow: 0 1px 4px rgba(28, 27, 26, .10); }
 .shell-project-open { flex: 1; min-width: 0; padding: 8px 12px; border: 0; background: transparent; color: inherit; font-size: 12.5px; font-weight: 500; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .shell-project-open:disabled { cursor: not-allowed; opacity: .7; }
-.shell-project-delete, .shell-project-confirm button { display: grid; place-items: center; width: 26px; height: 26px; margin-right: 4px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; }
+.shell-project-delete, .shell-project-confirm button { display: grid; place-items: center; width: 26px; height: 26px; margin-right: 4px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; }
 .shell-project-delete { opacity: 0; transition: opacity .15s ease-out, background .15s ease-out; }
 .shell-project:hover .shell-project-delete, .shell-project:focus-within .shell-project-delete { opacity: 1; }
 .shell-project-delete:hover:not(:disabled), .shell-project-confirm button:last-child:hover { background: color-mix(in srgb, var(--sh-error) 12%, var(--sh-container)); color: var(--sh-error); }
