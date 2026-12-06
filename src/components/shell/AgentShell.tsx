@@ -5,7 +5,7 @@ import { EMPTY_SESSION, useAgent } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import { AgentDashboard } from '../AgentDashboard';
-import { ProjectPicker } from '../ProjectPicker';
+import { ProjectList } from './ProjectList';
 import { AgentHome } from './AgentHome';
 import { Icon, ICONS } from './icons';
 
@@ -20,7 +20,6 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   const projectId = useProjects(state => state.activeId) ?? '';
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const [tab, setTab] = useState<Tab>('scan');
-  const [showProjects, setShowProjects] = useState(false);
   const reduced = useReducedMotion();
 
   useEffect(() => { if (session.running) setTab('results'); }, [session.running]);
@@ -61,10 +60,9 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         </nav>
         <nav className="shell-nav shell-nav-main">
           <button type="button" className={tab === 'scan' ? 'active' : ''} onClick={() => setTab('scan')}><Icon d={ICONS.scan} />{vi ? 'Điều tra tài liệu' : 'Investigate'}</button>
-          <button type="button" className={showProjects ? 'active' : ''} aria-expanded={showProjects} onClick={() => setShowProjects(value => !value)}><Icon d={ICONS.folderOpen} />{vi ? 'Dự án đã lưu' : 'Saved projects'}</button>
-          {showProjects && <div className="shell-projects"><ProjectPicker /></div>}
           <button type="button" disabled title={soon}><Icon d={ICONS.history} />{vi ? 'Lịch sử quét' : 'Scan history'}<small>{soon}</small></button>
         </nav>
+        <ProjectList />
         <h2 className="shell-label">{vi ? 'GẦN ĐÂY' : 'RECENT'}</h2>
         <ul className="shell-recent">{recent.length ? recent.map(({ file, verdict }) => <li key={file}>
           <button type="button" className={tab === 'results' && file === focusFile ? 'is-focus' : ''} onClick={() => { useAgent.getState().setFocus(projectId, file); setTab('results'); }}>
