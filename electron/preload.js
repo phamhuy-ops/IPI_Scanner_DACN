@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('owaspWorkbench', {
   stopScan: () => ipcRenderer.invoke('scan:stop'),
   checkOllama: () => ipcRenderer.invoke('ai:ollama:check'),
   aiFetch: (payload) => ipcRenderer.invoke('ai:fetch', payload),
+  aiAbort: (requestId) => ipcRenderer.invoke('ai:abort', requestId),
   saveCleanFile: (payload) => ipcRenderer.invoke('file:saveClean', payload),
   onScanProgress: (callback) => {
     const listener = (_event, message) => callback(message);

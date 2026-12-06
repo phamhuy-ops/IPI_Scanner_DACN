@@ -266,7 +266,10 @@ declare global {
         headers?: Record<string, string>;
         body?: string;
         timeoutMs?: number;
+        /** Mã để hủy yêu cầu giữa chừng bằng aiAbort. */
+        requestId?: string;
       }) => Promise<{ ok: boolean; status: number; body: string; error?: string }>;
+      aiAbort?: (requestId: string) => Promise<{ ok: boolean }>;
       saveCleanFile: (payload: { defaultFilename?: string; content: string; originalPath?: string }) => Promise<{ ok: boolean; filePath?: string; canceled?: boolean; error?: string }>;
       onScanProgress: (callback: (event: unknown) => void) => unknown;
       offScanProgress: (listener?: unknown) => void;

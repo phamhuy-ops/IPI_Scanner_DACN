@@ -11,12 +11,12 @@ export interface AttachCard { key: string; name: string; badge: string; sub?: st
 /** Tin nhắn của người dùng trong khung chat: thẻ tệp/thư mục và/hoặc văn bản. */
 export interface AgentPrompt { cards: AttachCard[]; text?: string }
 /** Câu trả lời nhanh cho câu hỏi chung đi kèm tệp (không dựa vào nội dung tài liệu). */
-export interface AgentAnswer { status: 'asking' | 'done' | 'error'; text: string }
+export interface AgentAnswer { status: 'asking' | 'done' | 'error' | 'stopped'; text: string }
 /** Một tin nhắn hỏi thêm sau khi quét (bên người dùng hoặc trợ lý). */
 /** Một lượt quét thêm trong cùng cuộc trò chuyện (tệp gửi sau tin đầu tiên). */
 export interface ScanRound { files: string[]; startedAt: number; finishedAt: number | null; cancelled: boolean }
 /** Một tin nhắn sau lượt quét đầu: hỏi thêm (người dùng/trợ lý), tin gửi thêm tệp (`cards`), hoặc khối tiến trình của lượt quét thêm (`scan`, kèm `answer` nếu có câu hỏi chung). */
-export interface FollowUp { id: string; role: 'user' | 'assistant'; text: string; status?: 'asking' | 'done' | 'error'; cards?: AttachCard[]; scan?: ScanRound; answer?: AgentAnswer }
+export interface FollowUp { id: string; role: 'user' | 'assistant'; text: string; status?: 'asking' | 'done' | 'error' | 'stopped'; cards?: AttachCard[]; scan?: ScanRound; answer?: AgentAnswer }
 export interface AgentSession {
   /** Mã phiên (để mở lại từ danh sách Gần đây). */
   id: string;
@@ -64,6 +64,8 @@ interface AgentState {
   start: (projectId: string, target: ScanTarget, prompt?: AgentPrompt, question?: string) => Promise<void>;
   /** Quét thêm tệp vào cuộc trò chuyện đang mở: tệp cũ giữ nguyên, tệp mới cộng dồn vào kết quả. */
   add: (projectId: string, target: ScanTarget, prompt: AgentPrompt, question?: string) => Promise<void>;
+  /** Dừng việc đang làm: câu trả lời của mô hình (hủy yêu cầu Ollama) hoặc lượt quét đang chạy. */
+  stop: (projectId: string) => void;
   /** Hỏi thêm sau khi quét; trả lời dựa trên tóm tắt kết quả (không kèm câu chữ trong tài liệu). */
   ask: (projectId: string, question: string) => Promise<void>;
   /** Xóa phiên của project để bắt đầu lượt mới (không làm khi đang quét). */
@@ -91,6 +93,11 @@ const patchScan = (session: AgentSession, itemId: string | null, change: Partial
 const update = (state: AgentState, projectId: string, patch: (session: AgentSession) => AgentSession) =>
   ({ sessions: { ...state.sessions, [projectId]: patch(state.sessions[projectId] ?? EMPTY_SESSION) } });
 
+// Yêu cầu trả lời đang chờ theo project (để nút Dừng hủy được) và các project vừa bị dừng.
+const pendingAsk = new Map<string, string>();
+const halted = new Set<string>();
+const askId = () => `ask-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
 export const useAgent = create<AgentState>((set, get) => {
   const setAnswer = (projectId: string, itemId: string | null, answer: AgentAnswer) => set(state => update(state, projectId, session => (itemId
     ? { ...session, followups: session.followups.map(item => (item.id === itemId ? { ...item, answer } : item)) } : { ...session, answer })));
@@ -101,8 +108,15 @@ export const useAgent = create<AgentState>((set, get) => {
     try {
       if (question) {
         // Trả lời trước rồi mới quét; lỗi ở đây không được làm hỏng lượt quét.
-        try { setAnswer(projectId, itemId, { status: 'done', text: await askQuickQuestion(question) }); }
-        catch (cause) { setAnswer(projectId, itemId, { status: 'error', text: cause instanceof Error ? cause.message : String(cause) }); }
+        const requestId = askId();
+        pendingAsk.set(projectId, requestId);
+        try { const text = await askQuickQuestion(question, { requestId }); setAnswer(projectId, itemId, halted.has(projectId) ? { status: 'stopped', text: '' } : { status: 'done', text }); }
+        catch (cause) { setAnswer(projectId, itemId, halted.has(projectId) ? { status: 'stopped', text: '' } : { status: 'error', text: cause instanceof Error ? cause.message : String(cause) }); }
+        finally { pendingAsk.delete(projectId); }
+        if (halted.delete(projectId)) { // dừng lúc đang trả lời câu hỏi chung: không quét nữa
+          set(state => update(state, projectId, session => patchScan({ ...session, running: false, finishedAt: Date.now(), cancelled: true }, itemId, { finishedAt: Date.now(), cancelled: true })));
+          return;
+        }
       }
       const result = await api.agentScan(target);
       // Lưới an toàn: kết quả trả về cuối cùng bù cho tệp nào chưa nhận được sự kiện (không có vị trí dòng).
@@ -138,6 +152,11 @@ export const useAgent = create<AgentState>((set, get) => {
       followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text: prompt.text ?? '', status: 'done', cards: prompt.cards }, { id: itemId, role: 'assistant', text: '', scan: { files: [], startedAt: stamp, finishedAt: null, cancelled: false }, answer: question ? { status: 'asking', text: '' } : undefined }] })) }));
     await execute(projectId, target, question, itemId);
   },
+  stop: projectId => {
+    const requestId = pendingAsk.get(projectId);
+    if (requestId) { halted.add(projectId); void window.owaspWorkbench?.aiAbort?.(requestId); return; }
+    if (get().sessions[projectId]?.running) void window.owaspWorkbench?.stopScan();
+  },
   ask: async (projectId, question) => {
     const session = get().sessions[projectId];
     const text = question.trim();
@@ -146,8 +165,11 @@ export const useAgent = create<AgentState>((set, get) => {
     const { context, history } = chatInputs(session, useStore.getState().locale);
     const patch = (change: Partial<FollowUp>) => set(state => update(state, projectId, current => ({ ...current, followups: current.followups.map(item => (item.id === reply ? { ...item, ...change } : item)) })));
     set(state => update(state, projectId, current => ({ ...current, followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text, status: 'done' }, { id: reply, role: 'assistant', text: '', status: 'asking' }] })));
-    try { patch({ text: await askQuickQuestion(text, { context, history }), status: 'done' }); }
-    catch (cause) { patch({ text: cause instanceof Error ? cause.message : String(cause), status: 'error' }); }
+    const requestId = askId();
+    pendingAsk.set(projectId, requestId);
+    try { const answer = await askQuickQuestion(text, { context, history, requestId }); patch(halted.has(projectId) ? { text: '', status: 'stopped' } : { text: answer, status: 'done' }); }
+    catch (cause) { patch(halted.has(projectId) ? { text: '', status: 'stopped' } : { text: cause instanceof Error ? cause.message : String(cause), status: 'error' }); }
+    finally { pendingAsk.delete(projectId); halted.delete(projectId); }
   },
   // Lần quét mới không xóa lượt trước: cất phiên đang xem vào danh sách cũ để vẫn mở lại được từ Gần đây.
   reset: projectId => {
