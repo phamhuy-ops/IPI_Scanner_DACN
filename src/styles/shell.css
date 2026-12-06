@@ -269,9 +269,12 @@ body.theme-light .shell-logo-light { display: block; }
 body.theme-light .agent-shell ::-webkit-scrollbar-button:vertical:start:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 3 8.5 7h-7z' fill='%236b645b'/%3E%3C/svg%3E"); }
 body.theme-light .agent-shell ::-webkit-scrollbar-button:vertical:end:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Cpath d='M5 7 1.5 3h7z' fill='%236b645b'/%3E%3C/svg%3E"); }
 
-.chat-skeleton { display: grid; gap: 10px; width: min(100%, 520px); padding: 4px 0; }
-.chat-skeleton i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, color-mix(in srgb, currentColor 8%, transparent) 25%, color-mix(in srgb, currentColor 18%, transparent) 50%, color-mix(in srgb, currentColor 8%, transparent) 75%); background-size: 200% 100%; animation: chat-shimmer 1.6s linear infinite; }
-.chat-skeleton i:nth-child(1) { width: 92%; } .chat-skeleton i:nth-child(2) { width: 78%; } .chat-skeleton i:nth-child(3) { width: 46%; }
-.chat-skeleton i:only-child, .chat-skeleton i:nth-child(2):last-child { width: 60%; }
+.chat-skeleton { --skel: linear-gradient(90deg, color-mix(in srgb, currentColor 8%, transparent) 25%, color-mix(in srgb, currentColor 18%, transparent) 50%, color-mix(in srgb, currentColor 8%, transparent) 75%); display: grid; gap: 10px; width: min(100%, 560px); }
+.chat-skeleton span { display: grid; flex: 1; min-width: 0; }
+.chat-skeleton i, .chat-skeleton b { display: block; border-radius: 5px; background: var(--skel); background-size: 200% 100%; animation: chat-shimmer 1.6s linear infinite; }
+.chat-skeleton i { height: 22px; background-clip: content-box; border-block: 5px solid transparent; }
+.skel-li { display: flex; gap: 10px; padding-left: 1.6em; align-items: flex-start; }
+.skel-li b { width: 14px; height: 14px; margin-top: 4px; border-radius: 50%; flex: none; }
+.skel-link i { border-block-width: 6px; opacity: .8; }
 @keyframes chat-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) { .chat-skeleton i { animation: chat-fade 1.6s ease-in-out infinite !important; } }
+@media (prefers-reduced-motion: reduce) { .chat-skeleton i, .chat-skeleton b { animation: chat-fade 1.6s ease-in-out infinite !important; } }
