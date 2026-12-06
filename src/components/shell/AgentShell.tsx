@@ -28,6 +28,8 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const [tab, setTab] = useState<Tab>('scan');
   const [sideOpen, setSideOpen] = useState(() => { try { return localStorage.getItem('kora-side-open') !== '0'; } catch { return true; } });
+  const [navOpen, setNavOpen] = useState(() => { try { return localStorage.getItem('kora-nav-open') !== '0'; } catch { return true; } });
+  const toggleNav = () => setNavOpen(open => { try { localStorage.setItem('kora-nav-open', open ? '0' : '1'); } catch { /* không lưu được thì chỉ mất ghi nhớ */ } return !open; });
   const toggleSide = () => setSideOpen(open => { try { localStorage.setItem('kora-side-open', open ? '0' : '1'); } catch { /* không lưu được thì chỉ mất ghi nhớ */ } return !open; });
   const reduced = useReducedMotion();
 
@@ -53,13 +55,15 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
 
   const hasSide = tab === 'scan' && Boolean(session.prompt);
 
-  return <div className="agent-shell">
+  return <div className={`agent-shell ${navOpen ? '' : 'nav-collapsed'}`}>
     <header className="shell-titlebar">
       <div className="shell-brand">
         <img className="shell-logo shell-logo-dark" src="./logo-dark.png" alt="" aria-hidden="true" />
         <img className="shell-logo shell-logo-light" src="./logo-light.png" alt="" aria-hidden="true" />
         <strong>Kora.i</strong>
       </div>
+      <button type="button" className="btn-header shell-nav-toggle" aria-pressed={navOpen} aria-controls="shell-sidebar" onClick={toggleNav}
+        aria-label={vi ? (navOpen ? 'Ẩn thanh bên trái' : 'Hiện thanh bên trái') : (navOpen ? 'Hide sidebar' : 'Show sidebar')} title={vi ? (navOpen ? 'Ẩn thanh bên trái' : 'Hiện thanh bên trái') : (navOpen ? 'Hide sidebar' : 'Show sidebar')}><Icon d={ICONS.sidebar} size={17} /></button>
       {headerTitle && <span className="shell-session-title" title={headerTitle}>{headerTitle}</span>}
       <div className="shell-tabs" role="tablist" aria-label={vi ? 'Màn hình' : 'Screens'}>
         {([['scan', vi ? 'Quét tài liệu' : 'Scan'], ['results', vi ? 'Kết quả quét' : 'Results']] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
@@ -74,7 +78,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
       </div>
     </header>
     <div className="shell-body">
-      <aside className="shell-sidebar" aria-label={vi ? 'Điều hướng' : 'Navigation'}>
+      <aside id="shell-sidebar" className="shell-sidebar" aria-label={vi ? 'Điều hướng' : 'Navigation'}>
         <nav className="shell-nav">
           <button type="button" onClick={newScan} disabled={session.running}><Icon d={ICONS.plus} />{vi ? 'Lần quét mới' : 'New scan'}</button>
           <button type="button" disabled title={soon}><Icon d={ICONS.search} />{vi ? 'Tìm kiếm tài liệu' : 'Search documents'}<small>{soon}</small></button>
