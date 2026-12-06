@@ -1,14 +1,15 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { runVerdict } from '../../ai/agents/agentView';
 import { EMPTY_SESSION, RECENT, useAgent, type AgentSession } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
-import { AgentDashboard } from '../AgentDashboard';
+import { ResultsPage } from './ResultsPage';
 import { ProjectList } from './ProjectList';
 import { AgentHome } from './AgentHome';
 import { AgentChat } from './AgentChat';
 import { AgentSidePanel } from './AgentSidePanel';
+import { ContextMenu, type MenuItem } from './ContextMenu';
 import { Icon, ICONS } from './icons';
 
 type Tab = 'scan' | 'results';
@@ -39,12 +40,12 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   // Tên hiện cạnh đường viền dọc ở thanh tiêu đề: tên dự án đang mở, hoặc tên lượt quét tạm.
   const projectName = useProjects(state => state.projects.find(project => project.id === activeId)?.name);
   const headerTitle = session.prompt ? (projectName || sessionTitle(session, vi)) : '';
-  const recent = useMemo(() => [recentCurrent, ...(recentArchive ?? [])].filter(item => item?.prompt).sort((x, y) => (y.startedAt ?? 0) - (x.startedAt ?? 0)).slice(0, 8).map(item => {
+  const recent = useMemo(() => [recentCurrent, ...(recentArchive ?? [])].filter(item => item?.prompt).sort((x, y) => Number(Boolean(y.pinned)) - Number(Boolean(x.pinned)) || (y.startedAt ?? 0) - (x.startedAt ?? 0)).slice(0, 8).map(item => {
     const runs = item.files.map(file => item.byFile[file]?.run);
     const verdicts = runs.map(run => (run ? runVerdict(run, locale) : null));
     const verdict = item.running ? 'running' : (['block', 'review', 'error', 'allow'] as const).find(kind => verdicts.includes(kind)) ?? 'pending';
     const title = sessionTitle(item, vi);
-    return { id: item.id, title, verdict, current: item === recentCurrent && activeId === null };
+    return { id: item.id, title, verdict, current: item === recentCurrent && activeId === null, pinned: Boolean(item.pinned) };
   }), [recentCurrent, recentArchive, activeId, locale, vi]);
   const verdictText: Record<string, string> = vi
     ? { block: 'Phát hiện chỉ dẫn đáng ngờ', review: 'Cần xem xét', allow: 'Không phát hiện', error: 'Không đọc được', running: 'Đang điều tra', pending: 'Đang chờ' }
@@ -52,6 +53,25 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   const soon = vi ? 'Sắp có' : 'Soon';
   // Lần quét mới: rời dự án đang mở (dự án giữ nguyên) và cất lượt tạm hiện tại vào Gần đây.
   const newScan = () => { useProjects.getState().clearActive(); useAgent.getState().reset(RECENT); setTab('scan'); };
+
+  // Menu chuột phải trên từng lượt quét ở Gần đây: ghim, lưu vào dự án, xóa.
+  const agentBusy = useAgent(state => state.runningProject !== null);
+  const [menu, setMenu] = useState<{ x: number; y: number; id: string } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [naming, setNaming] = useState<{ id: string; name: string } | null>(null);
+  const closeMenu = useCallback(() => { setMenu(null); setConfirmDelete(false); }, []);
+  const menuItems = (id: string, title: string, pinned: boolean): MenuItem[] => [
+    { id: 'pin', label: pinned ? (vi ? 'Bỏ ghim' : 'Unpin') : (vi ? 'Ghim' : 'Pin'), icon: <Icon d={ICONS.pin} size={15} />, onSelect: () => useAgent.getState().pin(id) },
+    { id: 'save', label: vi ? 'Lưu vào dự án' : 'Save to project', icon: <Icon d={ICONS.save} size={15} />, disabled: agentBusy, onSelect: () => setNaming({ id, name: title }) },
+    { id: 'delete', label: confirmDelete ? (vi ? 'Bấm lại để xóa' : 'Click again to delete') : (vi ? 'Xóa phiên này' : 'Delete this session'), icon: <Icon d={ICONS.trash} size={15} />, danger: true,
+      disabled: agentBusy && id === recentCurrent?.id && Boolean(recentCurrent?.running), keepOpen: !confirmDelete, onSelect: () => { if (confirmDelete) useAgent.getState().remove(id); else setConfirmDelete(true); } }
+  ];
+  const submitName = () => {
+    if (!naming) return;
+    const name = naming.name.trim();
+    if (name && useAgent.getState().save(naming.id, name)) setTab('scan');
+    setNaming(null);
+  };
 
   const hasSide = tab === 'scan' && Boolean(session.prompt);
 
@@ -90,15 +110,19 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         </nav>
         <ProjectList />
         <h2 className="shell-label">{vi ? 'GẦN ĐÂY' : 'RECENT'}</h2>
-        <ul className="shell-recent">{recent.length ? recent.map(({ id, title, verdict, current }) => <li key={id}>
-          <button type="button" className={current ? 'is-focus' : ''} onClick={() => {
+        <ul className="shell-recent">{recent.length ? recent.map(({ id, title, verdict, current, pinned }) => <li key={id}>
+          {naming?.id === id ? <form className="shell-project-edit" onSubmit={event => { event.preventDefault(); submitName(); }}>
+            <input autoFocus maxLength={80} value={naming.name} aria-label={vi ? 'Tên dự án' : 'Project name'} onFocus={event => event.currentTarget.select()} onChange={event => setNaming({ id, name: event.target.value })}
+              onBlur={() => setNaming(null)} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); setNaming(null); } }} />
+          </form> : <button type="button" className={current ? 'is-focus' : ''} onContextMenu={event => { event.preventDefault(); setConfirmDelete(false); setMenu({ x: event.clientX, y: event.clientY, id }); }} onClick={() => {
             useProjects.getState().clearActive();
             if (id !== recentCurrent?.id) useAgent.getState().open(RECENT, id);
             setTab('scan');
           }}>
-            <span><strong title={title}>{title}</strong><small>{verdictText[verdict]}</small></span><i className={`dot dot-${verdict}`} aria-hidden="true" />
-          </button>
+            <span><strong title={title}>{title}</strong><small>{verdictText[verdict]}</small></span>{pinned && <span className="pin" aria-label={vi ? 'Đã ghim' : 'Pinned'}><Icon d={ICONS.pin} size={13} /></span>}<i className={`dot dot-${verdict}`} aria-hidden="true" />
+          </button>}
         </li>) : <li className="shell-empty">{vi ? 'Chưa có lượt điều tra nào.' : 'No investigations yet.'}</li>}</ul>
+        {menu && (() => { const target = recent.find(item => item.id === menu.id); return target ? <ContextMenu x={menu.x} y={menu.y} label={vi ? 'Tùy chọn lượt quét' : 'Scan options'} items={menuItems(target.id, target.title, target.pinned)} onClose={closeMenu} /> : null; })()}
         <div className="shell-sidebar-foot">
           <span>Agent ReAct · Qwen3-4B · K = 16</span>
           <button type="button" className="shell-link" disabled={session.running} onClick={() => useStore.setState({ scanMode: 'classic' })}>{vi ? 'Dùng luồng cũ (Detector + Verifier)' : 'Use the classic flow (Detector + Verifier)'}</button>
@@ -108,7 +132,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} className="shell-page" initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={{ duration: reduced ? 0 : 0.22, ease: [0.2, 0, 0, 1] }}>
-            {tab === 'scan' ? (session.prompt ? <AgentChat onOpenResults={file => { if (file) useAgent.getState().setFocus(projectId, file); setTab('results'); }} /> : <AgentHome />) : <div className="shell-results"><AgentDashboard /></div>}
+            {tab === 'scan' ? (session.prompt ? <AgentChat onOpenResults={file => { if (file) useAgent.getState().setFocus(projectId, file); setTab('results'); }} /> : <AgentHome />) : <div className="shell-results"><ResultsPage /></div>}
           </motion.div>
         </AnimatePresence>
       </main>

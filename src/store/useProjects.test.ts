@@ -89,3 +89,16 @@ describe('đổi tên khóa lưu trữ', () => {
     expect(values.has('sentinel-projects-v1')).toBe(true);
   });
 });
+
+describe('ghim dự án', () => {
+  it('bật/tắt ghim đúng dự án và được lưu lại', async () => {
+    const { useProjects } = await import('./useProjects');
+    useProjects.getState().createProject('A'); useProjects.getState().createProject('B');
+    const [a] = useProjects.getState().projects;
+    useProjects.getState().togglePin(a.id);
+    expect(useProjects.getState().projects.map(project => project.pinned ?? false)).toEqual([true, false]);
+    expect(JSON.parse(values.get('kora-projects-v1')!).projects[0].pinned).toBe(true);
+    useProjects.getState().togglePin(a.id);
+    expect(useProjects.getState().projects[0].pinned).toBe(false);
+  });
+});

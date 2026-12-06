@@ -18,7 +18,9 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
   const projectId = useProjects(state => state.activeId) ?? RECENT;
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const { files, byFile, running, prompt } = session;
-  const [showAll, setShowAll] = useState(false);
+  // Mỗi tài liệu ở Kết quả có mũi tên mở danh sách vị trí đáng ngờ của riêng nó.
+  const [openDocs, setOpenDocs] = useState<ReadonlySet<string>>(new Set()), [moreDocs, setMoreDocs] = useState<ReadonlySet<string>>(new Set());
+  const flip = (set: ReadonlySet<string>, file: string) => { const next = new Set(set); if (!next.delete(file)) next.add(file); return next; };
   useEffect(() => { void useStore.getState().checkOllamaStatus(); }, []);
 
   // Tiến trình và Kết quả chỉ hiện lượt quét gần nhất (lượt đầu nếu chưa quét thêm lần nào).
@@ -50,7 +52,7 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
   const tier = percent > 75 ? 3 : percent > 50 ? 2 : percent > 25 ? 1 : 0; // xanh lá → vàng → cam → đỏ
   const fmt = (tokens: number) => Math.round(tokens).toLocaleString(vi ? 'vi-VN' : 'en-US');
   const rows: Array<[keyof typeof smooth, string]> = [['system', vi ? 'Lời hệ thống' : 'System prompt'], ['results', vi ? 'Kết quả quét' : 'Scan results'], ['history', vi ? 'Hỏi đáp' : 'Chat']];
-  const [ctxOpen, setCtxOpen] = useState(false);
+  const [ctxOpen, setCtxOpen] = useState(false), [stepsOpen, setStepsOpen] = useState(true);
   const verdicts = files.map(file => ({ file, verdict: byFile[file]?.run ? runVerdict(byFile[file].run!, locale) : null }));
 
   const verdictText: Record<RunVerdict, string> = vi ? { block: 'Đáng ngờ', review: 'Cần xem xét', allow: 'Không phát hiện', error: 'Không đọc được' } : { block: 'Suspicious', review: 'Needs review', allow: 'Nothing found', error: 'Unreadable' };
@@ -87,25 +89,41 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
       </div>}
     </div>
 
-    <h2 className="shell-label">{vi ? 'TIẾN TRÌNH' : 'PROGRESS'}</h2>
-    <ul className="side-list side-steps">
+    <div className="side-context side-progress">
+      <button type="button" className="side-context-toggle" aria-expanded={stepsOpen} onClick={() => setStepsOpen(value => !value)}>
+        <span className="shell-label">{vi ? 'TIẾN TRÌNH' : 'PROGRESS'}</span>
+        <span className={`chat-chevron ${stepsOpen ? 'is-open' : ''}`}><Icon d={ICONS.chevron} size={14} /></span>
+      </button>
+      {stepsOpen && <ul className="side-list side-steps">
       {steps.map(step => <li key={step.key}><span title={baseName(step.file)}><i className="side-check" aria-hidden="true">✓</i><span className="side-step-text"><em>{step.label}</em><small>{baseName(step.file)}</small></span></span><b>{step.ms !== undefined ? formatStep(step.ms, locale) : ''}</b></li>)}
       {running && <li className="side-running"><span><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{vi ? 'Đang chạy…' : 'Running…'}</span></li>}
       {!steps.length && !running && <li className="side-empty">{vi ? 'Chưa có bước nào.' : 'No steps yet.'}</li>}
-    </ul>
+      </ul>}
+    </div>
 
     <h2 className="shell-label">{vi ? 'KẾT QUẢ' : 'RESULTS'}</h2>
     <ul className="side-list side-results">
-      {verdicts.filter(item => item.verdict).map(({ file, verdict }) => <li key={file}>
-        <button type="button" onClick={() => onOpenResults(file)} title={file}><span><strong>{baseName(file)}</strong></span><em className={`side-pill pill-${verdict}`}>{verdictText[verdict!]}</em></button>
-      </li>)}
-      {(showAll ? spots : spots.slice(0, MAX_SPOTS)).map(spot => <li key={spot.key} className="side-spot">
-        <button type="button" onClick={() => onOpenResults(spot.file)}>
-          <span>{spot.line ? `${vi ? 'dòng' : 'line'} ${spot.line}` : spot.viewLabel}{spot.ruleId ? ` · ${spot.ruleId}` : spot.basis === 'model' ? ` · ${vi ? 'mô hình' : 'model'}` : ''}</span>
-          <small>{spot.text}</small>
-        </button>
-      </li>)}
-      {spots.length > MAX_SPOTS && <li className="side-more"><button type="button" aria-expanded={showAll} onClick={() => setShowAll(value => !value)}>{showAll ? (vi ? 'Thu gọn' : 'Show less') : (vi ? 'Xem thêm' : 'Show more')}</button></li>}
+      {verdicts.filter(item => item.verdict).map(({ file, verdict }) => {
+        const own = spots.filter(spot => spot.file === file), isOpen = openDocs.has(file), all = moreDocs.has(file), error = byFile[file]?.run?.error;
+        return <li key={file} className="side-doc">
+          <div className="side-doc-row">
+            <button type="button" onClick={() => onOpenResults(file)} title={file}><span><strong>{baseName(file)}</strong></span><em className={`side-pill pill-${verdict}`}>{verdictText[verdict!]}</em></button>
+            <button type="button" className="side-doc-toggle" aria-expanded={isOpen} onClick={() => setOpenDocs(set => flip(set, file))}
+              aria-label={`${isOpen ? (vi ? 'Ẩn' : 'Hide') : (vi ? 'Xem' : 'Show')} ${vi ? 'lỗi của' : 'issues in'} ${baseName(file)}`} title={isOpen ? (vi ? 'Ẩn chi tiết' : 'Hide details') : (vi ? 'Xem chi tiết' : 'Show details')}>
+              <span className={`chat-chevron ${isOpen ? 'is-open' : ''}`}><Icon d={ICONS.chevron} size={14} /></span></button>
+          </div>
+          {isOpen && <ul className="side-doc-spots">
+            {(all ? own : own.slice(0, MAX_SPOTS)).map(spot => <li key={spot.key} className="side-spot">
+              <button type="button" onClick={() => onOpenResults(spot.file)}>
+                <span>{spot.line ? `${vi ? 'dòng' : 'line'} ${spot.line}` : spot.viewLabel}{spot.ruleId ? ` · ${spot.ruleId}` : spot.basis === 'model' ? ` · ${vi ? 'mô hình' : 'model'}` : ''}</span>
+                <small>{spot.text}</small>
+              </button>
+            </li>)}
+            {own.length > MAX_SPOTS && <li className="side-more"><button type="button" aria-expanded={all} onClick={() => setMoreDocs(set => flip(set, file))}>{all ? (vi ? 'Thu gọn' : 'Show less') : (vi ? 'Xem thêm' : 'Show more')}</button></li>}
+            {!own.length && <li className="side-empty">{error || (vi ? 'Không có vị trí đáng ngờ.' : 'No suspicious spots.')}</li>}
+          </ul>}
+        </li>;
+      })}
       {!verdicts.some(item => item.verdict) && <li className="side-empty">{vi ? 'Chưa có kết quả.' : 'No results yet.'}</li>}
     </ul>
   </aside>;

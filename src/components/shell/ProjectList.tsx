@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useAgent } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
+import { ContextMenu } from './ContextMenu';
 import { Icon, ICONS } from './icons';
 
 /** Danh sách dự án trong thanh bên: nhóm gập được, mục chọn dùng cùng kiểu hộp nổi như các mục khác. */
 export function ProjectList() {
-  const { projects, activeId, createProject, renameProject, selectProject, deleteProject, storageError } = useProjects();
+  const { projects: stored, activeId, createProject, renameProject, selectProject, deleteProject, togglePin, storageError } = useProjects();
+  const projects = [...stored].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))); // sắp ổn định: ghim lên đầu, còn lại giữ thứ tự tạo
   const vi = useStore(state => state.locale) === 'vi';
   const scanBusy = useStore(state => state.ipiRunning || state.pickingSource);
   const agentRunning = useAgent(state => state.runningProject !== null);
@@ -15,6 +17,10 @@ export function ProjectList() {
   const [editing, setEditing] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [deleting, setDeleting] = useState<string | null>(null);
+  // Menu chuột phải: ghim, xóa (xóa bấm hai lần).
+  const [menu, setMenu] = useState<{ x: number; y: number; id: string } | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const closeMenu = useCallback(() => { setMenu(null); setConfirmDelete(false); }, []);
 
   const add = () => {
     if (busy) return;
@@ -40,7 +46,8 @@ export function ProjectList() {
             onBlur={() => save(project.id)} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); setEditing(null); } }} />
         </form> : <div className={`shell-project ${activeId === project.id ? 'is-focus' : ''}`}>
           <button type="button" className="shell-project-open" disabled={busy} aria-current={activeId === project.id ? 'true' : undefined} title={vi ? 'Nhấp đúp để đổi tên' : 'Double-click to rename'}
-            onClick={() => { selectProject(project.id); setDeleting(null); }} onDoubleClick={() => { if (!busy) { setName(project.name); setEditing(project.id); } }}>{project.name}</button>
+            onContextMenu={event => { event.preventDefault(); setDeleting(null); setConfirmDelete(false); setMenu({ x: event.clientX, y: event.clientY, id: project.id }); }}
+            onClick={() => { selectProject(project.id); setDeleting(null); }} onDoubleClick={() => { if (!busy) { setName(project.name); setEditing(project.id); } }}>{project.pinned && <span className="pin" aria-label={vi ? 'Đã ghim' : 'Pinned'}><Icon d={ICONS.pin} size={13} /></span>}{project.name}</button>
           {deleting === project.id ? <span className="shell-project-confirm">
             <button type="button" disabled={busy} onClick={() => { deleteProject(project.id); setDeleting(null); }} aria-label={vi ? `Xác nhận xóa ${project.name}` : `Confirm delete ${project.name}`}><Icon d={ICONS.check} size={14} /></button>
             <button type="button" autoFocus onClick={() => setDeleting(null)} onKeyDown={event => { if (event.key === 'Escape') setDeleting(null); }} aria-label={vi ? 'Hủy xóa' : 'Cancel'}><Icon d={ICONS.close} size={14} /></button>
@@ -48,6 +55,10 @@ export function ProjectList() {
         </div>}
       </li>)}
     </ul>}
+    {menu && (() => { const target = projects.find(project => project.id === menu.id); return target ? <ContextMenu x={menu.x} y={menu.y} label={vi ? 'Tùy chọn dự án' : 'Project options'} onClose={closeMenu} items={[
+      { id: 'pin', label: target.pinned ? (vi ? 'Bỏ ghim' : 'Unpin') : (vi ? 'Ghim' : 'Pin'), icon: <Icon d={ICONS.pin} size={15} />, onSelect: () => togglePin(target.id) },
+      { id: 'delete', label: confirmDelete ? (vi ? 'Bấm lại để xóa' : 'Click again to delete') : (vi ? 'Xóa dự án' : 'Delete project'), icon: <Icon d={ICONS.trash} size={15} />, danger: true, disabled: busy, keepOpen: !confirmDelete,
+        onSelect: () => { if (confirmDelete) deleteProject(target.id); else setConfirmDelete(true); } }]} /> : null; })()}
     {storageError && <p role="alert" className="shell-notice">{vi ? 'Không lưu được dự án trên máy; dữ liệu chỉ giữ trong phiên này.' : 'Projects could not be saved; data is kept for this session only.'}</p>}
   </section>;
 }

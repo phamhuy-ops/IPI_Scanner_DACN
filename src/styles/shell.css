@@ -118,7 +118,6 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-main { flex: 1 1 auto; min-width: 0; overflow-y: auto; background: var(--sh-main-bg); }
 .shell-page { min-height: 100%; display: flex; flex-direction: column; }
 .shell-page > * { flex: 1 0 auto; width: 100%; }
-.shell-results { max-width: 980px; margin: 0 auto; padding: 28px 32px 48px; }
 
 /* Trang chủ */
 .shell-home { min-height: 100%; max-width: 640px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
@@ -275,7 +274,9 @@ body.theme-light .agent-shell ::-webkit-scrollbar-button:vertical:end:increment 
 .side-context { --ctx-yellow: #e2c044; --seg-system: #6ea8fe; --seg-steps: #3fb7a5; --seg-results: var(--sh-accent); --seg-history: #b39cf5; margin-bottom: 14px; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 40%, transparent); font-size: 12.5px; font-weight: 500; }
 body.theme-light .side-context { --ctx-yellow: #a07d00; --seg-system: #2f6fd0; --seg-steps: #12806f; --seg-history: #6d4fd6; }
 .side-context-toggle { width: 100%; display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--sh-var); cursor: pointer; }
-.side-context-toggle:hover { background: var(--sh-container); }
+.side-context-toggle .chat-chevron { place-items: center; width: 24px; height: 24px; margin-left: 4px; border-radius: 50%; transition: transform .2s, background .15s; }
+.side-context-toggle:hover .chat-chevron, .side-context-toggle:focus-visible .chat-chevron { background: var(--sh-high); }
+.side-context-toggle:focus-visible { outline: none; }
 .side-context-toggle .shell-label { margin: 0; padding: 0; border: 0; }
 .side-context-toggle b { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 500; transition: color 2.4s ease; }
 .side-meter { height: 6px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, var(--sh-outline) 45%, transparent); }
@@ -313,3 +314,21 @@ i.seg-system { background: var(--seg-system); } i.seg-steps { background: var(--
 .agent-shell { --nav-w: 296px; --brand-w: max(var(--nav-w), 190px); transition: --nav-w .28s cubic-bezier(.2, 0, 0, 1); }
 .agent-shell.nav-collapsed { --nav-w: 0px; }
 .agent-shell.nav-collapsed .shell-sidebar { visibility: hidden; transition: visibility 0s .28s; }
+
+/* Menu chuột phải (danh sách Gần đây) */
+.shell-menu { position: fixed; z-index: 60; min-width: 196px; padding: 6px; border: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); border-radius: 14px; background: var(--sh-high); box-shadow: 0 14px 40px rgba(0, 0, 0, .45); }
+.shell-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--sh-on); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.shell-menu button:hover:not(:disabled), .shell-menu button:focus-visible { background: color-mix(in srgb, var(--sh-on) 10%, transparent); outline: none; }
+.shell-menu button:disabled { opacity: .4; cursor: not-allowed; }
+.shell-menu button.danger { color: var(--sh-error); }
+.shell-menu button svg { flex: none; color: var(--sh-var); } .shell-menu button.danger svg { color: inherit; }
+.shell-recent .pin { flex: none; display: grid; color: var(--sh-var); }
+.shell-project-open .pin { display: inline-block; margin-right: 6px; vertical-align: -1px; color: var(--sh-var); }
+.side-results > li.side-doc { display: block; padding: 0; }
+.side-doc-row { display: flex; align-items: center; gap: 2px; }
+.side-doc-row > button:first-child { flex: 1; min-width: 0; width: auto; }
+.side-results .side-doc-toggle { flex: none; width: 30px; height: 30px; justify-content: center; padding: 0; color: var(--sh-var); }
+.side-doc-spots { display: grid; gap: 2px; margin: 2px 0 6px 12px; padding: 0 0 0 8px; list-style: none; }
+.side-doc-spots > li.side-empty { padding: 6px 10px; color: var(--sh-var); font-size: 11.5px; overflow-wrap: anywhere; }
+.side-doc-spots > li.side-more { padding: 0 10px; }
+.side-progress .side-list { margin-bottom: 0; }

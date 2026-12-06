@@ -84,10 +84,12 @@ function promptFor(name) { // 'p0' hoặc không có = prompt đã khóa
 const OLLAMA_CHAT = 'http://127.0.0.1:11434/api/chat';
 
 /** Một phép hỏi đóng: cùng thân yêu cầu với hàm ask() của runner đã khóa (temperature 0, seed 42, JSON schema). `prompt` chọn biến thể (mặc định = prompt đã khóa). */
-async function askClosed(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_CHAT, prompt }) {
+async function askClosed(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_CHAT, prompt, onTokens }) {
   const r = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
     model, stream: false, format: schema, options: { temperature: 0, seed: 42 }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: promptFor(prompt)(chunk, cand) }] }) });
-  const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200)); return JSON.parse(j.message.content);
+  const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200));
+  onTokens?.((j.prompt_eval_count || 0) + (j.eval_count || 0)); // chỉ ghi số liệu cho giao diện, không ảnh hưởng kết quả
+  return JSON.parse(j.message.content);
 }
 
 module.exports = { norm, sentences, candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
