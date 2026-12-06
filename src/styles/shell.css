@@ -71,7 +71,7 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-nav > button small { margin-left: auto; padding: 1px 7px; border-radius: 999px; background: var(--sh-container); font-size: 10px; font-weight: 600; }
 .shell-label { margin: 0; padding: 0 12px; color: var(--sh-var); font-size: 11px; font-weight: 600; letter-spacing: .06em; }
 /* Nhóm "Dự án đã lưu": tiêu đề nhóm gập được, mỗi dự án là một dòng chữ; dự án đang mở dùng hộp nổi như các mục khác */
-.shell-projects { display: flex; flex-direction: column; gap: 2px; }
+.shell-projects { display: flex; flex-direction: column; gap: 4px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); }
 .shell-group-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 0 12px; }
 .shell-group-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; color: var(--sh-var); font-size: 11px; font-weight: 600; letter-spacing: .06em; cursor: pointer; }
 .shell-chevron { display: inline-flex; transition: transform .18s ease-out; transform: rotate(-90deg); }
@@ -79,7 +79,7 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-icon-btn { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
 .shell-icon-btn:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
 .shell-icon-btn:disabled { opacity: .4; cursor: not-allowed; }
-.shell-project-list { display: grid; gap: 2px; max-height: 184px; margin: 2px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.shell-project-list { display: grid; gap: 4px; max-height: 184px; margin: 2px 0 0; padding: 0; overflow-y: auto; list-style: none; }
 .shell-project { display: flex; align-items: center; border: 1px solid transparent; border-radius: 12px; color: var(--sh-on); transition: background .18s ease-out, color .18s ease-out, box-shadow .18s ease-out, border-color .18s ease-out; }
 .shell-project:hover { background: var(--sh-container); }
 .shell-project.is-focus { background: var(--sh-card); color: var(--sh-accent); border-color: color-mix(in srgb, var(--sh-outline) 55%, transparent); box-shadow: 0 1px 4px rgba(28, 27, 26, .10); }
@@ -102,11 +102,15 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-recent span { min-width: 0; display: grid; }
 .shell-recent strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 500; }
 .shell-recent small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sh-var); font-size: 11.5px; }
+/* Các nhóm trong thanh bên cùng nhịp: vạch mờ ngăn cách, cách trên/dưới 14px; mục đang chọn của menu chính nhẹ hơn hộp nổi của dự án/lượt gần đây */
+.shell-sidebar > .shell-label { padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); }
+.shell-sidebar > .shell-label + .shell-recent { margin-top: -8px; }
+.shell-nav > button.active { background: var(--sh-container); border-color: transparent; box-shadow: none; }
 .shell-empty { padding: 4px 12px; color: var(--sh-var); font-size: 12px; }
 .dot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--sh-outline); }
 .dot-allow { background: var(--sh-safe); } .dot-review { background: var(--sh-warn); } .dot-block, .dot-error { background: var(--sh-error); } .dot-running { background: var(--sh-accent); animation: shell-blink 1.2s ease-in-out infinite; }
 @keyframes shell-blink { 50% { opacity: .35; } }
-.shell-sidebar-foot { margin-top: auto; padding: 14px 8px 0; display: grid; gap: 6px; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); color: var(--sh-var); font-size: 12px; }
+.shell-sidebar-foot { margin-top: auto; padding: 14px 13px 0; display: grid; gap: 6px; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); color: var(--sh-var); font-size: 12px; }
 .shell-link { justify-self: start; padding: 0; border: 0; background: none; color: var(--sh-accent); font-size: 12px; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .shell-link:disabled { opacity: .5; cursor: not-allowed; }
 
