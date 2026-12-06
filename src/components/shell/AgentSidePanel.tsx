@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { buildPipeline, formatStep, runVerdict, suspiciousSpots, type RunVerdict } from '../../ai/agents/agentView';
-import { CHAT_CONTEXT_TOKENS, chatTokenParts, tokensOf } from '../../ai/agents/askQuestion';
+import { CHAT_CONTEXT_TOKENS, chatTokenParts, fitChat, tokensOf } from '../../ai/agents/askQuestion';
 import { EMPTY_SESSION, RECENT, chatInputs, useAgent } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
@@ -32,19 +32,20 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
     const state = byFile[file];
     return state?.run ? suspiciousSpots(state.run, state.positions, locale).map((spot, index) => ({ ...spot, file, key: `${file}:${index}` })) : [];
   }), [files, byFile, locale]);
-  // Ngữ cảnh của phiên: lời hệ thống + bước điều tra (mỗi bước quan sát được cộng dần khi chạy) + tóm tắt kết quả + hỏi đáp. Mỗi phần chạy dần tới giá trị mới.
+  // Ngữ cảnh gửi cho mô hình khi chat (đúng phần sẽ gửi sau khi đã gọt cho vừa) và, tách riêng, khối lượng các bước điều tra đã chạy. Mỗi số chạy dần tới giá trị mới.
   const target = useMemo(() => {
-    const parts = chatTokenParts(chatInputs(session, locale));
+    const fit = fitChat('', chatInputs(session, locale));
+    const parts = chatTokenParts(fit);
     const steps = files.reduce((sum, file) => sum + (byFile[file]?.steps ?? []).reduce((inner, step) => inner + tokensOf(`${step.action} ${step.obs ?? ''}`.slice(0, 240).length), 0), 0);
-    return { system: parts.system, steps, results: parts.results, history: parts.history };
+    return { system: parts.system, results: parts.results, history: parts.history, steps, trimmed: fit.droppedTurns > 0 || fit.contextCut };
   }, [session, files, byFile, locale]);
-  const smooth = { system: useSmoothNumber(target.system), steps: useSmoothNumber(target.steps), results: useSmoothNumber(target.results), history: useSmoothNumber(target.history) };
-  const used = smooth.system + smooth.steps + smooth.results + smooth.history;
+  const smooth = { system: useSmoothNumber(target.system), results: useSmoothNumber(target.results), history: useSmoothNumber(target.history) };
+  const stepsTokens = useSmoothNumber(target.steps);
+  const used = smooth.system + smooth.results + smooth.history;
   const percent = Math.round(used / CHAT_CONTEXT_TOKENS * 100);
   const tier = percent > 75 ? 3 : percent > 50 ? 2 : percent > 25 ? 1 : 0; // xanh lá → vàng → cam → đỏ
-  const scale = Math.max(used, CHAT_CONTEXT_TOKENS);
   const fmt = (tokens: number) => (tokens >= 1000 ? `${(tokens / 1000).toFixed(1)}K` : String(Math.round(tokens)));
-  const rows: Array<[keyof typeof smooth, string]> = [['system', vi ? 'Lời hệ thống' : 'System prompt'], ['steps', vi ? 'Bước điều tra' : 'Investigation steps'], ['results', vi ? 'Kết quả quét' : 'Scan results'], ['history', vi ? 'Hỏi đáp' : 'Chat']];
+  const rows: Array<[keyof typeof smooth, string]> = [['system', vi ? 'Lời hệ thống' : 'System prompt'], ['results', vi ? 'Kết quả quét' : 'Scan results'], ['history', vi ? 'Hỏi đáp' : 'Chat']];
   const [ctxOpen, setCtxOpen] = useState(false);
   const verdicts = files.map(file => ({ file, verdict: byFile[file]?.run ? runVerdict(byFile[file].run!, locale) : null }));
 
@@ -70,13 +71,16 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
       {ctxOpen && <div className="side-context-body">
         <div className="side-context-head"><strong>{percent}% {vi ? 'đã dùng' : 'used'}</strong><span>{fmt(used)} / {fmt(CHAT_CONTEXT_TOKENS)}</span></div>
         <div className="side-meter side-meter-stack" role="progressbar" aria-label={vi ? 'Ngữ cảnh đã dùng' : 'Context used'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}>
-          {rows.map(([id]) => <i key={id} className={`seg-${id}`} style={{ width: `${smooth[id] / scale * 100}%` }} />)}
+          {rows.map(([id]) => <i key={id} className={`seg-${id}`} style={{ width: `${smooth[id] / CHAT_CONTEXT_TOKENS * 100}%` }} />)}
         </div>
-        <p>{percent > 100 ? (vi ? 'Vượt giới hạn: mô hình có thể quên phần đầu cuộc trò chuyện.' : 'Over the limit: the model may forget the start of the chat.') : (vi ? 'Ước lượng phần cửa sổ ngữ cảnh của mô hình (Qwen3-4B) mà phiên này đã chiếm.' : 'Estimated share of the model context window (Qwen3-4B) taken by this session.')}</p>
+        <p>{vi ? 'Phần đưa cho mô hình Qwen3-4B khi bạn chat (ước lượng), chưa kể chỗ chừa cho câu trả lời.' : 'What is sent to Qwen3-4B when you chat (estimated), not counting room for the reply.'}</p>
+        {target.trimmed && <p className="side-context-warn">{vi ? 'Đã tự bỏ bớt các lượt hỏi đáp cũ nhất để vừa cửa sổ ngữ cảnh; lời hệ thống luôn được giữ.' : 'Oldest chat turns were dropped to fit the context window; the system prompt is always kept.'}</p>}
         <ul className="side-context-list">
           {rows.map(([id, label]) => <li key={id}><i className={`seg-${id}`} aria-hidden="true" /><span>{label}</span><em>{fmt(smooth[id])}</em><b>{(smooth[id] / CHAT_CONTEXT_TOKENS * 100).toFixed(1)}%</b></li>)}
           <li className="is-free"><i aria-hidden="true" /><span>{vi ? 'Còn trống' : 'Free space'}</span><em>{fmt(Math.max(0, CHAT_CONTEXT_TOKENS - used))}</em><b>{Math.max(0, 100 - used / CHAT_CONTEXT_TOKENS * 100).toFixed(1)}%</b></li>
         </ul>
+        <div className="side-context-steps"><span>{vi ? 'Bước điều tra đã chạy' : 'Investigation steps run'}</span><em>{fmt(stepsTokens)}</em></div>
+        <p>{vi ? 'Các bước quét dùng lệnh riêng, không đưa vào chat nên không tính vào phần trăm.' : 'Scan steps use their own prompts and are not part of the chat, so they are not in the percentage.'}</p>
       </div>}
     </div>
 

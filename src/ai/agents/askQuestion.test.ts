@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CHAT_CONTEXT_TOKENS, estimateChatTokens, askQuickQuestion } from './askQuestion';
+import { CHAT_CONTEXT_TOKENS, estimateChatTokens, fitChat, askQuickQuestion } from './askQuestion';
 
 afterEach(() => vi.unstubAllGlobals());
 const stub = (aiFetch: unknown) => vi.stubGlobal('window', { owaspWorkbench: { aiFetch } });
@@ -32,5 +32,27 @@ describe('estimateChatTokens', () => {
     expect(estimateChatTokens({ context: 'x'.repeat(300) })).toBeGreaterThan(base + 100);
     const turn = { role: 'user' as const, text: 'y'.repeat(300) };
     expect(estimateChatTokens({ history: Array(20).fill(turn) })).toBe(estimateChatTokens({ history: Array(6).fill(turn) }));
+  });
+});
+
+describe('fitChat', () => {
+  const turn = (role: 'user' | 'assistant', n: number) => ({ role, text: 'z'.repeat(n) });
+  it('giữ nguyên khi vừa; quá dài thì bỏ lượt cũ nhất trước, không để lịch sử bắt đầu bằng câu trả lời', () => {
+    const small = [turn('user', 30), turn('assistant', 30)];
+    expect(fitChat('hỏi', { history: small })).toMatchObject({ history: small, droppedTurns: 0, contextCut: false });
+    const big = [turn('user', 3000), turn('assistant', 3000), turn('user', 3000), turn('assistant', 3000), turn('user', 20), turn('assistant', 20)];
+    const fitted = fitChat('hỏi', { history: big });
+    expect(fitted.droppedTurns).toBeGreaterThan(0);
+    expect(fitted.history[0].role).toBe('user');
+    expect(fitted.history.at(-1)).toEqual(big.at(-1));
+    expect(estimateChatTokens(fitted) + 500).toBeLessThanOrEqual(CHAT_CONTEXT_TOKENS);
+  });
+
+  it('tóm tắt kết quả quá dài thì cắt các dòng cuối, vẫn vừa cửa sổ', () => {
+    const context = Array.from({ length: 400 }, (_, index) => `- "tep-${index}.docx": block; luật IPI-1 dòng ${index}`).join('\n');
+    const fitted = fitChat('hỏi', { context });
+    expect(fitted.contextCut).toBe(true);
+    expect(fitted.context?.startsWith('- "tep-0.docx"')).toBe(true);
+    expect(estimateChatTokens(fitted) + 500).toBeLessThanOrEqual(CHAT_CONTEXT_TOKENS);
   });
 });
