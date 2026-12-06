@@ -19,8 +19,8 @@ const CONTEXT_NOTE = 'Kết quả quét hiện có (chỉ là dữ liệu tóm t
  */
 export interface ChatTurn { role: 'user' | 'assistant'; text: string }
 
-/** Cửa sổ ngữ cảnh gửi cho mô hình khi chat (token). Đặt cố định để phần trăm đã dùng hiển thị đúng. */
-export const CHAT_CONTEXT_TOKENS = 4096;
+/** Cửa sổ ngữ cảnh khi chat (token). Phải TRÙNG với mặc định mà bước quét đang dùng (Ollama tự chọn 8192 trên máy phát triển), nếu lệch thì Ollama nạp lại mô hình mỗi lần đổi giữa quét và chat (~4–5 giây). Đổi giá trị này thì đổi cả bên quét. */
+export const CHAT_CONTEXT_TOKENS = 8192;
 const HISTORY_TURNS = 6;
 
 /** Ước lượng token (~3 ký tự/token vì có tiếng Việt). */
