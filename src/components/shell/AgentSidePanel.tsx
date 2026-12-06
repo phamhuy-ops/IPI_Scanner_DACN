@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { buildPipeline, formatStep, runVerdict, suspiciousSpots, type RunVerdict } from '../../ai/agents/agentView';
 import { EMPTY_SESSION, useAgent } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
@@ -16,6 +16,7 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
   const projectId = useProjects(state => state.activeId) ?? '';
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const { files, byFile, running, prompt } = session;
+  const [showAll, setShowAll] = useState(false);
   useEffect(() => { void useStore.getState().checkOllamaStatus(); }, []);
 
   const folder = prompt?.cards.find(card => card.badge === 'THƯ MỤC' || card.badge === 'FOLDER');
@@ -55,13 +56,13 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
       {verdicts.filter(item => item.verdict).map(({ file, verdict }) => <li key={file}>
         <button type="button" onClick={() => onOpenResults(file)} title={file}><span><strong>{baseName(file)}</strong></span><em className={`side-pill pill-${verdict}`}>{verdictText[verdict!]}</em></button>
       </li>)}
-      {spots.slice(0, MAX_SPOTS).map(spot => <li key={spot.key} className="side-spot">
+      {(showAll ? spots : spots.slice(0, MAX_SPOTS)).map(spot => <li key={spot.key} className="side-spot">
         <button type="button" onClick={() => onOpenResults(spot.file)}>
           <span>{spot.line ? `${vi ? 'dòng' : 'line'} ${spot.line}` : spot.viewLabel}{spot.ruleId ? ` · ${spot.ruleId}` : spot.basis === 'model' ? ` · ${vi ? 'mô hình' : 'model'}` : ''}</span>
           <small>{spot.text}</small>
         </button>
       </li>)}
-      {spots.length > MAX_SPOTS && <li className="side-empty">{vi ? `và ${spots.length - MAX_SPOTS} vị trí khác trong Kết quả quét` : `and ${spots.length - MAX_SPOTS} more in Scan results`}</li>}
+      {spots.length > MAX_SPOTS && <li className="side-more"><button type="button" aria-expanded={showAll} onClick={() => setShowAll(value => !value)}>{showAll ? (vi ? 'Thu gọn' : 'Show less') : (vi ? 'Xem thêm' : 'Show more')}</button></li>}
       {!verdicts.some(item => item.verdict) && <li className="side-empty">{vi ? 'Chưa có kết quả.' : 'No results yet.'}</li>}
     </ul>
   </aside>;
