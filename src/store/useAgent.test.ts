@@ -6,7 +6,7 @@ import { useProjects } from './useProjects';
 const row = (file: string, flagged = false): AgentRun => ({ file, extractOk: true, flagged, evidence: [], steps: [], ms: 1000 });
 
 describe('useAgent', () => {
-  afterEach(() => { useAgent.setState({ sessions: {}, runningProject: null, lastProject: null }); delete (globalThis as { window?: unknown }).window; });
+  afterEach(() => { useAgent.setState({ sessions: {}, archive: {}, runningProject: null, lastProject: null }); delete (globalThis as { window?: unknown }).window; });
 
   it('ghi nhận kết quả tệp đến muộn sau khi lượt quét đã trả lời xong', async () => {
     (globalThis as { window?: unknown }).window = { owaspWorkbench: { agentScan: async () => ({ ok: true }) } };
@@ -55,7 +55,7 @@ describe('useAgent', () => {
     const data = new Map<string, string>();
     vi.stubGlobal('localStorage', { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => data.set(key, value) });
     useProjects.setState({ projects: [{ id: 'keep', name: 'A' }] as never });
-    const session = (text: string) => ({ prompt: { cards: [], text }, answer: null, followups: [], files: [], byFile: {}, focus: null, running: false, error: '', startedAt: 1, finishedAt: 2, cancelled: false });
+    const session = (text: string) => ({ id: text, prompt: { cards: [], text }, answer: null, followups: [], files: [], byFile: {}, focus: null, running: false, error: '', startedAt: 1, finishedAt: 2, cancelled: false });
     useAgent.setState({ sessions: { keep: session('giữ'), gone: session('xóa') } });
     vi.advanceTimersByTime(500);
     const saved = JSON.parse(data.get('kora-agent-sessions-v1') ?? '{}');
@@ -77,5 +77,19 @@ describe('useAgent', () => {
     expect(JSON.stringify(bodies)).not.toContain(hostile);
     expect(bodies[1].messages.map(message => message.content).slice(-3)).toEqual(['Vì sao bị chặn?', 'Giải thích', 'Còn gì nữa?']);
     expect(useAgent.getState().sessions.f1.followups.map(item => item.status)).toEqual(['done', 'done', 'done', 'done']);
+  });
+
+  it('lần quét mới cất phiên cũ chứ không xóa; mở lại phiên cũ thì hoán đổi hai phiên', () => {
+    const make = (id: string, text: string) => ({ ...EMPTY_SESSION, id, prompt: { cards: [], text } });
+    useAgent.setState({ sessions: { p: make('a', 'cũ') }, archive: {} });
+    useAgent.getState().reset('p');
+    expect(useAgent.getState().sessions.p.prompt).toBeNull();
+    expect(useAgent.getState().archive.p.map(item => item.id)).toEqual(['a']);
+    useAgent.setState({ sessions: { p: make('b', 'mới') } });
+    useAgent.getState().open('p', 'a');
+    expect(useAgent.getState().sessions.p.id).toBe('a');
+    expect(useAgent.getState().archive.p.map(item => item.id)).toEqual(['b']);
+    useAgent.getState().reset('p'); useAgent.getState().reset('p'); // phiên trống không được cất
+    expect(useAgent.getState().archive.p.map(item => item.id)).toEqual(['a', 'b']);
   });
 });
