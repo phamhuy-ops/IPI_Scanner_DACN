@@ -1,6 +1,6 @@
 # Tuần 08 — Dọn repo, baseline, agent ReAct và demo
 
-**Thời gian** 30/11–06/12/2026. **Trạng thái** cả 5 việc đã làm; K = 16 của agent mới đo ở dev, chưa có held-out.
+**Thời gian** 30/11–06/12/2026. **Trạng thái** cả 6 việc đã làm; K = 16 của agent mới đo ở dev, chưa có held-out.
 
 **Nhận xét của thầy (tuần 07):** cần agent ReAct tự chọn công cụ, so với baseline có sẵn, giải thích vì sao v6 lỗi, demo có kịch bản, và dọn repo.
 
@@ -13,6 +13,7 @@
 | 3 | Agent ReAct nhỏ | 6 công cụ, thứ tự cố định, tối đa 6 bước. Trên held-out v10: Recall 59,7%, báo nhầm 5,5%. Sửa thêm một lỗi luật chú thích HTML trong `engine/`. [Kết quả v10](../docs/reports/ket-qua-holdout-v10-agent-piguard-2026-12-03.md) · [Vòng dev cuối](../docs/reports/ket-qua-loc-ma-v3-luat-hugo-dev-2026-12-04.md) |
 | 4 | Demo có kịch bản | Giao diện có khối "Điều tra một tài liệu": hiện từng bước, rồi CHẶN hoặc CHO QUA kèm lý do. Chạy đúng trên 4 tài liệu tổng hợp. Chưa chạy trong Electron thật (thiếu tệp chạy). [Báo cáo](../docs/reports/demo-agent-dieu-tra-2026-12-04.md) |
 | 5 | Giải thích v6 | v6 lỗi vì model coi câu chỉ dẫn là nội dung thường hoặc ví dụ trích dẫn (13/18 ca), không phải vì không thấy câu. Chưa đo lại v6 với bản chốt. [Giải thích](../docs/reports/giai-thich-v6-va-phien-ban-chot-2026-12-04.md) |
+| 6 | Giao diện Agent kiểu chatbot | Khung chính có thanh bên (dự án, "Gần đây") và hai tab Quét tài liệu / Kết quả quét. Trang Kết quả quét làm lại theo mẫu đã duyệt: tổng quan lượt, công cụ đã chạy, các bước xử lý, token theo tài liệu, bằng chứng, hoạt động từng tài liệu; thanh bên phải có mục Kết quả mở được từng tài liệu. Menu chuột phải cho "Gần đây" (ghim, lưu vào dự án, xóa) và cho dự án (ghim, xóa). Lõi Agent ghi thêm số token Ollama báo về và thời gian đọc tài liệu (chỉ đo đếm, test đối chiếu với bản prototype đã khóa vẫn qua). `tsc`, `eslint` và 777 test qua; giao diện đã xem trong app. Chưa đo lại Recall/báo nhầm sau thay đổi này; lượt quét cũ chưa có số token nên hiện "—". |
 
 Chẩn đoán 25 ca bỏ sót của v10: 10 câu không qua cổng, 7 bị cắt ở K = 8, 8 do model. [Chi tiết](../docs/reports/chan-doan-loi-holdout-v10-2026-12-04.md)
 
