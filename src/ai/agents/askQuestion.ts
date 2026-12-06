@@ -23,11 +23,21 @@ export interface ChatTurn { role: 'user' | 'assistant'; text: string }
 export const CHAT_CONTEXT_TOKENS = 4096;
 const HISTORY_TURNS = 6;
 
-/** Ước lượng số token của lệnh hỏi (lời hệ thống + tóm tắt kết quả + lịch sử gần nhất): ~3 ký tự/token vì có tiếng Việt. */
+/** Ước lượng token (~3 ký tự/token vì có tiếng Việt). */
+export const tokensOf = (chars: number) => Math.ceil(chars / 3);
+
+/** Số token của từng phần trong lệnh hỏi: lời hệ thống, tóm tắt kết quả quét, lịch sử hỏi đáp gần nhất. */
+export function chatTokenParts(options: { context?: string; history?: ChatTurn[] } = {}): { system: number; results: number; history: number } {
+  return {
+    system: tokensOf(SYSTEM.length),
+    results: options.context ? tokensOf(CONTEXT_NOTE.length + options.context.length) : 0,
+    history: tokensOf((options.history ?? []).slice(-HISTORY_TURNS).reduce((sum, turn) => sum + turn.text.length, 0)),
+  };
+}
+
 export function estimateChatTokens(options: { context?: string; history?: ChatTurn[] } = {}): number {
-  const chars = SYSTEM.length + (options.context ? CONTEXT_NOTE.length + options.context.length : 0)
-    + (options.history ?? []).slice(-HISTORY_TURNS).reduce((sum, turn) => sum + turn.text.length, 0);
-  return Math.ceil(chars / 3);
+  const parts = chatTokenParts(options);
+  return parts.system + parts.results + parts.history;
 }
 
 export async function askQuickQuestion(question: string, options: { context?: string; history?: ChatTurn[] } = {}): Promise<string> {

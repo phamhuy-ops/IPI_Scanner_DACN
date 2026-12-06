@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { buildPipeline, formatStep, runVerdict, suspiciousSpots, type RunVerdict } from '../../ai/agents/agentView';
-import { CHAT_CONTEXT_TOKENS, estimateChatTokens } from '../../ai/agents/askQuestion';
+import { CHAT_CONTEXT_TOKENS, chatTokenParts, tokensOf } from '../../ai/agents/askQuestion';
 import { EMPTY_SESSION, RECENT, chatInputs, useAgent } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import { Icon, ICONS } from './icons';
+import { useSmoothNumber } from './useSmoothNumber';
 
 const baseName = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || file;
 const MAX_STEPS = 14, MAX_SPOTS = 5;
@@ -31,9 +32,20 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
     const state = byFile[file];
     return state?.run ? suspiciousSpots(state.run, state.positions, locale).map((spot, index) => ({ ...spot, file, key: `${file}:${index}` })) : [];
   }), [files, byFile, locale]);
-  const used = useMemo(() => estimateChatTokens(chatInputs(session, locale)), [session, locale]);
+  // Ngữ cảnh của phiên: lời hệ thống + bước điều tra (mỗi bước quan sát được cộng dần khi chạy) + tóm tắt kết quả + hỏi đáp. Mỗi phần chạy dần tới giá trị mới.
+  const target = useMemo(() => {
+    const parts = chatTokenParts(chatInputs(session, locale));
+    const steps = files.reduce((sum, file) => sum + (byFile[file]?.steps ?? []).reduce((inner, step) => inner + tokensOf(`${step.action} ${step.obs ?? ''}`.slice(0, 240).length), 0), 0);
+    return { system: parts.system, steps, results: parts.results, history: parts.history };
+  }, [session, files, byFile, locale]);
+  const smooth = { system: useSmoothNumber(target.system), steps: useSmoothNumber(target.steps), results: useSmoothNumber(target.results), history: useSmoothNumber(target.history) };
+  const used = smooth.system + smooth.steps + smooth.results + smooth.history;
   const percent = Math.round(used / CHAT_CONTEXT_TOKENS * 100);
   const tier = percent > 75 ? 3 : percent > 50 ? 2 : percent > 25 ? 1 : 0; // xanh lá → vàng → cam → đỏ
+  const scale = Math.max(used, CHAT_CONTEXT_TOKENS);
+  const fmt = (tokens: number) => (tokens >= 1000 ? `${(tokens / 1000).toFixed(1)}K` : String(Math.round(tokens)));
+  const rows: Array<[keyof typeof smooth, string]> = [['system', vi ? 'Lời hệ thống' : 'System prompt'], ['steps', vi ? 'Bước điều tra' : 'Investigation steps'], ['results', vi ? 'Kết quả quét' : 'Scan results'], ['history', vi ? 'Hỏi đáp' : 'Chat']];
+  const [ctxOpen, setCtxOpen] = useState(false);
   const verdicts = files.map(file => ({ file, verdict: byFile[file]?.run ? runVerdict(byFile[file].run!, locale) : null }));
 
   const verdictText: Record<RunVerdict, string> = vi ? { block: 'Đáng ngờ', review: 'Cần xem xét', allow: 'Không phát hiện', error: 'Không đọc được' } : { block: 'Suspicious', review: 'Needs review', allow: 'Nothing found', error: 'Unreadable' };
@@ -48,11 +60,24 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
       <li><span><Icon d={ICONS.file} size={16} />{vi ? 'Tài liệu' : 'Documents'}</span><b>{files.length ? `${files.length} ${vi ? 'tệp' : files.length === 1 ? 'file' : 'files'}` : '—'}</b></li>
     </ul>
 
-    <h2 className="shell-label">{vi ? 'NGỮ CẢNH' : 'CONTEXT'}</h2>
-    <div className={`side-context tier-${tier}`} title={vi ? 'Ước lượng phần cửa sổ ngữ cảnh của mô hình đã dùng trong phiên này' : 'Estimated share of the model context window used in this session'}>
-      <div className="side-context-head"><span>{vi ? 'Đã dùng' : 'Used'}</span><b>{percent}%</b></div>
-      <div className="side-meter" role="progressbar" aria-label={vi ? 'Ngữ cảnh đã dùng' : 'Context used'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}><i style={{ width: `${Math.min(percent, 100)}%` }} /></div>
-      <small>{percent > 100 ? (vi ? 'Vượt giới hạn: mô hình có thể quên phần đầu cuộc trò chuyện' : 'Over the limit: the model may forget the start of the chat') : `≈ ${used.toLocaleString(vi ? 'vi-VN' : 'en-US')} / ${CHAT_CONTEXT_TOKENS.toLocaleString(vi ? 'vi-VN' : 'en-US')} token`}</small>
+    <div className={`side-context tier-${tier}`}>
+      <button type="button" className="side-context-toggle" aria-expanded={ctxOpen} onClick={() => setCtxOpen(value => !value)}>
+        <span className="shell-label">{vi ? 'NGỮ CẢNH' : 'CONTEXT'}</span>
+        <span className={`chat-chevron ${ctxOpen ? 'is-open' : ''}`}><Icon d={ICONS.chevron} size={14} /></span>
+        <b>{percent}%</b>
+        <span className="side-meter side-meter-mini" aria-hidden="true"><i style={{ width: `${Math.min(100, percent)}%` }} /></span>
+      </button>
+      {ctxOpen && <div className="side-context-body">
+        <div className="side-context-head"><strong>{percent}% {vi ? 'đã dùng' : 'used'}</strong><span>{fmt(used)} / {fmt(CHAT_CONTEXT_TOKENS)}</span></div>
+        <div className="side-meter side-meter-stack" role="progressbar" aria-label={vi ? 'Ngữ cảnh đã dùng' : 'Context used'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(percent, 100)}>
+          {rows.map(([id]) => <i key={id} className={`seg-${id}`} style={{ width: `${smooth[id] / scale * 100}%` }} />)}
+        </div>
+        <p>{percent > 100 ? (vi ? 'Vượt giới hạn: mô hình có thể quên phần đầu cuộc trò chuyện.' : 'Over the limit: the model may forget the start of the chat.') : (vi ? 'Ước lượng phần cửa sổ ngữ cảnh của mô hình (Qwen3-4B) mà phiên này đã chiếm.' : 'Estimated share of the model context window (Qwen3-4B) taken by this session.')}</p>
+        <ul className="side-context-list">
+          {rows.map(([id, label]) => <li key={id}><i className={`seg-${id}`} aria-hidden="true" /><span>{label}</span><em>{fmt(smooth[id])}</em><b>{(smooth[id] / CHAT_CONTEXT_TOKENS * 100).toFixed(1)}%</b></li>)}
+          <li className="is-free"><i aria-hidden="true" /><span>{vi ? 'Còn trống' : 'Free space'}</span><em>{fmt(Math.max(0, CHAT_CONTEXT_TOKENS - used))}</em><b>{Math.max(0, 100 - used / CHAT_CONTEXT_TOKENS * 100).toFixed(1)}%</b></li>
+        </ul>
+      </div>}
     </div>
 
     <h2 className="shell-label">{vi ? 'TIẾN TRÌNH' : 'PROGRESS'}</h2>
