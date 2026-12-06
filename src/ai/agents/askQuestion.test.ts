@@ -12,6 +12,9 @@ it('gửi đúng câu hỏi tới model local và không kèm nội dung nào kh
   expect(sent.model).toBe('qwen3:4b-instruct-2507-q4_K_M');
   expect(sent.messages.map((message: { role: string }) => message.role)).toEqual(['system', 'user']);
   expect(sent.messages[1].content).toBe('IPI là gì?');
+  // Mô hình nhỏ hay bịa về chính app; lệnh hệ thống phải mang dữ kiện đúng về model và ý nghĩa của K.
+  expect(sent.messages[0].content).toContain('Qwen3-4B');
+  expect(sent.messages[0].content).toContain('K = 16 nghĩa là mỗi tài liệu chỉ tối đa 16 câu');
 });
 
 it('báo lỗi khi Ollama không trả lời hoặc trả rỗng', async () => {
