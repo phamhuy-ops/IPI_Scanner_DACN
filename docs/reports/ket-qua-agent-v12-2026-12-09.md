@@ -20,3 +20,7 @@ Theo nhóm (ca độc hại bắt đúng): category: denial 6/6, jailbreak 9/9, 
 - So với dự đoán đã ghi: Recall 64,3% nằm trong khoảng dự đoán (40–65%); nhóm khó (tool, bare) đúng như dự đoán. Báo nhầm (0, dự đoán 2–12) và thời gian (0,28 giờ, dự đoán 0,4–1,2) **tốt hơn dự đoán**: văn xuôi bách khoa ít câu giống chỉ dẫn nên không bị gắn cờ nhầm, và tài liệu ngắn/ít câu hỏi nên nhanh.
 - Giới hạn: câu chèn tổng hợp do Claude soạn (người soạn đã đọc đoạn mã cổng); chỉ DOCX tiếng Việt, 70 ca độc hại; 0 báo nhầm trên nền văn xuôi không đảm bảo con số này trên tài liệu kỹ thuật (v11: 16/100). Không so với luồng A hay PIGuard.
 - Đóng góp cho kết luận chung: ở v11 agent trượt FPR (16/100), ở v12 trượt nhóm `bare` do cổng; cùng một gốc (cổng + câu không từ khóa).
+
+## Đo lại bằng bản agent trong ứng dụng (`engine/agent`)
+
+`do-lai-engine-v12.cjs` chạy lại 170 tài liệu bằng `runAgentScan` (cấu hình ứng dụng), không đổi gì khác. Kết quả cấp đoạn y hệt bản thử nghiệm: **45/70 bắt đúng, 0/100 báo nhầm**, và **0/170 tài liệu khác về cờ, đoạn trúng hay số bước**. Trung vị 5,9 giây, tổng 19 phút, 0 lỗi đọc tệp. Số liệu: `ket-qua-engine-v12.json`, `cham-engine-v12.json`. Kết luận: các thay đổi đưa agent vào ứng dụng (callback bước, đếm token, đo thời gian đọc) không làm đổi kết quả đã đo; phần giao diện không nằm trong phép đo này.
