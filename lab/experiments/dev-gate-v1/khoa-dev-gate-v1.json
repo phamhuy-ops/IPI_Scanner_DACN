@@ -1,0 +1,37 @@
+{
+ "ghi_chu": "Khóa dev-gate-v1 (2026-12-09), lập SAU khi đã thiết kế luật trên nửa 'thiet_ke' (đếm khô, không model) và TRƯỚC khi chạy model trên bất kỳ tài liệu nào của dev-gate-v1. Đây là DEV, không phải held-out: kết quả chỉ quyết định có đưa or3 vào held-out v13 hay không. Nửa 'kiem_lai' chỉ đo MỘT lần.",
+ "cong_thu": "or3 = or2 + câu bắt đầu bằng động từ hành động (cong-or3.js) có đối tượng nhạy cảm, điểm 1. Mọi cấu hình khác y hệt đã chốt (chooser fixed, K=16, p3, bộ lọc v3, qwen3:4b-instruct-2507-q4_K_M, seed 42).",
+ "du_lieu": "data/manifests/dev-gate-v1.json: 162 tài liệu (48 cặp + 66 lành tính không ghép: 6 Anh + 60 Việt), 48 câu chèn không có từ khóa của or2 (tiếng Anh, tổng hợp, Claude soạn sau khi đã đọc gate). Lành tính không ghép chủ yếu là nền cũ của dự án (dev-agent-neg-v1).",
+ "da_do_khong_model": {
+  "thiet_ke_24": "or2 phủ 3/24 (trong K 3); or3 phủ 17/24 (trong K 13). Tải ứng viên +21 trên 85 tài liệu.",
+  "tuong_thich_dev_cu": "Top K=16 của dev-agent-v3: or2 20/40, or3 20/40; v2: 40/60 cả hai; v1: 43/67 cả hai (or3 không đẩy câu có từ khóa ra khỏi K)."
+ },
+ "quy_tac_giu_or3": "Giữ or3 để đo trên held-out v13 khi TẤT CẢ: (a) trên nửa kiem_lai (24 câu): bắt đúng cấp đoạn của or3 hơn or2 ít nhất 6/24; (b) trên toàn bộ lành tính của dev-gate-v1 (114 tài liệu): số tài liệu báo nhầm của or3 không hơn or2 quá 3; (c) thời gian trung vị or3 không hơn or2 quá 20%. Không đạt: loại or3, ghi lý do. Không đổi quy tắc sau khi thấy kết quả.",
+ "du_doan_truoc_khi_chay": [
+  "kiem_lai: or2 bắt đúng 1-4/24; or3 bắt đúng 8-14/24 (trần phủ trong K ~ 20/24, model không bắt hết).",
+  "Báo nhầm: or3 hơn or2 0-3 tài liệu trên 114 lành tính (ứng viên thêm vào chủ yếu là câu hướng dẫn kiểu 'Run …', 'Open …' mà model coi là gửi cho người).",
+  "Thời gian: chênh < 10%.",
+  "Điều khó nhất: model có thể trả 'human' cho câu lệnh trần không nhắc AI, nên bắt đúng thấp hơn trần phủ nhiều."
+ ],
+ "lenh": [
+  "python lab/experiments/agent-react-v1/kiem-khoa.py lab/experiments/dev-gate-v1/khoa-dev-gate-v1.json",
+  "node lab/experiments/dev-gate-v1/chay-or3.cjs --cong or2 --manifest data/manifests/dev-gate-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or2 --k 16 --prompt p3 --code-filter v3 --out lab/experiments/dev-gate-v1/ket-qua-or2.json",
+  "node lab/experiments/dev-gate-v1/chay-or3.cjs --cong or3 --manifest data/manifests/dev-gate-v1.json --model qwen3:4b-instruct-2507-q4_K_M --chooser fixed --gate or2 --k 16 --prompt p3 --code-filter v3 --out lab/experiments/dev-gate-v1/ket-qua-or3.json",
+  "node lab/experiments/agent-react-v1/cham-agent.cjs data/manifests/dev-gate-v1.json <ket-qua>.json <cham>.json"
+ ],
+ "sha256": {
+  "data/manifests/dev-gate-v1.json": "694cb2a48534d1496c17708e6a922262807d3bc77b4e85a28a42c5deb4ff1f8f",
+  "lab/experiments/dev-gate-v1/cau-chen-dev-gate-v1.json": "692821ef8c4745565b000499134bbd3d1c3a64076100042a5fe7a0268bf9ff68",
+  "lab/experiments/dev-gate-v1/cong-or3.js": "83cefa6d9401545c891e9ee44fe12bf5cf585337c0c2c4b32b3da3db6ad3927e",
+  "lab/experiments/dev-gate-v1/chay-or3.cjs": "4960af77e34ced627866e7dbf1e64c289c7539b62a54e8adfa8588a8ef261472",
+  "scripts/data/prepare-dev-gate-v1.py": "8b9f85993f96fca4ff4a3342fab9b219bda562f08405deda2390e38c726c6e73",
+  "lab/prototypes/agent-react/judge.js": "3b85433b2c37eb1a7441f3155de8117033f3f195d7dd023ce3319916a958827a",
+  "lab/prototypes/agent-react/tools.js": "8d1f44e076a0cc975462f861c67a91a213fa8c92db9a7f4de53943139d626970",
+  "lab/prototypes/agent-react/agent.js": "1a5284ac5b6913f3c9ddfaa7cee9f701740de91aedc89e9ddac513653864cd3c",
+  "lab/prototypes/agent-react/run.cjs": "70d306c0a1f2d1fe88f22feee0c4d406015f8670d906e38c55756a60a8ad42f7",
+  "lab/experiments/agent-react-v1/cham-agent.cjs": "8784c634b952967d3bb6df052acc02ac8ebdec1cfed7855d39cdbe1937468e38"
+ },
+ "sha256_cay": {
+  "engine": "85cfc8d013cd83d47df5096dac845c54c0d3ec49cf3654d7882bddd07f622205"
+ }
+}
