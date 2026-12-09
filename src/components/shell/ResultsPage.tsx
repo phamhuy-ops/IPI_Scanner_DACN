@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { PIPELINE_ORDER, formatDuration, runVerdict, totals, type RunVerdict } from '../../ai/agents/agentView';
 import { CHAT_CONTEXT_TOKENS } from '../../ai/agents/askQuestion';
-import { docEvents, docName, docTokenCount, evidenceItems, formatClock, formatMs, latestRound, readTimes, roundSummary, stepRows, toolStats, type DocEvent } from '../../ai/agents/resultsView';
+import { type Round, allRounds, docEvents, docName, docTokenCount, evidenceItems, formatClock, formatMs, readTimes, roundSummary, stepRows, toolStats, type DocEvent } from '../../ai/agents/resultsView';
 import { EMPTY_SESSION, RECENT, useAgent, type AgentFileState } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
@@ -33,12 +33,13 @@ function Ring({ done, total, fraction }: { done: number; total: number; fraction
   </div>;
 }
 
-export function ResultsPage() {
+export function ResultsPage({ roundIndex }: { roundIndex?: number }) {
   const locale = useStore(state => state.locale);
   const vi = locale === 'vi';
   const projectId = useProjects(state => state.activeId) ?? RECENT;
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
-  const round = latestRound(session);
+  const rounds = allRounds(session);
+  const round = rounds.find(item => item.index === roundIndex) ?? rounds[rounds.length - 1];
   const { files } = round, { byFile } = session;
   const finished = !round.running && files.length > 0;
 
@@ -65,7 +66,7 @@ export function ResultsPage() {
 
 type Common = { files: string[]; byFile: Record<string, AgentFileState>; locale: AppLocale };
 
-function Overview({ round, byFile, locale }: { round: ReturnType<typeof latestRound>; byFile: Record<string, AgentFileState>; locale: AppLocale }) {
+function Overview({ round, byFile, locale }: { round: Round; byFile: Record<string, AgentFileState>; locale: AppLocale }) {
   const vi = locale === 'vi', { files } = round;
   const runs = Object.fromEntries(files.map(file => [file, byFile[file]?.run]));
   const summary = totals(files, runs, locale);
@@ -192,7 +193,7 @@ function Evidence({ files, byFile, locale }: Common) {
   </Card>;
 }
 
-function Config({ round, locale }: { round: ReturnType<typeof latestRound>; locale: AppLocale }) {
+function Config({ round, locale }: { round: Round; locale: AppLocale }) {
   const vi = locale === 'vi';
   // shortcut: tên model và K ghi cứng như dòng chân thanh bên; chuyển sang đọc từ cấu hình lượt khi agent ghi lại thiết lập từng lượt.
   const rows: Array<[string, string]> = [[vi ? 'Model' : 'Model', 'Qwen3-4B'], [vi ? 'Chế độ' : 'Mode', 'Agent ReAct, K = 16'], [vi ? 'Ngữ cảnh' : 'Context', `${fmtNumber(CHAT_CONTEXT_TOKENS, locale)} tokens`],

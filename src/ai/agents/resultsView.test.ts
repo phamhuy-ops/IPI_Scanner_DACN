@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AgentFileState, AgentSession } from '../../store/useAgent';
 import { EMPTY_SESSION } from '../../store/useAgent';
 import type { AgentRun } from '../../types';
-import { conclusionReason, docEvents, docTokenCount, readInfo, evidenceItems, formatMs, latestRound, roundSummary, stepRows, toolStats } from './resultsView';
+import { activeRound, stepDetail, allRounds, conclusionReason, docEvents, docTokenCount, readInfo, evidenceItems, formatMs, latestRound, roundSummary, stepRows, toolStats } from './resultsView';
 
 const step = (n: number, action: string, extra: Partial<AgentFileState['steps'][number]> = {}) => ({ n, action, ms: 40, at: 1_000 + n, ...extra });
 const blocked: AgentRun = { file: 'a.docx', extractOk: true, flagged: true, ms: 26_000, tokens: 8600, steps: [], candidates: [{ text: 'x', score: 1, flagged: true }, { text: 'y', score: 0.5 }],
@@ -22,6 +22,7 @@ describe('resultsView', () => {
     expect(latestRound(first)).toMatchObject({ index: 1, files: ['a'], startedAt: 5, finishedAt: 9 });
     const second = { ...first, files: ['a', 'b'], followups: [{ id: '1', role: 'assistant', text: '', scan: { files: ['b'], startedAt: 20, finishedAt: null, cancelled: false } }] } as AgentSession;
     expect(latestRound(second)).toMatchObject({ index: 2, files: ['b'], startedAt: 20, finishedAt: null });
+    expect(allRounds(second).map(round => [round.index, round.files])).toEqual([[1, ['a']], [2, ['b']]]);
   });
 
   it('thời gian: dưới 1 giây ghi ms, trên đó ghi giây', () => {
@@ -86,5 +87,28 @@ describe('resultsView', () => {
     expect(docTokenCount(running)).toBe(0);
     expect(docTokenCount({ steps: [step(1, 'judge_sentence', { tokens: 300 })] })).toBe(300);
     expect(stepRows(['a.docx'], { 'a.docx': running }, 'vi', false)[0]).toMatchObject({ count: 1, total: 1, done: true, ms: 120 });
+  });
+
+  it('chi tiết bước: dòng lệnh, kết quả, thời gian, bằng chứng; bước chưa xong thì không có', () => {
+    const state = { steps: [{ n: 1, action: 'check_rules', obs: '2 câu khớp luật', ms: 12, newViews: 1 }], run: { file: 'a', extractOk: true, flagged: true, steps: [], ms: 20, evidence: [{ tool: 'check_rules', text: 'Ignore   previous instructions' }] }, doneAt: 1 } as unknown as AgentFileState;
+    const lines = stepDetail('check_rules', state, 'vi')!.split(String.fromCharCode(10));
+    expect(lines[0]).toBe('$ check_rules');
+    expect(lines).toContain('Kết quả: 2 câu khớp luật');
+    expect(lines).toContain('Thời gian: 12 ms');
+    expect(lines).toContain('- Ignore previous instructions');
+    expect(stepDetail('judge_sentence', state, 'vi')).toBeNull();
+    expect(stepDetail('read', undefined, 'vi')).toBeNull();
+  });
+
+  it('quét lại tệp cũ không tạo lượt mới: kết quả ghi đè ngay trong lượt đã quét tệp đó', () => {
+    const scan = (files: string[], again: string[] | undefined, startedAt: number) => ({ id: String(startedAt), role: 'assistant', text: '', scan: { files, again, startedAt, finishedAt: startedAt + 1, cancelled: false } });
+    const base = { ...EMPTY_SESSION, files: ['a', 'b'], startedAt: 1, finishedAt: 2 } as AgentSession;
+    const second = { ...base, files: ['a', 'b', 'c'], followups: [scan(['c'], [], 10)] } as unknown as AgentSession;
+    const again = { ...second, followups: [...second.followups, scan(['a'], ['a'], 20)] } as unknown as AgentSession;
+    expect(allRounds(again).map(round => round.files)).toEqual([['a', 'b'], ['c']]); // vẫn 2 lượt, không có lượt 3
+    expect(activeRound(again, allRounds(again)).index).toBe(1); // mặc định xem lượt đã quét tệp a
+    const mixed = { ...second, followups: [...second.followups, scan(['a', 'd'], ['a'], 20)], files: ['a', 'b', 'c', 'd'] } as unknown as AgentSession;
+    expect(allRounds(mixed).map(round => round.files)).toEqual([['a', 'b'], ['c'], ['d']]); // tệp mới d mới tạo lượt
+    expect(allRounds({ ...again, running: true } as AgentSession).map(round => round.running)).toEqual([true, false]); // đang quét lại thì lượt cũ đó là lượt đang chạy
   });
 });

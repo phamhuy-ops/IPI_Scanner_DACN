@@ -2,6 +2,8 @@ const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
 const os = require('os');
 const fs = require('fs/promises');
+const crypto = require('crypto');
+const { createReadStream } = require('fs');
 const { spawn } = require('child_process');
 const { runIpiDocScan, SUPPORTED_DOC_EXTENSIONS } = require('../engine/scanner/ipi-doc-scan');
 const { runAgentScan } = require('../engine/agent/agent-scan');
@@ -204,6 +206,24 @@ ipcMain.handle('ipi:scanDocFolder', async (event, payload) => {
   } catch (error) {
     return { ok: false, mode: 'ipi-doc-scan', findings: [], error: error?.message || 'Could not scan folder.', metadata: { summary: { total: 0, byCategory: {}, bySeverity: {} } } };
   }
+});
+
+// Dấu vân tay của tệp = SHA-256 nội dung (đọc dạng luồng), để biết tệp có bị sửa kể từ lần quét trước không, kể cả khi giờ sửa đổi mà nội dung không đổi.
+const hashFile = file => new Promise((resolve, reject) => {
+  const hash = crypto.createHash('sha256');
+  createReadStream(file).on('error', reject).on('data', chunk => hash.update(chunk)).on('end', () => resolve(hash.digest('hex')));
+});
+ipcMain.handle('ipi:fileStamps', async (_event, paths) => {
+  const stamps = {};
+  for (const file of Array.isArray(paths) ? paths.slice(0, 500) : []) {
+    try { stamps[file] = await hashFile(String(file)); } catch { /* tệp không đọc được thì không có dấu vân tay */ }
+  }
+  return stamps;
+});
+
+// Liệt kê các tài liệu trong thư mục đúng như lúc quét, để kiểm tra tệp nào đã quét rồi.
+ipcMain.handle('ipi:expandFolder', async (_event, folderPath) => {
+  try { return await collectDocumentFiles(String(folderPath || ''), new AbortController().signal); } catch { return []; }
 });
 
 ipcMain.handle('scan:stop', () => {

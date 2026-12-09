@@ -1,5 +1,5 @@
 import type { AppLocale } from '../../i18n/locale';
-import type { AgentFileState, AgentSession } from '../../store/useAgent';
+import type { AgentFileState, AgentSession, ScanRound } from '../../store/useAgent';
 import type { AgentRun } from '../../types';
 import { PIPELINE_ORDER, formatDuration, reviewNotes, runVerdict, stageLabel, suspiciousSpots, totals, type RunVerdict } from './agentView';
 
@@ -11,12 +11,32 @@ const extOf = (file: string) => (file.includes('.') ? file.slice(file.lastIndexO
 
 /** Lượt quét gần nhất của phiên (lượt đầu chưa có khối `scan` thì lấy cả phiên). `index` bắt đầu từ 1. */
 export interface Round { index: number; files: string[]; startedAt: number | null; finishedAt: number | null; running: boolean; cancelled: boolean }
-export function latestRound(session: AgentSession): Round {
-  const scans = session.followups.filter(item => item.scan);
-  const last = scans.at(-1)?.scan;
-  return { index: scans.length + 1, files: last ? last.files : session.files, startedAt: last ? last.startedAt : session.startedAt,
-    finishedAt: last ? last.finishedAt : session.finishedAt, running: session.running, cancelled: last ? last.cancelled : session.cancelled };
+/**
+ * Mọi lượt quét của phiên theo thứ tự thời gian. Lượt 1 = các tệp không thuộc lượt thêm nào; chỉ lượt đang chạy mới có `running`.
+ * Lượt chỉ quét lại tệp đã có thì không tạo lượt mới: kết quả mới ghi đè ngay trong lượt đã quét tệp đó.
+ */
+export function allRounds(session: AgentSession): Round[] {
+  const scans = session.followups.flatMap(item => (item.scan ? [item.scan] : []));
+  const owned = (scan: ScanRound) => scan.files.filter(file => !scan.again?.includes(file));
+  const rescanOnly = (scan: ScanRound) => owned(scan).length === 0 && Boolean(scan.again?.length);
+  const later = new Set(scans.flatMap(owned));
+  // shortcut: lượt 1 không lưu giờ kết thúc riêng, lấy giờ bắt đầu lượt thêm đầu tiên; sửa khi ScanRound của lượt đầu có finishedAt.
+  const nextStart = scans.find(scan => !rescanOnly(scan))?.startedAt;
+  const first: Round = { index: 1, files: session.files.filter(file => !later.has(file)), startedAt: session.startedAt, finishedAt: nextStart ?? session.finishedAt, running: false, cancelled: nextStart === undefined && session.cancelled };
+  const rounds: Round[] = first.files.length || !scans.length ? [first] : [];
+  for (const scan of scans) if (!rescanOnly(scan)) rounds.push({ index: 0, files: owned(scan), startedAt: scan.startedAt, finishedAt: scan.finishedAt, running: false, cancelled: scan.cancelled });
+  rounds.forEach((round, at) => { round.index = at + 1; });
+  const last = scans.at(-1);
+  const target = last && rescanOnly(last) ? rounds.find(round => round.files.includes(last.again![0])) : undefined;
+  (target ?? rounds[rounds.length - 1]).running = session.running;
+  return rounds;
 }
+/** Lượt nên hiện mặc định: lượt chứa tệp của lần quét gần nhất (quét lại tệp cũ thì là lượt cũ đó), không có thì lượt cuối. */
+export function activeRound(session: AgentSession, rounds: Round[]): Round {
+  const file = session.followups.flatMap(item => (item.scan ? [item.scan] : [])).at(-1)?.files[0];
+  return rounds.find(round => file !== undefined && round.files.includes(file)) ?? rounds[rounds.length - 1];
+}
+export const latestRound = (session: AgentSession): Round => allRounds(session).at(-1)!;
 
 export const formatClock = (at: number | null | undefined) => (at ? new Date(at).toLocaleTimeString('en-GB', { hour12: false }) : '-');
 
@@ -183,3 +203,24 @@ export function roundSummary(files: string[], byFile: Record<string, AgentFileSt
 }
 
 export { nameOf as docName };
+
+/** Chi tiết một bước điều tra dạng văn bản (dòng đầu là lệnh `$ tên_công_cụ`), dùng cho thẻ chi tiết ở khung chat và thanh bên. Chỉ gom những gì agent đã ghi; null khi bước chưa xong. */
+export function stepDetail(id: string, state: AgentFileState | undefined, locale: AppLocale): string | null {
+  const vi = isVi(locale), run = state?.run;
+  const clip = (text: string) => { const flat = text.replace(/\s+/g, ' ').trim(); return flat.length > 160 ? `${flat.slice(0, 160)}…` : flat; };
+  if (id === 'read') {
+    const info = readInfo(state);
+    if (!info.done) return null;
+    return [`$ read_document`, `${vi ? 'Kết quả' : 'Result'}: ${info.failed ? (vi ? 'không đọc được' : 'could not read') : (vi ? 'đã đọc xong' : 'read')}`,
+      info.ms !== null ? `${vi ? 'Thời gian' : 'Time'}: ${formatMs(info.ms, locale)}` : '', run?.error ? `${vi ? 'Lỗi' : 'Error'}: ${clip(run.error)}` : ''].filter(Boolean).join('\n');
+  }
+  const step = state?.steps.find(item => item.action === id);
+  if (!step) return null;
+  const lines = [`$ ${id}`, `${vi ? 'Kết quả' : 'Result'}: ${step.obs ? clip(step.obs.replace(`${id}: `, '')) : '-'}`, `${vi ? 'Thời gian' : 'Time'}: ${formatMs(step.ms, locale)}`];
+  if (step.tokens !== undefined) lines.push(`Token: ${step.tokens}`);
+  if (step.newViews !== undefined) lines.push(`${vi ? 'Góc nhìn mới' : 'New views'}: ${step.newViews}`);
+  const evidence = (run?.evidence ?? []).filter(item => item.tool === id);
+  if (evidence.length) lines.push(`${vi ? 'Bằng chứng' : 'Evidence'} (${evidence.length}):`, ...evidence.slice(0, 5).map(item => `- ${clip(item.text)}`), ...(evidence.length > 5 ? [vi ? `… và ${evidence.length - 5} mục khác` : `… and ${evidence.length - 5} more`] : []));
+  if (id === 'judge_sentence' && run?.candidates?.length) lines.push(vi ? `Đã hỏi mô hình ${run.candidates.length} câu, gắn cờ ${run.candidates.filter(item => item.flagged).length}` : `Asked the model ${run.candidates.length} sentences, flagged ${run.candidates.filter(item => item.flagged).length}`);
+  return lines.join('\n');
+}
