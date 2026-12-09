@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { runVerdict } from '../../ai/agents/agentView';
+import { activeRound, allRounds } from '../../ai/agents/resultsView';
 import { EMPTY_SESSION, RECENT, useAgent, type AgentSession } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
@@ -28,6 +29,8 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   const projectId = activeId ?? RECENT;
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
   const [tab, setTab] = useState<Tab>('scan');
+  // Bấm một bước ở thanh bên: chuyển sang khung chat và mở thẻ chi tiết của bước đó.
+  const [reveal, setReveal] = useState<{ file: string; stage: string; n: number } | null>(null);
   const [sideOpen, setSideOpen] = useState(() => { try { return localStorage.getItem('kora-side-open') !== '0'; } catch { return true; } });
   const [navOpen, setNavOpen] = useState(() => { try { return localStorage.getItem('kora-nav-open') !== '0'; } catch { return true; } });
   const toggleNav = () => setNavOpen(open => { try { localStorage.setItem('kora-nav-open', open ? '0' : '1'); } catch { /* không lưu được thì chỉ mất ghi nhớ */ } return !open; });
@@ -37,9 +40,18 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   // Gần đây = các lượt quét CHƯA lưu thành dự án (kho tạm); mỗi mục là một cuộc trò chuyện. Lưu bằng nút trên từng mục.
   const recentCurrent = useAgent(state => state.sessions[RECENT]);
   const recentArchive = useAgent(state => state.archive[RECENT]);
-  // Tên hiện cạnh đường viền dọc ở thanh tiêu đề: tên dự án đang mở, hoặc tên lượt quét tạm.
-  const projectName = useProjects(state => state.projects.find(project => project.id === activeId)?.name);
-  const headerTitle = session.prompt ? (projectName || sessionTitle(session, vi)) : '';
+  // Các lượt quét trong phiên đang xem; tab Kết quả xem được từng lượt, khung chat luôn theo lượt mới nhất.
+  const rounds = useMemo(() => allRounds(session), [session]);
+  const [picked, setPicked] = useState<{ sid: string; scans: number; index: number } | null>(null);
+  const scanCount = session.followups.filter(item => item.scan).length;
+  // Có lần quét mới (hoặc đổi phiên) thì tự về lượt vừa quét; quét lại tệp cũ thì về lượt đã quét tệp đó.
+  const viewIndex = picked && picked.sid === session.id && picked.scans === scanCount ? picked.index : activeRound(session, rounds).index;
+  const lastScanFiles = session.followups.filter(item => item.scan).at(-1)?.scan?.files ?? [];
+  const viewed = rounds.find(round => round.index === viewIndex) ?? rounds[rounds.length - 1];
+  const roundTitle = (files: string[]) => (files.length ? `${files[0].split(/[/\\]/).filter(Boolean).pop() || files[0]}${files.length > 1 ? ` (+${files.length - 1})` : ''}` : '');
+  const headerTitle = session.prompt ? (roundTitle(tab === 'results' ? viewed.files : (lastScanFiles.length ? lastScanFiles : rounds[rounds.length - 1].files)) || sessionTitle(session, vi)) : '';
+  const goRound = (index: number) => setPicked({ sid: session.id, scans: scanCount, index });
+  const older = viewIndex > 1, newer = viewIndex < rounds.length;
   const recent = useMemo(() => [recentCurrent, ...(recentArchive ?? [])].filter(item => item?.prompt).sort((x, y) => Number(Boolean(y.pinned)) - Number(Boolean(x.pinned)) || (y.startedAt ?? 0) - (x.startedAt ?? 0)).slice(0, 8).map(item => {
     const runs = item.files.map(file => item.byFile[file]?.run);
     const verdicts = runs.map(run => (run ? runVerdict(run, locale) : null));
@@ -84,7 +96,14 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
       </div>
       <button type="button" className="btn-header shell-nav-toggle" aria-pressed={navOpen} aria-controls="shell-sidebar" onClick={toggleNav}
         aria-label={vi ? (navOpen ? 'Ẩn thanh bên trái' : 'Hiện thanh bên trái') : (navOpen ? 'Hide sidebar' : 'Show sidebar')} title={vi ? (navOpen ? 'Ẩn thanh bên trái' : 'Hiện thanh bên trái') : (navOpen ? 'Hide sidebar' : 'Show sidebar')}><Icon d={ICONS.sidebar} size={17} /></button>
-      {headerTitle && <span className="shell-session-title" title={headerTitle}>{headerTitle}</span>}
+      {headerTitle && <div className="shell-session" role="group" aria-label={vi ? 'Chuyển lượt quét' : 'Switch round'}>
+        {/* Nút chuyển chỉ dùng được ở tab Kết quả quét; ở khung chat thì mờ đi. */}
+        <button type="button" className="btn-header" disabled={!older || tab !== 'results'} onClick={() => goRound(viewIndex - 1)} aria-label={vi ? 'Lượt quét trước' : 'Previous round'}
+          title={tab !== 'results' ? (vi ? 'Chuyển lượt ở tab Kết quả quét' : 'Switch rounds in the Results tab') : (vi ? `Lượt quét trước (${viewIndex}/${rounds.length})` : `Previous round (${viewIndex}/${rounds.length})`)}><Icon d={ICONS.left} size={16} /></button>
+        <span className="shell-session-title" title={headerTitle}>{headerTitle}</span>
+        <button type="button" className="btn-header" disabled={!newer || tab !== 'results'} onClick={() => goRound(viewIndex + 1)} aria-label={vi ? 'Lượt quét sau' : 'Next round'}
+          title={tab !== 'results' ? (vi ? 'Chuyển lượt ở tab Kết quả quét' : 'Switch rounds in the Results tab') : (vi ? `Lượt quét sau (${viewIndex}/${rounds.length})` : `Next round (${viewIndex}/${rounds.length})`)}><Icon d={ICONS.right} size={16} /></button>
+      </div>}
       <div className="shell-tabs" role="tablist" aria-label={vi ? 'Màn hình' : 'Screens'}>
         {([['scan', vi ? 'Quét tài liệu' : 'Scan'], ['results', vi ? 'Kết quả quét' : 'Results']] as const).map(([id, label]) => <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
           {tab === id && <motion.span layoutId="shell-tab-pill" className="shell-tab-pill" transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 40 }} />}
@@ -132,11 +151,11 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} className="shell-page" initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={{ duration: reduced ? 0 : 0.22, ease: [0.2, 0, 0, 1] }}>
-            {tab === 'scan' ? (session.prompt ? <AgentChat onOpenResults={file => { if (file) useAgent.getState().setFocus(projectId, file); setTab('results'); }} /> : <AgentHome />) : <div className="shell-results"><ResultsPage /></div>}
+            {tab === 'scan' ? (session.prompt ? <AgentChat reveal={reveal} onOpenResults={file => { if (file) useAgent.getState().setFocus(projectId, file); setTab('results'); }} /> : <AgentHome />) : <div className="shell-results"><ResultsPage roundIndex={viewIndex} /></div>}
           </motion.div>
         </AnimatePresence>
       </main>
-      {hasSide && sideOpen && <AgentSidePanel onOpenResults={file => { useAgent.getState().setFocus(projectId, file); setTab('results'); }} />}
+      {hasSide && sideOpen && <AgentSidePanel onOpenResults={file => { useAgent.getState().setFocus(projectId, file); setTab('results'); }} onOpenStep={(file, stage) => { setReveal({ file, stage, n: Date.now() }); }} />}
     </div>
   </div>;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { readInfo } from '../../ai/agents/resultsView';
 import { buildPipeline, formatStep, runVerdict, suspiciousSpots, type RunVerdict } from '../../ai/agents/agentView';
 import { CHAT_CONTEXT_TOKENS, chatTokenParts, fitChat, tokensOf } from '../../ai/agents/askQuestion';
 import { EMPTY_SESSION, RECENT, chatInputs, useAgent } from '../../store/useAgent';
@@ -11,7 +12,7 @@ const baseName = (file: string) => file.split(/[/\\]/).filter(Boolean).pop() || 
 const MAX_STEPS = 14, MAX_SPOTS = 5;
 
 /** Thanh bên phải của khung chat: môi trường (Ollama, thư mục, tài liệu), tiến trình các bước đã chạy và kết quả các vị trí đáng ngờ. */
-export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string) => void }) {
+export function AgentSidePanel({ onOpenResults, onOpenStep }: { onOpenResults: (file: string) => void; onOpenStep: (file: string, stage: string) => void }) {
   const locale = useStore(state => state.locale);
   const ollama = useStore(state => state.ollamaStatus);
   const vi = locale === 'vi';
@@ -31,13 +32,14 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
   const steps = useMemo(() => latest.flatMap(file => {
     const state = byFile[file], run = state?.run;
     return buildPipeline(state?.steps ?? [], Boolean(run), locale, run ? !run.extractOk : false)
-      .filter(stage => stage.status === 'done' && stage.id !== 'conclude' && stage.id !== 'read')
-      .map(stage => ({ key: `${file}:${stage.id}`, label: stage.label, file, ms: stage.ms }));
+      .filter(stage => stage.status === 'done' && stage.id !== 'conclude')
+      .map(stage => ({ key: `${file}:${stage.id}`, label: stage.label, file, ms: stage.id === 'read' ? readInfo(state).ms ?? undefined : stage.ms, stage: stage.id }));
   }).slice(-MAX_STEPS), [latest, byFile, locale]);
-  const spots = useMemo(() => latest.flatMap(file => {
+  // Vị trí đáng ngờ lấy cho mọi tài liệu trong danh sách Kết quả (không chỉ lượt gần nhất), để mũi tên của tài liệu ở lượt cũ cũng có bằng chứng.
+  const spots = useMemo(() => files.flatMap(file => {
     const state = byFile[file];
     return state?.run ? suspiciousSpots(state.run, state.positions, locale).map((spot, index) => ({ ...spot, file, key: `${file}:${index}` })) : [];
-  }), [latest, byFile, locale]);
+  }), [files, byFile, locale]);
   // Ngữ cảnh gửi cho mô hình khi chat (đúng phần sẽ gửi sau khi đã gọt cho vừa) và, tách riêng, khối lượng các bước điều tra đã chạy. Mỗi số chạy dần tới giá trị mới.
   const target = useMemo(() => {
     const fit = fitChat('', chatInputs(session, locale));
@@ -94,8 +96,12 @@ export function AgentSidePanel({ onOpenResults }: { onOpenResults: (file: string
         <span className="shell-label">{vi ? 'TIẾN TRÌNH' : 'PROGRESS'}</span>
         <span className={`chat-chevron ${stepsOpen ? 'is-open' : ''}`}><Icon d={ICONS.chevron} size={14} /></span>
       </button>
-      {stepsOpen && <ul className="side-list side-steps">
-      {steps.map(step => <li key={step.key}><span title={baseName(step.file)}><i className="side-check" aria-hidden="true">✓</i><span className="side-step-text"><em>{step.label}</em><small>{baseName(step.file)}</small></span></span><b>{step.ms !== undefined ? formatStep(step.ms, locale) : ''}</b></li>)}
+      {stepsOpen && <ul className="side-list side-steps side-results">
+      {steps.map(step => <li key={step.key}>
+        <button type="button" onClick={() => onOpenStep(step.file, step.stage)} title={vi ? 'Xem chi tiết bước trong khung chat' : 'Show this step in the chat'}>
+          <span title={baseName(step.file)}><i className="side-check" aria-hidden="true">✓</i><span className="side-step-text"><em>{step.label}</em><small>{baseName(step.file)}</small></span></span><b>{step.ms !== undefined ? formatStep(step.ms, locale) : ''}</b>
+        </button>
+      </li>)}
       {running && <li className="side-running"><span><span className="chat-dots" aria-hidden="true"><i /><i /><i /></span>{vi ? 'Đang chạy…' : 'Running…'}</span></li>}
       {!steps.length && !running && <li className="side-empty">{vi ? 'Chưa có bước nào.' : 'No steps yet.'}</li>}
       </ul>}

@@ -14,14 +14,18 @@ export interface AgentPrompt { cards: AttachCard[]; text?: string }
 export interface AgentAnswer { status: 'asking' | 'done' | 'error' | 'stopped'; text: string }
 /** Một tin nhắn hỏi thêm sau khi quét (bên người dùng hoặc trợ lý). */
 /** Một lượt quét thêm trong cùng cuộc trò chuyện (tệp gửi sau tin đầu tiên). */
-export interface ScanRound { files: string[]; startedAt: number; finishedAt: number | null; cancelled: boolean }
+export interface ScanRound { files: string[]; startedAt: number; finishedAt: number | null; cancelled: boolean; /** Tệp/văn bản đã quét trước đó và được quét lại ở lượt này (người dùng đồng ý), để báo "đã cập nhật kết quả". */ rescanned?: string[]; /** Tệp của lượt này đã có trong phiên từ trước (quét lại): kết quả mới ghi đè, không tính là lượt mới. */ again?: string[] }
 /** Một tin nhắn sau lượt quét đầu: hỏi thêm (người dùng/trợ lý), tin gửi thêm tệp (`cards`), hoặc khối tiến trình của lượt quét thêm (`scan`, kèm `answer` nếu có câu hỏi chung). */
 export interface FollowUp { id: string; role: 'user' | 'assistant'; text: string; status?: 'asking' | 'done' | 'error' | 'stopped'; cards?: AttachCard[]; scan?: ScanRound; answer?: AgentAnswer }
+/** Tệp gửi lại mà chưa sửa kể từ lần quét trước: giữ lại hàng chờ để quét khi người dùng đồng ý. */
+export interface PendingRescan { target: ScanTarget; dups: string[]; text?: string }
 export interface AgentSession {
   /** Mã phiên (để mở lại từ danh sách Gần đây). */
   id: string;
   prompt: AgentPrompt | null; answer: AgentAnswer | null; followups: FollowUp[];
   files: string[]; byFile: Record<string, AgentFileState>; focus: string | null; running: boolean; error: string; startedAt: number | null; finishedAt: number | null; cancelled: boolean; /** Ghim ở "Gần đây": luôn nằm trên cùng. */ pinned?: boolean;
+  /** Dấu vân tay (SHA-256 nội dung) của các tệp đã quét, để nhận ra tệp đã quét mà chưa sửa. */ stamps?: Record<string, string>;
+  /** Đang chờ người dùng trả lời có quét lại tệp đã quét không. */ pendingRescan?: PendingRescan;
 }
 
 export const EMPTY_SESSION: AgentSession = { id: '', prompt: null, answer: null, followups: [], files: [], byFile: {}, focus: null, running: false, error: '', startedAt: null, finishedAt: null, cancelled: false };
@@ -61,9 +65,15 @@ interface AgentState {
   lastProject: string | null;
   /** Mã tin nhắn hỏi thêm đang chứa lượt quét thêm (null khi là lượt quét đầu của phiên). */
   scanItem: string | null;
+  /** Các mục của lần gửi (tệp, tệp trong thư mục, hoặc văn bản dán) đã quét trong phiên này và nội dung chưa đổi; `files` là danh sách tệp thực sự sẽ quét (null nếu là văn bản dán). */
+  findScanned: (projectId: string, target: ScanTarget) => Promise<{ dups: string[]; files: string[] | null }>;
+  /** Hỏi người dùng có quét lại tệp đã quét không (chưa quét gì cho đến khi họ trả lời). */
+  askRescan: (projectId: string, cards: AttachCard[], target: ScanTarget, dups: string[], text?: string) => void;
+  /** Trả lời câu hỏi quét lại: 'yes' quét hết, 'no' chỉ quét tệp còn lại, không rõ thì coi là câu hỏi thường. */
+  answerRescan: (projectId: string, answer: string, choice?: 'yes' | 'no') => Promise<void>;
   start: (projectId: string, target: ScanTarget, prompt?: AgentPrompt, question?: string) => Promise<void>;
   /** Quét thêm tệp vào cuộc trò chuyện đang mở: tệp cũ giữ nguyên, tệp mới cộng dồn vào kết quả. */
-  add: (projectId: string, target: ScanTarget, prompt: AgentPrompt, question?: string) => Promise<void>;
+  add: (projectId: string, target: ScanTarget, prompt: AgentPrompt, question?: string, rescanned?: string[]) => Promise<void>;
   /** Dừng việc đang làm: câu trả lời của mô hình (hủy yêu cầu Ollama) hoặc lượt quét đang chạy. */
   stop: (projectId: string) => void;
   /** Hỏi thêm sau khi quét; trả lời dựa trên tóm tắt kết quả (không kèm câu chữ trong tài liệu). */
@@ -99,6 +109,24 @@ const update = (state: AgentState, projectId: string, patch: (session: AgentSess
 
 // Yêu cầu trả lời đang chờ theo project (để nút Dừng hủy được) và các project vừa bị dừng.
 const pendingAsk = new Map<string, string>();
+const TEXT_KEY = 'text:';
+const sha256 = async (text: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))).map(byte => byte.toString(16).padStart(2, '0')).join('');
+/** Các tệp mà một lần quét sẽ đọc (thư mục được liệt kê ra như lúc quét); null khi là văn bản dán. */
+const filesOf = async (target: ScanTarget): Promise<string[] | null> => {
+  if (target.filePaths) return target.filePaths;
+  if (!target.folderPath) return null;
+  try { return (await window.owaspWorkbench?.expandFolder?.(target.folderPath)) ?? []; } catch { return []; }
+};
+/** Dấu vân tay nội dung: tệp theo đường dẫn, văn bản dán theo `text:` + mã băm. */
+const stampsOf = async (target: ScanTarget): Promise<Record<string, string>> => {
+  try {
+    if (target.text && !target.filePaths && !target.folderPath) { const hash = await sha256(target.text); return { [TEXT_KEY + hash]: hash }; }
+    const paths = await filesOf(target);
+    return paths?.length ? (await window.owaspWorkbench?.fileStamps?.(paths)) ?? {} : {};
+  } catch { return {}; }
+};
+const YES = /^(có|ừ|ok|oke|được|đồng ý|quét lại|yes|y)(\s|[.!,]|$)/u;
+const NO = /^(không|ko|thôi|đừng|bỏ|giữ|no|n)(\s|[.!,]|$)/u;
 const halted = new Set<string>();
 const askId = () => `ask-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -145,16 +173,50 @@ export const useAgent = create<AgentState>((set, get) => {
   start: async (projectId, target, prompt, question) => {
     if (!window.owaspWorkbench?.agentScan || get().runningProject) return;
     set(state => ({ runningProject: projectId, lastProject: projectId, scanItem: null, ...update(state, projectId, () => ({ ...EMPTY_SESSION, id: `s${Date.now().toString(36)}`, prompt: prompt ?? null, answer: question ? { status: 'asking', text: '' } : null, running: true, startedAt: Date.now() })) }));
+    void stampsOf(target).then(stamps => set(state => update(state, projectId, session => ({ ...session, stamps: { ...session.stamps, ...stamps } }))));
     await execute(projectId, target, question, null);
   },
-  add: async (projectId, target, prompt, question) => {
+  add: async (projectId, target, prompt, question, rescanned) => {
     const session = get().sessions[projectId];
     if (!session?.prompt) return get().start(projectId, target, prompt, question);
     if (!window.owaspWorkbench?.agentScan || get().runningProject || session.running) return;
     const stamp = Date.now(), itemId = `${stamp}-s`;
     set(state => ({ runningProject: projectId, lastProject: projectId, scanItem: itemId, ...update(state, projectId, current => ({ ...current, running: true, finishedAt: null, cancelled: false, error: '',
-      followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text: prompt.text ?? '', status: 'done', cards: prompt.cards }, { id: itemId, role: 'assistant', text: '', scan: { files: [], startedAt: stamp, finishedAt: null, cancelled: false }, answer: question ? { status: 'asking', text: '' } : undefined }] })) }));
+      pendingRescan: undefined,
+      followups: [...current.followups, ...(prompt.cards.length || prompt.text ? [{ id: `${stamp}-u`, role: 'user' as const, text: prompt.text ?? '', status: 'done' as const, cards: prompt.cards }] : []), { id: itemId, role: 'assistant', text: '', scan: { files: [], startedAt: stamp, finishedAt: null, cancelled: false, ...(rescanned?.length ? { rescanned } : {}) }, answer: question ? { status: 'asking', text: '' } : undefined }] })) }));
+    void stampsOf(target).then(stamps => set(state => update(state, projectId, session => ({ ...session, stamps: { ...session.stamps, ...stamps } }))));
     await execute(projectId, target, question, itemId);
+  },
+  findScanned: async (projectId, target) => {
+    const known = get().sessions[projectId]?.stamps;
+    const files = await filesOf(target);
+    if (!known) return { dups: [], files };
+    const now = await stampsOf(target);
+    return { dups: Object.keys(now).filter(key => known[key] && known[key] === now[key]), files };
+  },
+  askRescan: (projectId, cards, target, dups, text) => {
+    const vi = useStore.getState().locale === 'vi', stamp = Date.now();
+    const label = (key: string) => (key.startsWith(TEXT_KEY) ? (vi ? 'Văn bản đã dán' : 'The pasted text') : key.split(/[/\\]/).filter(Boolean).pop() || key);
+    const names = dups.slice(0, 3).map(label).join(', ') + (dups.length > 3 ? (vi ? ` và ${dups.length - 3} tài liệu khác` : ` and ${dups.length - 3} more`) : '');
+    const question = vi
+      ? `${dups.length > 1 ? `Các tài liệu ${names} đã được quét` : dups[0].startsWith(TEXT_KEY) ? `${names} đã được quét` : `Tài liệu ${names} đã được quét`} trong cuộc trò chuyện này và chưa thay đổi kể từ lần quét trước. Bạn có muốn quét lại không?`
+      : `${names} ${dups.length > 1 ? 'were' : 'was'} already scanned in this conversation and has not changed since. Do you want to scan again?`;
+    set(state => update(state, projectId, current => ({ ...current, pendingRescan: { target, dups, text },
+      followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text: text ?? '', status: 'done', cards }, { id: `${stamp}-a`, role: 'assistant', text: question, status: 'done' }] })));
+  },
+  answerRescan: async (projectId, answer, choice) => {
+    const pending = get().sessions[projectId]?.pendingRescan;
+    const text = answer.trim();
+    if (!pending || !text) return;
+    const decision = choice ?? (YES.test(text.toLowerCase()) ? 'yes' : NO.test(text.toLowerCase()) ? 'no' : null);
+    set(state => update(state, projectId, current => ({ ...current, pendingRescan: undefined })));
+    if (!decision) { await get().ask(projectId, text); return; } // câu trả lời tự do không rõ có/không: bỏ yêu cầu quét lại, coi như câu hỏi thường
+    const vi = useStore.getState().locale === 'vi', stamp = Date.now();
+    const left = pending.target.filePaths?.filter(path => !pending.dups.includes(path)) ?? [];
+    const next: ScanTarget | null = decision === 'yes' ? pending.target : left.length ? { filePaths: left } : null;
+    const reply = decision === 'yes' ? (vi ? 'Mình quét lại ngay.' : 'Scanning again now.') : next ? (vi ? 'Mình giữ kết quả cũ và chỉ quét các tài liệu còn lại.' : 'Keeping the old results and scanning only the other documents.') : (vi ? 'Mình giữ nguyên kết quả cũ.' : 'Keeping the previous results.');
+    set(state => update(state, projectId, current => ({ ...current, followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text, status: 'done' }, { id: `${stamp}-a`, role: 'assistant', text: reply, status: 'done' }] })));
+    if (next) await get().add(projectId, next, { cards: [] }, pending.text, decision === 'yes' ? pending.dups : undefined);
   },
   stop: projectId => {
     const requestId = pendingAsk.get(projectId);
@@ -229,7 +291,7 @@ export const useAgent = create<AgentState>((set, get) => {
         const list = data as string[];
         const byFile = { ...session.byFile };
         for (const file of list) if (byFile[file]?.run) byFile[file] = { steps: [] }; // quét lại tệp đã có: bỏ kết quả cũ
-        return patchScan({ ...session, byFile, files: [...session.files, ...list.filter(file => !session.files.includes(file))] }, get().scanItem, { files: list });
+        return patchScan({ ...session, byFile, files: [...session.files, ...list.filter(file => !session.files.includes(file))] }, get().scanItem, { files: list, again: list.filter(file => session.files.includes(file)) });
       }
       if (channel === 'agent:step') {
         const { file, step } = data as { file: string; step: AgentStep };

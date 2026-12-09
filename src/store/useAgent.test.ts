@@ -178,4 +178,48 @@ describe('useAgent', () => {
     expect(useAgent.getState().sessions[RECENT].prompt).toBeNull();
     expect(useAgent.getState().archive[RECENT].map(item => item.id)).toEqual(['b']);
   });
+
+  it('tệp đã quét mà chưa sửa thì hỏi quét lại; sửa rồi thì coi như tệp mới', async () => {
+    let stamp = '10:1';
+    const scans: string[][] = [];
+    (globalThis as { window?: unknown }).window = { owaspWorkbench: { fileStamps: async (paths: string[]) => Object.fromEntries(paths.map(path => [path, stamp])), agentScan: async (target: { filePaths: string[] }) => { scans.push(target.filePaths); return { ok: true }; } } };
+    await useAgent.getState().start('r1', { filePaths: ['a.md'] }, { cards: [] });
+    await Promise.resolve();
+    expect((await useAgent.getState().findScanned('r1', { filePaths: ['a.md', 'b.md'] })).dups).toEqual(['a.md']);
+    stamp = '11:2'; // tệp a.md bị sửa
+    expect((await useAgent.getState().findScanned('r1', { filePaths: ['a.md'] })).dups).toEqual([]);
+    stamp = '10:1';
+    useAgent.getState().askRescan('r1', [], { filePaths: ['a.md', 'b.md'] }, ['a.md']);
+    expect(useAgent.getState().sessions.r1.pendingRescan?.dups).toEqual(['a.md']);
+    await useAgent.getState().answerRescan('r1', 'Không, giữ kết quả cũ', 'no');
+    expect(scans.at(-1)).toEqual(['b.md']); // chỉ quét tệp còn lại
+    expect(useAgent.getState().sessions.r1.pendingRescan).toBeUndefined();
+    useAgent.getState().askRescan('r1', [], { filePaths: ['a.md'] }, ['a.md']);
+    await useAgent.getState().answerRescan('r1', 'ok quét lại đi');
+    expect(scans.at(-1)).toEqual(['a.md']); // trả lời tự do hiểu là có
+    expect(useAgent.getState().sessions.r1.followups.filter(item => item.scan).at(-1)?.scan?.rescanned).toEqual(['a.md']); // để báo "đã cập nhật lại kết quả"
+  });
+
+  it('thư mục và văn bản dán cũng được nhận ra là đã quét', async () => {
+    (globalThis as { window?: unknown }).window = { owaspWorkbench: { expandFolder: async () => ['d/a.md', 'd/b.md'], fileStamps: async (paths: string[]) => Object.fromEntries(paths.map(path => [path, path === 'd/b.md' ? 'new' : 'same'])), agentScan: async () => ({ ok: true }) } };
+    await useAgent.getState().start('f1', { filePaths: ['d/a.md', 'd/b.md'] }, { cards: [] });
+    await Promise.resolve();
+    useAgent.setState(state => ({ sessions: { ...state.sessions, f1: { ...state.sessions.f1, stamps: { 'd/a.md': 'same', 'd/b.md': 'old' } } } }));
+    expect(await useAgent.getState().findScanned('f1', { folderPath: 'd' })).toEqual({ dups: ['d/a.md'], files: ['d/a.md', 'd/b.md'] }); // b.md đã sửa nên không tính
+    await useAgent.getState().start('t1', { text: 'xin chào' }, { cards: [] });
+    await new Promise(resolve => setTimeout(resolve, 10));
+    expect((await useAgent.getState().findScanned('t1', { text: 'xin chào' })).dups).toHaveLength(1);
+    expect((await useAgent.getState().findScanned('t1', { text: 'xin chào!' })).dups).toEqual([]);
+  });
+
+  it('lượt quét thêm ghi lại tệp đã có từ trước (quét lại) để không tính là lượt mới', async () => {
+    let finish: (value: { ok: boolean }) => void = () => {};
+    (globalThis as { window?: unknown }).window = { owaspWorkbench: { agentScan: () => new Promise(resolve => { finish = resolve; }) } };
+    useAgent.setState({ sessions: { g1: { ...EMPTY_SESSION, id: 'g1', prompt: { cards: [] }, files: ['a.md'] } } });
+    const done = useAgent.getState().add('g1', { filePaths: ['a.md', 'b.md'] }, { cards: [] });
+    useAgent.getState().applyEvent('agent:files', ['a.md', 'b.md']);
+    expect(useAgent.getState().sessions.g1.followups.find(item => item.scan)?.scan).toMatchObject({ files: ['a.md', 'b.md'], again: ['a.md'] });
+    finish({ ok: true });
+    await done;
+  });
 });

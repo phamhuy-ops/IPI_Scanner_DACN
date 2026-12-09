@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('owaspWorkbench', {
   pickFolder: () => ipcRenderer.invoke('dialog:pickFolder'),
   getPathForFile: (file) => webUtils.getPathForFile(file),
   pickFiles: () => ipcRenderer.invoke('dialog:pickFiles'),
+  expandFolder: (folderPath) => ipcRenderer.invoke('ipi:expandFolder', folderPath),
+  fileStamps: (paths) => ipcRenderer.invoke('ipi:fileStamps', paths),
   agentScan: (target) => ipcRenderer.invoke('ipi:agentScan', target),
   onAgentEvent: (callback) => {
     const channels = ['agent:files', 'agent:step', 'agent:file'];

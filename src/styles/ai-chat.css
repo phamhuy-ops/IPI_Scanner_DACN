@@ -350,7 +350,7 @@
 }
 .ai-config-remove:disabled {
   opacity: .45;
-  cursor: not-allowed;
+  cursor: default;
 }
 .ai-config-field input {
   width: 100%;
@@ -756,7 +756,7 @@
   box-shadow: var(--shadow-sm);
 }
 .ai-send-btn--ready:active { transform: translateY(0); }
-.ai-send-btn:disabled { opacity: .3; cursor: not-allowed; transform: none; }
+.ai-send-btn:disabled { opacity: .3; cursor: default; transform: none; }
 
 /* ── "Ask AI" button on finding cards ───────────────────────── */
 .btn-ask-ai {
