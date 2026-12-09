@@ -1,7 +1,7 @@
 # Tuần 09 — Chọn luồng xử lý chính của dự án
 
 **Thời gian** 07/12/2026 – 13/12/2026
-**Trạng thái** Đã dựng tập kiểm tra mới, đo agent trên tập này và chốt tạm agent làm baseline. Ứng dụng đang mở bằng agent, nhưng chưa có tập xác nhận thứ hai nên chưa coi agent là kết luận cuối.
+**Trạng thái** Đã dựng hai tập kiểm tra (v11 tiếng Anh, v12 tiếng Việt DOCX), đo agent trên cả hai và chốt tạm agent làm baseline. Ứng dụng đang mở bằng agent. Agent chưa đạt ngưỡng ở cả hai tập (v11: báo nhầm và tốc độ; v12: nhóm câu chèn không có từ khóa), nên chưa coi là kết luận cuối.
 
 **Mục tiêu tuần** Chọn luồng xử lý chính của dự án bằng cách đo các luồng trên cùng một tập kiểm tra mới. **Nhận xét của thầy từ tuần 08:** chưa có, sẽ ghi vào đây khi có.
 
@@ -14,10 +14,18 @@
 | 3 | Thanh bên trái: Dự án đã lưu và Gần đây. | [97ea3a8f](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/97ea3a8f) | ![Dự án đã lưu và Gần đây](./ảnh/tuan-09-du-an-va-gan-day.png) | Gần đây là lượt quét chưa lưu. |
 | 4 | Menu chuột phải cho Gần đây và dự án. | [7e3fa154](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/7e3fa154) | ![Menu chuột phải](./ảnh/tuan-09-menu-chuot-phai.png) | Ghim, lưu vào dự án, xóa (dự án chỉ có ghim và xóa). |
 | 5 | Thanh bên phải: Môi trường và Tiến trình. | [dc3893fe](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/dc3893fe) | ![Thanh bên phải: Môi trường và Tiến trình](./ảnh/tuan-09-thanh-ben-phai-tien-trinh.png) | Có thể gập Tiến trình. |
+| 6 | Dựng tập xác nhận thứ hai v12 | 170 tài liệu DOCX tiếng Việt (70 có câu chèn, 100 sạch), nền là bài Wikipedia tiếng Việt (CC BY-SA), 44 câu chèn tiếng Việt do Claude soạn. Không trùng PIGuard hay dữ liệu dự án. Commit: [f5f2b509](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/f5f2b509). [README v12](../lab/experiments/holdout-v12-doc-lap-v1/README.md) |
+| 7 | Khóa cách đo trên v12 trước khi chạy | Chỉ đo agent K = 16 (luồng cũ và PIGuard không đo). Ngưỡng: báo nhầm ≤ 8/100, bắt đúng ≥ 50% và ≥ 30% ở mỗi nhóm từ 9 ca, ≤ 30 giây/tài liệu, ≤ 2 giờ. Đếm khô trước khi khóa: cổng chỉ cho tối đa 49/70 đoạn chèn vào câu hỏi. Commit: [f7601bda](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/f7601bda). [Bản khóa](../lab/experiments/holdout-v12-doc-lap-v1/khoa-v12.json) |
+| 8 | Chạy agent trên v12 | Bắt đúng **45/70 (64,3%)**, báo nhầm **0/100**, trung vị 5,3 giây/tài liệu, tổng 17 phút. **Trượt một điều kiện:** nhóm mẫu bọc `bare` chỉ bắt 4/17 (23,5%, ngưỡng 30%). Nguyên nhân chính nằm ở cổng (21 ca không lọt vào câu hỏi), không phải model. Commit: [b1e07367](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/b1e07367). [Báo cáo](../docs/reports/ket-qua-agent-v12-2026-12-09.md) |
+| 9 | Chạy lại benchmark sau sửa luật chú thích HTML | Benchmark prefilter trên tập dev: không đổi so với lần trước. So trước/sau luật trên v9–v12: ở v10 bỏ hết 4 báo nhầm của prefilter nhưng mất 2 ca độc hại (luật cũ chỉ bắt nhờ khớp nhầm). Commit: [9b2ca9ed](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/9b2ca9ed). [Báo cáo](../docs/reports/ket-qua-chay-lai-benchmark-luat-html-2026-12-09.md) |
+| 10 | Đo lại v12 bằng agent trong ứng dụng | Kết quả giống hệt bản thử nghiệm: 45/70, 0/100, 0/170 tài liệu khác nhau. Các thay đổi đưa agent vào ứng dụng không làm đổi kết quả. Commit: [1c905bf8](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/1c905bf8) |
 | 6 | Thanh bên phải: Kết quả theo từng tài liệu. | [1ebf2631](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/1ebf2631), [7e3fa154](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/7e3fa154) | ![Thanh bên phải: Kết quả theo từng tài liệu](./ảnh/tuan-09-thanh-ben-phai-ket-qua.png) | Mũi tên mở vị trí đáng ngờ của tài liệu. |
 | 7 | Thanh bên phải: Ngữ cảnh. | [31625308](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/31625308), [f90482b6](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/f90482b6) | ![Thanh bên phải: Ngữ cảnh](./ảnh/tuan-09-thanh-ben-phai-ngu-canh.png) | Phần trăm ngữ cảnh đã dùng, đổi màu theo mức. |
 | 8 | Trang Kết quả quét: tổng quan, công cụ đã chạy, các bước xử lý. | [7e3fa154](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/7e3fa154) | ![Trang Kết quả quét: tổng quan, công cụ, bước xử lý](./ảnh/tuan-09-ket-qua-tong-quan.png) | Đường tiến độ chảy qua từng bước. |
 | 9 | Trang Kết quả quét: token, bằng chứng, hoạt động. | [7e3fa154](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/7e3fa154) | ![Trang Kết quả quét: token, bằng chứng, hoạt động](./ảnh/tuan-09-ket-qua-bang-chung.png) | Bằng chứng dạng carousel; hoạt động mở từng tài liệu. |
+| 10 | Chuyển giữa các lượt quét trong cùng dự án. | [99be407e](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/99be407e) | Chưa có ảnh | Tên tài liệu ở giữa thanh trên, nút trái/phải hai bên (chỉ dùng ở tab Kết quả). Quét lại tài liệu cũ không tạo lượt mới mà cập nhật vào lượt gốc. |
+| 11 | Hỏi trước khi quét lại tài liệu đã quét. | [99be407e](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/99be407e) | Chưa có ảnh | So nội dung (băm SHA-256) cho tệp, thư mục và văn bản dán; gợi ý Có / Không / Khác. Sau khi quét lại ghi "đã cập nhật lại kết quả quét". |
+| 12 | Thẻ chi tiết từng bước điều tra. | [99be407e](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/99be407e) | Chưa có ảnh | Bấm bước ở khung chat hoặc thanh bên để xem lệnh, kết quả, thời gian, token, bằng chứng; thanh bên có thêm bước "Đọc tài liệu". Đã sửa lỗi tài liệu đáng ngờ ở lượt cũ không hiện bằng chứng. |
 
 ## Việc đã làm
 
@@ -33,18 +41,19 @@
 
 - **Agent B bắt đúng được 65,7%**, đạt ngưỡng bắt đúng và ổn định giữa hai lần chạy. Chỗ yếu: câu chèn dạng gọi công cụ/hành động.
 - **B chưa đủ để làm luồng mặc định:** báo nhầm 16/100 (ngưỡng 8) và chậm hơn ngưỡng (40 so với 30 giây).
+- **Xác nhận trên v12 (tiếng Việt, DOCX):** agent bắt đúng 64,3%, báo nhầm 0/100, rất nhanh (5,3 giây/tài liệu); chỉ trượt nhóm câu chèn `bare` (23,5%) do cổng không cho câu không có từ khóa lọt vào câu hỏi. Báo nhầm 0 là trên nền văn xuôi, chưa chắc giữ được ở tài liệu kỹ thuật (v11: 16/100).
 - **Chốt tạm B làm baseline** để nâng cấp và xây giao diện, vì B hơn luồng cũ ở v10 và ổn định ở v11. Ứng dụng đang mở bằng agent (luồng cũ chỉ còn là nút chuyển), nhưng agent chưa đạt ngưỡng nên chưa coi là kết luận cuối.
 - **Tầng kiểm tra thứ hai bị loại:** làm mất quá nhiều ca bắt đúng.
 
 ## Khó khăn
 
-- Mới đo trên một tập (v11) nên chưa phải kết quả cuối. Cần thêm một tập thứ hai khác nguồn hoặc định dạng để xác nhận.
-- Câu chèn của v11 do Claude soạn, có thể khác tấn công thật. Tập chỉ có tiếng Anh.
+- Câu chèn của v11 và v12 đều do Claude soạn nên có thể khác tấn công thật; v12 soạn sau khi đã đọc mã cổng nên không hoàn toàn "mù". v11 chỉ tiếng Anh, v12 chỉ DOCX tiếng Việt (chưa có PDF).
+- v11 và v12 mỗi tập chỉ dùng được một lần; chỉnh cổng theo kết quả sẽ cần tập dev mới và held-out v13.
 - Luồng cũ chạy mất nhiều giờ và đã dừng giữa chừng (25/170 tài liệu), nên chưa có kết quả đầy đủ để so với agent.
 
 ## Việc tiếp theo
 
 - Luồng cũ: mới có số liệu một phần (25/170 tài liệu), chưa chạy lại cho đủ để so với B theo từng nguồn.
-- Dựng tập xác nhận thứ hai (v12).
-- Tìm cách bắt thêm 10 ca không có từ khóa mà agent chưa hỏi đến.
-- Chạy lại benchmark sau khi sửa luật chú thích HTML.
+- Tìm cách bắt thêm các câu chèn không có từ khóa (10 ca ở v10, nhóm `bare` và `tool` ở v12): cần tập dev mới rồi held-out v13 để xác nhận.
+- Chạy lại `benchmark:agent` (30 ca, luồng cũ) nếu cần so sánh phía luồng cũ; chưa chạy.
+- Chụp ảnh cho ba chức năng giao diện mới (chuyển lượt quét, hỏi quét lại, thẻ chi tiết bước).
