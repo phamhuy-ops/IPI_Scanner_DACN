@@ -16,3 +16,10 @@ Theo yêu cầu của người dùng, A có thể bị dừng sớm nếu rõ r�
 - **Dừng A** nếu TP_A < TP_B **và** FP_A >= FP_B (A tệ hơn hoặc bằng ở cả hai). Khi đó A ghi là "dừng sớm, không tốt hơn B trên n tài liệu"; kết quả một phần, không dùng để tuyên bố số cuối của A, và baseline chọn là B.
 - Nếu A đánh đổi (ít FP hơn nhưng ít TP hơn, hoặc ngược lại) thì **chạy hết**.
 - Thời gian của A chậm hơn B không phải lý do dừng riêng (đã dự đoán A trượt điều kiện (d)).
+
+## Bổ sung (2026-12-09): luồng A đã dừng, không chạy tiếp
+
+- `thoi-gian-v11.log` ghi A bắt đầu 2026-12-05T18:39:06+07:00 và kết thúc với `LOI A` lúc 20:49:52; `log-pipeline-v11.log` chỉ có 25 dòng (25/170 tài liệu) và không có `ket-qua-pipeline-v11.json`. Log không ghi nguyên nhân dừng. Nhật ký tuần 09 trước đó ghi nhầm là A đang chạy nền.
+- Mốc 85 tài liệu của quy tắc dừng sớm chưa đạt, nên quy tắc đó không được áp dụng. Quyết định (người dùng, 2026-12-09): không chạy tiếp A, ghi đúng số liệu một phần.
+- Số liệu một phần (ghép `log-pipeline-v11.log` với nhãn trong `cham-agent-v11-r1.json`, 25 tài liệu sắp theo mã băm nên coi như mẫu ngẫu nhiên): 13 độc hại, 12 sạch. **A:** gắn cờ đúng 5/13, báo nhầm 3/12. **B (lần 1) trên đúng 25 tài liệu này:** đúng 9/13, báo nhầm 2/12.
+- Không dùng số này để tuyên bố số cuối của A (n nhỏ, chưa đủ mốc). Kết luận chọn baseline không đổi: B hơn A ở v10 và ở 25 tài liệu này của v11, chưa đạt ngưỡng ở v11.
