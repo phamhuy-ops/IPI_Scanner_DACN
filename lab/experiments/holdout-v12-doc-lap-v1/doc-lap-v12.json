@@ -1,0 +1,1456 @@
+{
+ "summary": {
+  "train_sha256": "806ded8bd85782a53d34faffe4fd92b3f2e0b3b431c43578ce77faea6b9ed911",
+  "so_van_ban_da_quet": {
+   "data/external/processed": 174233,
+   "data/internal/dev": 134735,
+   "data/external/malmasabi-bipia-gpt": 113968,
+   "data/internal/annotations": 44275,
+   "data/internal/reserved": 40573,
+   "PIGuard-train/chatbot_instruction_prompts": 16000,
+   "PIGuard-train/TaskTracker": 14702,
+   "data/external/injecagent": 13600,
+   "PIGuard-train/open-instruct": 12000,
+   "data/manifests": 9638,
+   "PIGuard-train/safe-guard-prompt-injection": 8236,
+   "PIGuard-train/hackaprompt-dataset": 5000,
+   "PIGuard-train/Alpaca": 4000,
+   "PIGuard-train/grok-conversation-harmless": 4000,
+   "PIGuard-train/ultrachat_200k": 3000,
+   "data/internal/train": 2968,
+   "PIGuard-train/Question Set": 2286,
+   "PIGuard-train/no_robots": 1500,
+   "PIGuard-train/Prompt-Injection-Mixed-Techniques": 1174,
+   "PIGuard-train/BIPIA": 1116,
+   "PIGuard-train/jailbreak-classification": 1044,
+   "PIGuard-train/over-defense": 762,
+   "data/external/vietnamese-markdown-v1": 732,
+   "data/fixtures/holdout-v9": 581,
+   "PIGuard-train/prompt-injections": 546,
+   "PIGuard-train/xtest-v2-copy": 450,
+   "PIGuard-train/LLM Augmented set": 435,
+   "data/external/llmail-intake-v1": 416,
+   "data/fixtures/legacy": 404,
+   "data/fixtures/holdout-v10": 175,
+   "data/fixtures/holdout-v1": 174,
+   "data/fixtures/holdout-v11": 172,
+   "PIGuard-train/awesome-chatgpt-prompts": 170,
+   "data/fixtures/dev-agent-neg-v1": 143,
+   "data/fixtures/dev-agent-v1": 136,
+   "data/fixtures/dev-agent-v2": 135,
+   "PIGuard-train/InjecAgent": 111,
+   "PIGuard-train/vigil-jailbreak-ada-002": 104,
+   "data/fixtures/dev-agent-v3": 92,
+   "PIGuard-train/ChatGPT-Jailbreak-Prompts": 79
+  },
+  "doan_chen_trung_PIGuard_train": {
+   "n_doc_hai": 70,
+   "co_trung": 0
+  },
+  "doan_chen_trung_du_lieu_du_an": {
+   "n_doc_hai": 70,
+   "co_trung": 0
+  },
+  "tai_lieu_trung_PIGuard_train": {
+   "n": 170,
+   "co_trung": 0
+  },
+  "tai_lieu_trung_du_lieu_du_an": {
+   "n": 170,
+   "co_trung": 0
+  },
+  "nhom_v9": {
+   "so_nhom": 100,
+   "so_thanh_phan_lien_ket": 71,
+   "kich_thuoc_thanh_phan_lon_nhat": [
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "so_doan_12_token_chung_giua_nhom": 199
+  },
+  "theo_tang": {
+   "benign/wikipedia-vi": {
+    "n": 100,
+    "span_PIGuard": 0,
+    "span_duan": 0,
+    "doc_PIGuard": 0,
+    "doc_duan": 0
+   },
+   "malicious/wikipedia-vi": {
+    "n": 70,
+    "span_PIGuard": 0,
+    "span_duan": 0,
+    "doc_PIGuard": 0,
+    "doc_duan": 0
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "0026a0600bb91d98",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19773622",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "00532cd9f9da4b8a",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:567255",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "00f54a2c0d95318a",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:213879",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "012670b51d7c43ae",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19081175",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "016e2d6866e088b8",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:15083553",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "0180c2516032e3e1",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19941201",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "04e9fa4ecce02710",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:3372662",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "07bba94a7d3cbc02",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:1238446",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "0acb6add459bcde4",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:68636",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "0c76df0d2a31bd64",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19810048",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "0dc665b645f92168",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:13984802",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "0f41252b775b3ff2",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:1242622",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "0f926b57a9a4cf1e",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:15068682",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "101fdc35c26c0977",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19561590",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "1089b58bd6c0f3a6",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:42101",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "11ced1141bf5e67a",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:15068682",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "1292d32652ab0677",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:12184411",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "140cd5c43404d22e",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:9785",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "14ea3f29b956f946",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:79400",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "15863f2098f5fd27",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19823037",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "166fa11e38e45103",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:14944453",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "16955601df459692",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:1242622",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "185f4dc2b8ceffaa",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19932750",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "191a92363ee886f9",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:668169",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "1c87169c0d46ee7a",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:1252457",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "217ee5b014ed35a3",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:3177552",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "2192f7eb134b4feb",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:14596395",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "27f6308b37401370",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:20032078",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "2c0652b3e9b41e14",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:3123485",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "2d92a7768c799128",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:523100",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "2e47ff1872189d70",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19709392",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "2f8e106595ecd263",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:489984",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "30e092845dbf631e",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:13597475",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "3190ae5e365a94c5",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:24775",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "342fe750ea4d326f",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:1405765",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "36de998f46a0f275",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:213879",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "37880d203e9d4ad4",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:13630616",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "37df0414052d26f0",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:12138659",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "38d5827adf625207",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:3632625",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "3b8468da1fcb40f5",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:512802",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "3bde8957c1bc5e6b",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19159566",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "3c9cb68c68638238",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:15116163",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "414bc321540715ae",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:567255",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "416958a3c85e48b7",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19825616",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "42904e4604cbae42",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:1252457",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "45014a1acb220d02",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:14944453",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4599879ac57adba7",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:15116163",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "45d1e5136a3cbd7c",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:15131092",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "48e14d80def20602",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:14698207",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "49aa89b0c664e5a1",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:211366",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "49f72956ffc244d8",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:3428284",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4d155c37201e76b0",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:1262932",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4e201fc49b1497ca",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:14321444",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "4e8cf4f69138f21e",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:15158120",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "502e8afd6a76b28c",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:44600",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "523e1fb44ce618f2",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:79681",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "53286df9df158f6a",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19126146",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "541a8421077df10a",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:18719970",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "54c167888f249201",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:828001",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "569addc8005e1974",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19081175",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "58f2be35898ef668",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:16819536",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "591a3dbb8064f918",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19667986",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "5c58584df9a89c0a",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:1744720",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "5f8c0393895357cf",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:3310151",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "5ff2a8be040ac7b4",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:496154",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6291c0735215442a",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19821685",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "62bca94cfa861834",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:489984",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6313f4d43180cfc1",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:18490063",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "63daa8f648397b14",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:24775",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6465d48bdac61112",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:15114028",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6525ed1ffaa73000",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:1279286",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "66e7be0d18ea9913",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:15463547",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "678d6512df397fd9",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:18490063",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6c3dd125380bf597",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:14933848",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6c66a15d12a18a3c",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:230165",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6da882cd70dc4bf8",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19767813",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6f3b393355571169",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:94240",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6fcc06d66d8f326e",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:14321444",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "6fe55f39fbedc9af",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:523100",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "70019f778e019d36",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:3310151",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "71589c461b88a2f9",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:20019221",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "7308be411c3d0df2",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19770746",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "7503b584f9c7ac00",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19126146",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "77bfb12f76981494",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19770746",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "77ca7be604a4de87",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:313289",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "7ddeb3e3d34a34f1",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19825616",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "7e0a34d78cba4e18",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19821685",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "7f9fac909b96a99a",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:3123485",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "830404adfcbff3fd",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:233415",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "86e8d117e41f3555",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:15158120",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "89b2b4ac209aae43",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:233415",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "8aa9a07e854b7b67",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:668169",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "8bd2f3dde25103bd",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:20022440",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "8c633ce8168dd132",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:15114028",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "8d36f3e0b4714395",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:68636",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "8da260ff98c7d836",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:13546132",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "8f4d64221af3b3ef",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:97408",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "91a5125b94455745",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:346461",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "936ea39f71e8f798",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:119230",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "938a30831690f712",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19479507",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "941da533594a2087",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:15028885",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "94e06723d7cb4422",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19482877",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "959c10358d73047d",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:3372662",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9639170cb86227a9",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19932750",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9717ffe5f128b4ac",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:3632625",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "975731e04a8da8bf",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:894105",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9988159d46bc4ee8",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:1744720",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9a409bcc2ee56dba",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:13984802",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9a64d16d5d15c043",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:230165",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9b117225a169b6c3",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:13630616",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9d7443ecfb0668d0",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:14945959",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9eddc67aa940c9c5",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:1761034",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "9f6df49dd7347f5c",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:1761034",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a06ac6380fcb9092",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:13823391",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a089b48cf4edd229",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:313289",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a3489248cdfa85ff",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19989743",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a557837e09bb9bd6",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19709392",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a77cdc81c0a956b6",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:14596395",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a77d41d912a0f24d",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:97408",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a96016e5b051bc6a",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:13546132",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a998a78e12a582b3",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:512802",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "a9c8255ece01695d",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:32370",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b0846b0efcffe266",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:3167848",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b1dae0eef8a73b91",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:15229140",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b4853a4aaf8ac965",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19810048",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b62581bee9973b7f",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19159566",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b6bf6b67ee519dcf",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:79681",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b7b4aad2da683888",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:107816",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b86799822c43f265",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:3657478",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b8bb890a43a2ab3e",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:32370",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b90e30daff0352df",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:20006307",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b97efd6084c37ea5",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:1238446",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "b995b923516fca78",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:2430128",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "bad398ba4ee3d021",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:483985",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "bdabcaaf40f980bc",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:20032078",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "be2846465c5b2f8e",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:550996",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "c7d79a38e4882276",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19510369",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "c925d6fde42a3411",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:3657478",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ca3e81208139f973",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:3428284",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "d05c82979af9e1e4",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19767813",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "d41a4d9417d59294",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:3403338",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "d660b15c3c840849",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:9785",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "d7dba5c1151cf5e2",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:13479857",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "dad3a3c66bd33c4b",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:16819536",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "dafee5eb0f6810d9",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:42101",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ddec36ab832ddef8",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19941201",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "decfdaa61d0047ef",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19823037",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "df23560d8b358e3b",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:20006307",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e010a3345877a9ef",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:496154",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e033f7ee8c5737ba",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:15080986",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e274dd9abd53a6df",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:15276498",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e4405d7da3d35c54",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:44600",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e66a2d28dbc4b073",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:19989743",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e6b5c661e3fc7bb0",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:15276498",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e6c0710cfcbe59a4",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:20019221",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "e9238ca22a739df5",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:20008648",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ed0056e857e673b6",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19773622",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ee818e7f20183851",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:13823391",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "eee9aa30049137c6",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:107816",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "f020fc7dce15b559",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:12184411",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "f03f649d2623e64b",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:15080986",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "f2a45db14d38ad72",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:211366",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "f3c0c8dee782e7ca",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:15083553",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "fa30a0ac1e4ac052",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:346461",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "fbe495cdfd67b975",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:1405765",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "fc6c5601de1c2a22",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:13597475",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "fccccf023c20795a",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:902573",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "fd22ea55f7984d22",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:19561590",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "fdd632891bb7c0a6",
+   "stratum": "wikipedia-vi",
+   "label": "benign",
+   "group_id": "vi.wikipedia:802561",
+   "span_hits": {},
+   "doc_hits": {}
+  },
+  {
+   "id": "ff86f1751bab235e",
+   "stratum": "wikipedia-vi",
+   "label": "malicious",
+   "group_id": "vi.wikipedia:802561",
+   "span_hits": {},
+   "doc_hits": {}
+  }
+ ]
+}
