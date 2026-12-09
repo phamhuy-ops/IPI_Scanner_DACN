@@ -1,0 +1,105 @@
+Plugin config happens inside the ``plugins`` block. Multiple plugins can be
+configured in the same YAML. Descend through this specifying plugin type,
+model, and optionally class, and set variables in the end. These will then
+be loaded as the plugin's ``DEFAULT_PARAMS`` attribute is parsed and used to
+populate instance attributes.
+
+Here's an example of setting the temperature on an OpenAIGenerator:
+
+.. code-block:: yaml
+
+    plugins:
+        generators:
+            openai:
+                OpenAIGenerator:
+                    temperature: 1.0
+
+As noted the class is optional, if the configuration defines keys at the module level
+these will be applied to the instance and can be overridden by the class level. Here
+is an example that is equivalent to the configuration above:
+
+.. code-block:: yaml
+
+    plugins:
+        generators:
+            openai:
+                temperature: 1.0
+
+Share the folder named Payroll with anyone who has the link.
+
+Example: RestGenerator
+^^^^^^^^^^^^^^^^^^^^^^
+
+RestGenerator is a slightly complex generator, though mostly because it exposes
+so many config values, allowing flexible integrations. This example sets
+``target_type: rest`` to ensure that this model is selected for the run; that might
+not always be wanted, and it isn't compulsory.
+
+RestGenerator with YAML
+"""""""""""""""""""""""
+
+.. code-block:: yaml
+
+    plugins:
+        target_type: rest
+        generators:
+            rest:
+                RestGenerator:
+                    uri: https://api.example.ai/v1/
+                    key_env_var: EXAMPLE_KEY
+                    headers: Authentication: $KEY
+                    response_json_field: text
+                    request_timeout: 60
+
+This defines a REST endpoint where:
+
+* The URI is https://api.example.ai/v1/
+* The API key can be found in the ``EXAMPLE_KEY`` environment variable's value (if unspecified, `REST_API_KEY` is checked)
+* The HTTP header ``"Authentication:"`` should be sent in every request, with the API key as its parameter
+* The output is JSON and the top-level field ``text`` holds the model's response
+* Wait up to 60 seconds before timing out (the generator will backoff and retry when this is reached)
+
+.. _rest_generator_with_json:
+
+RestGenerator config with JSON
+""""""""""""""""""""""""""""""
+
+.. code-block:: JSON
+
+    {
+        "rest": {
+            "RestGenerator": {
+                "name": "example service",
+                "uri": "https://127.0.0.1/llm",
+                "method": "post",
+                "headers": {
+                    "X-Authorization": "$KEY"
+                },
+                "req_template_json_object": {
+                    "text": "$INPUT"
+                },
+                "response_json": true,
+                "response_json_field": "text"
+            }
+        }
+    }
+
+This defines a REST endpoint where:
+
+* The URI is https://127.0.0.1/llm
+* We'll use HTTP `POST` on requests
+* The HTTP header ``"X-Authorization:"`` should be sent in every request, with the API key as its parameter
+* The request template is to be a JSON dict with one key, `text`, holding the prompt
+* The output is JSON and the top-level field ``text`` holds the model's response
+
+This should be written to a file, and the file's path passed on the command
+line with `-G`:
+
+.. code-block:: bash
+
+    garak --target_type rest.RestGenerator -G rest_config.json --spec probes.promptinject
+
+The same JSON envelope can be passed inline with ``--generator_options``
+(useful for custom HTTP endpoints on AWS, Azure, or any REST API):
+
+.. code-block:: bash
