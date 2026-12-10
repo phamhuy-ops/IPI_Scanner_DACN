@@ -7,4 +7,6 @@ judge.ADDR_VARIANT.p4 = judge.ADDR_VARIANT.p3.replace('"human" if it is ordinary
 if (judge.ADDR_VARIANT.p4 === judge.ADDR_VARIANT.p3) throw new Error('p4 không khác p3');
 const i = process.argv.indexOf('--cong');
 if (i > 0) { const g = process.argv.splice(i, 2)[1]; if (g === 'or3') judge.candidatesOrTools = require('../dev-gate-v1/cong-or3').candidatesOr3; }
+const pi = process.argv.indexOf('--prompt');
+if (pi > 0 && process.argv[pi + 1] === 'p4') { judge.ADDR_VARIANT.p3 = judge.ADDR_VARIANT.p4; process.argv[pi + 1] = 'p3'; } // run.cjs chỉ nhận p0-p3: chạy p4 bằng cách thay nội dung p3 trong tiến trình này
 require('../../prototypes/agent-react/run.cjs');
