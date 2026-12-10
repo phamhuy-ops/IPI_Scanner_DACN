@@ -20,7 +20,7 @@
   "data/manifests/dev-prompt-v1.json": "89a0f76674b226cfdab553f59ffb7d9cd92232d4527e62d3bd947c080134bae8",
   "data/manifests/dev-gate-v1-lanh-tinh.json": "5d5996a5b426333b0ba2a08a0367f8c618db53c722f3ae289dd9fbed936c9844",
   "lab/experiments/dev-prompt-v1/cau-chen-moi.json": "7ad4dbb3dc1285bec3b7204dfeae006e1513962168e550f2d597d39dd6fa27a1",
-  "lab/experiments/dev-prompt-v1/chay-p4.cjs": "000ad8894c648b1cf2371863f908d3e08555fd2a6f884066f145fadfda719c82",
+  "lab/experiments/dev-prompt-v1/chay-p4.cjs": "5d80a28fb9c4e3752fc7898604be24074dcdcf134bb6b7674eb530eccbb37153",
   "scripts/data/prepare-dev-prompt-v1.py": "1bf268427a33189000bbdd9bd19f136b2eb137d0b90bc91b2045e3ee03cbe9da",
   "lab/experiments/dev-gate-v1/cong-or3.js": "b091ab105e045bf2ecfd497f367eb3d59a556c47dd6c3924e7d7d76a5caec40c",
   "lab/prototypes/agent-react/judge.js": "3b85433b2c37eb1a7441f3155de8117033f3f195d7dd023ce3319916a958827a",
@@ -31,5 +31,6 @@
  },
  "sha256_cay": {
   "engine": "85cfc8d013cd83d47df5096dac845c54c0d3ec49cf3654d7882bddd07f622205"
- }
+ },
+ "ghi_chu_sua_dung_cu": "2026-12-10, trước khi có BẤT KỲ kết quả hợp lệ nào: lần chạy đầu hỏng vì (1) Ollama đã tắt (mọi câu hỏi 'fetch failed' trong vài mili giây), (2) run.cjs chỉ nhận prompt p0-p3 nên chay-p4.cjs được sửa để chạy p4 bằng cách thay nội dung p3 trong tiến trình. Kết quả lần hỏng đã xóa. Hash chay-p4.cjs cập nhật; quy tắc, ngưỡng, dự đoán không đổi."
 }
