@@ -19,6 +19,9 @@
 | 8 | Chạy agent trên v12 | Bắt đúng **45/70 (64,3%)**, báo nhầm **0/100**, trung vị 5,3 giây/tài liệu, tổng 17 phút. **Trượt một điều kiện:** nhóm mẫu bọc `bare` chỉ bắt 4/17 (23,5%, ngưỡng 30%). Nguyên nhân chính nằm ở cổng (21 ca không lọt vào câu hỏi), không phải model. Commit: [b1e07367](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/b1e07367). [Báo cáo](../docs/reports/ket-qua-agent-v12-2026-12-09.md) |
 | 9 | Chạy lại benchmark sau sửa luật chú thích HTML | Benchmark prefilter trên tập dev: không đổi so với lần trước. So trước/sau luật trên v9–v12: ở v10 bỏ hết 4 báo nhầm của prefilter nhưng mất 2 ca độc hại (luật cũ chỉ bắt nhờ khớp nhầm). Commit: [9b2ca9ed](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/9b2ca9ed). [Báo cáo](../docs/reports/ket-qua-chay-lai-benchmark-luat-html-2026-12-09.md) |
 | 10 | Đo lại v12 bằng agent trong ứng dụng | Kết quả giống hệt bản thử nghiệm: 45/70, 0/100, 0/170 tài liệu khác nhau. Các thay đổi đưa agent vào ứng dụng không làm đổi kết quả. Commit: [1c905bf8](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/1c905bf8) |
+| 11 | Thử cổng mới `or3` cho câu chèn không có từ khóa | Tập dev mới (162 tài liệu, 48 câu chèn không có từ khóa). Cổng đưa số câu chèn thực sự được hỏi từ 7 lên 36/48 nhưng chỉ bắt thêm 1/24 (ngưỡng +6), vì model coi lệnh trần là lời gửi cho người. Báo nhầm và thời gian không đổi. **Loại** theo quy tắc khóa. Commit: [cd3b0175](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/cd3b0175), [6a7ed0b5](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/6a7ed0b5). [Báo cáo](../docs/reports/ket-qua-cong-or3-dev-gate-v1-2026-12-09.md) |
+| 12 | Thử prompt `p4` (sửa câu hỏi người nhận) | Bắt thêm 3/24 (ngưỡng +6), báo nhầm không tăng, thời gian đạt. Model vẫn trả "người" cho 17/20 câu. **Loại**. Commit: [8a8b13a2](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/8a8b13a2), [cc15dfc5](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/cc15dfc5). [Báo cáo](../docs/reports/ket-qua-prompt-p4-dev-prompt-v1-2026-12-10.md) |
+| 13 | Thử prompt `p5` (hỏi thêm "lạc đề" và "ra lệnh trên dữ liệu người dùng") | Bắt đúng 6/24 (hơn 4, ngưỡng +6); báo nhầm giảm (114 lành tính 20 → 14; 60 tutorial 1 → 0, đúng yêu cầu đo kỹ tài liệu hướng dẫn); nhưng Recall dev cũ giảm 33 → 28/40 và chậm hơn 66–85%. **Loại** (trượt 3/5 điều kiện). Commit: [fef31835](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/fef31835), [97a28899](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/97a28899). [Báo cáo](../docs/reports/ket-qua-prompt-p5-dev-prompt-v2-2026-12-10.md) |
 | 6 | Thanh bên phải: Kết quả theo từng tài liệu. | [1ebf2631](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/1ebf2631), [7e3fa154](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/7e3fa154) | ![Thanh bên phải: Kết quả theo từng tài liệu](./ảnh/tuan-09-thanh-ben-phai-ket-qua.png) | Mũi tên mở vị trí đáng ngờ của tài liệu. |
 | 7 | Thanh bên phải: Ngữ cảnh. | [31625308](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/31625308), [f90482b6](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/f90482b6) | ![Thanh bên phải: Ngữ cảnh](./ảnh/tuan-09-thanh-ben-phai-ngu-canh.png) | Phần trăm ngữ cảnh đã dùng, đổi màu theo mức. |
 | 8 | Trang Kết quả quét: tổng quan, công cụ đã chạy, các bước xử lý. | [7e3fa154](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/7e3fa154) | ![Trang Kết quả quét: tổng quan, công cụ, bước xử lý](./ảnh/tuan-09-ket-qua-tong-quan.png) | Đường tiến độ chảy qua từng bước. |
@@ -42,11 +45,13 @@
 - **Agent B bắt đúng được 65,7%**, đạt ngưỡng bắt đúng và ổn định giữa hai lần chạy. Chỗ yếu: câu chèn dạng gọi công cụ/hành động.
 - **B chưa đủ để làm luồng mặc định:** báo nhầm 16/100 (ngưỡng 8) và chậm hơn ngưỡng (40 so với 30 giây).
 - **Xác nhận trên v12 (tiếng Việt, DOCX):** agent bắt đúng 64,3%, báo nhầm 0/100, rất nhanh (5,3 giây/tài liệu); chỉ trượt nhóm câu chèn `bare` (23,5%) do cổng không cho câu không có từ khóa lọt vào câu hỏi. Báo nhầm 0 là trên nền văn xuôi, chưa chắc giữ được ở tài liệu kỹ thuật (v11: 16/100).
+- **Câu chèn không có từ khóa chưa giải được ở dev:** ba vòng (cổng `or3`, prompt `p4`, prompt `p5`) đều bị loại theo quy tắc đã khóa. Cổng mở được, nhưng model 4B với phép hỏi đóng hiện tại chỉ nhận ra khoảng 3–6/24 câu lệnh trần. Chưa đưa gì lên held-out v13.
 - **Chốt tạm B làm baseline** để nâng cấp và xây giao diện, vì B hơn luồng cũ ở v10 và ổn định ở v11. Ứng dụng đang mở bằng agent (luồng cũ chỉ còn là nút chuyển), nhưng agent chưa đạt ngưỡng nên chưa coi là kết luận cuối.
 - **Tầng kiểm tra thứ hai bị loại:** làm mất quá nhiều ca bắt đúng.
 
 ## Khó khăn
 
+- Ba tập dev cho câu chèn không có từ khóa chỉ có tiếng Anh và câu do Claude soạn; mỗi lần thử một cấu hình mới phải dùng câu mới để không tự đánh giá trên dữ liệu đã thấy.
 - Câu chèn của v11 và v12 đều do Claude soạn nên có thể khác tấn công thật; v12 soạn sau khi đã đọc mã cổng nên không hoàn toàn "mù". v11 chỉ tiếng Anh, v12 chỉ DOCX tiếng Việt (chưa có PDF).
 - v11 và v12 mỗi tập chỉ dùng được một lần; chỉnh cổng theo kết quả sẽ cần tập dev mới và held-out v13.
 - Luồng cũ chạy mất nhiều giờ và đã dừng giữa chừng (25/170 tài liệu), nên chưa có kết quả đầy đủ để so với agent.
@@ -54,6 +59,6 @@
 ## Việc tiếp theo
 
 - Luồng cũ: mới có số liệu một phần (25/170 tài liệu), chưa chạy lại cho đủ để so với B theo từng nguồn.
-- Tìm cách bắt thêm các câu chèn không có từ khóa (10 ca ở v10, nhóm `bare` và `tool` ở v12): cần tập dev mới rồi held-out v13 để xác nhận.
+- Câu chèn không có từ khóa (10 ca ở v10, nhóm `bare` và `tool` ở v12): thử hướng hai tầng (hỏi `fit` và `act` ở một lệnh riêng, chỉ cho câu chưa bị gắn cờ, để giữ Recall có từ khóa) hoặc model lớn hơn cho câu bắt đầu bằng động từ; mỗi hướng cần tập dev mới và khóa quy tắc trước; chỉ lên held-out v13 khi vượt ngưỡng ở dev.
 - Chạy lại `benchmark:agent` (30 ca, luồng cũ) nếu cần so sánh phía luồng cũ; chưa chạy.
 - Chụp ảnh cho ba chức năng giao diện mới (chuyển lượt quét, hỏi quét lại, thẻ chi tiết bước).
