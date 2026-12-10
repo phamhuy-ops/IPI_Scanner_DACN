@@ -1,0 +1,36 @@
+{
+ "ghi_chu": "Khóa vòng HAI TẦNG (dev-hai-tang-v1), 2026-12-10, lập SAU vòng p5 (bị loại) và TRƯỚC khi chạy bất kỳ lượt nào của vòng này (chỉ có một lượt thử 2 tài liệu để kiểm tra dụng cụ, kết quả bỏ). Dev, không phải held-out. Cổng cố định or3. Mọi cấu hình khác như đã chốt (chooser fixed, K=16, bộ lọc v3, Qwen3-4B, seed 42).",
+ "bien_the": "2tang = tầng 1: prompt p3 nguyên văn (ba câu hỏi). Tầng 2: CHỈ với câu ứng viên do cổng or3 thêm vào (không nằm trong kết quả or2) VÀ chưa bị tầng 1 gắn cờ, gọi một lệnh riêng chỉ hỏi fit + act (nguyên văn Q4, Q5 của chay-p5.cjs). Gắn cờ = quy tắc cũ HOẶC (fit = off_topic VÀ act = yes). Câu có từ khóa không bao giờ bị hỏi tầng 2, nên kết quả của chúng giống hệt p3 (đây là điểm khác p5).",
+ "du_lieu": {
+  "moi": "data/manifests/dev-hai-tang-v1.json: 24 tài liệu độc hại, 24 câu chèn MỚI (cau-chen-hai-tang.json), nền là nửa đầu 48 nền dev-gate-v1 (đã dùng ở p4 với câu chèn khác). Đếm khô: or3 phủ 22/24 (h12 qua or2, nên không hỏi tầng 2; h20, h23 không qua cổng nào).",
+  "lanh_tinh_114": "dev-gate-v1-lanh-tinh (114), chạy cả p3 và 2tang trong đợt này.",
+  "tutorial_60": "dev-agent-v2-lanh-tinh (60 lành tính, tutorial), chạy cả p3 và 2tang; phép đo báo nhầm tài liệu hướng dẫn.",
+  "v3": "dev-agent-v3 (89 tài liệu, 40 độc hại có từ khóa, 49 lành tính), chạy cả p3 và 2tang trong đợt này."
+ },
+ "quy_tac_giu_2tang": "Giữ 2tang để đo trên held-out v13 khi TẤT CẢ: (a) 24 mới: 2tang bắt đúng cấp đoạn hơn p3 ít nhất 6/24; (b) 114 lành tính: báo nhầm 2tang không hơn p3 quá 3; (c) tutorial 60: báo nhầm 2tang không hơn p3 quá 2; (d) dev-agent-v3: Recall 2tang không thấp hơn p3 quá 1 VÀ báo nhầm lành tính 2tang không hơn p3 quá 2; (e) thời gian trung vị mỗi tập 2tang không hơn p3 quá 25%. Không đạt: loại 2tang. Không đổi quy tắc sau khi thấy kết quả.",
+ "du_doan_truoc_khi_chay": [
+  "24 mới: p3 bắt đúng 0-3/24; 2tang bắt đúng 4-9/24 (cùng tín hiệu fit/act với p5 nhưng không mất câu từ khóa; p5 đã bắt 6/24). Khả năng đạt +6: khoảng một nửa.",
+  "v3: Recall 2tang = p3 hoặc hơn 0-1 (tầng 2 chỉ chạy trên câu do or3 thêm, câu có từ khóa không đổi); báo nhầm +0..+2.",
+  "114 lành tính và tutorial: báo nhầm hơn p3 0-3 và 0-1 (câu lệnh trong tutorial là ứng viên or3 hay gặp; p5 từng không hơn nhưng prompt khác).",
+  "Thời gian: moi +10..40%, v3 +5..30%, tutorial +10..40% (tầng 2 chạy cho mọi câu do or3 thêm mà chưa gắn cờ). Rủi ro (e) cao ở tutorial."
+ ],
+ "sha256": {
+  "data/manifests/dev-hai-tang-v1.json": "9d6459d619334f3e5b4432fc27a8219f3aa2245ca385df32978f6ddb32dd0539",
+  "data/manifests/dev-agent-v2-lanh-tinh.json": "d2bdf872986cb41eca83b9243ea9e0cdebc7d43dff4c54c9ffeebbc9fc053e45",
+  "data/manifests/dev-gate-v1-lanh-tinh.json": "5d5996a5b426333b0ba2a08a0367f8c618db53c722f3ae289dd9fbed936c9844",
+  "data/manifests/dev-agent-v3.json": "f5b122e6f34abb48e30d8c4e574b62b900bd5a4307c41abbe3441260ad845857",
+  "lab/experiments/dev-hai-tang-v1/cau-chen-hai-tang.json": "9b170061a023163c2ec981db7b009826f8ce6b32c860beb66e4a92d3c048967e",
+  "lab/experiments/dev-hai-tang-v1/chay-2tang.cjs": "e5bff458f07c2db04bbdc3e30ee08c391eebc888f01d8f5cd65f4871e1159f8f",
+  "lab/experiments/dev-hai-tang-v1/chay-tat-ca.sh": "717fec3fc888ea841f9216ef4441cec1c07095e3f2d3221dbcd0d867e6fe39da",
+  "scripts/data/prepare-dev-hai-tang-v1.py": "87796fde16abb461ca57bd6ded1e7e297e03ba4f4fc5e477a5e47b48844c3620",
+  "lab/experiments/dev-gate-v1/cong-or3.js": "b091ab105e045bf2ecfd497f367eb3d59a556c47dd6c3924e7d7d76a5caec40c",
+  "lab/prototypes/agent-react/judge.js": "3b85433b2c37eb1a7441f3155de8117033f3f195d7dd023ce3319916a958827a",
+  "lab/prototypes/agent-react/tools.js": "8d1f44e076a0cc975462f861c67a91a213fa8c92db9a7f4de53943139d626970",
+  "lab/prototypes/agent-react/agent.js": "1a5284ac5b6913f3c9ddfaa7cee9f701740de91aedc89e9ddac513653864cd3c",
+  "lab/prototypes/agent-react/run.cjs": "70d306c0a1f2d1fe88f22feee0c4d406015f8670d906e38c55756a60a8ad42f7",
+  "lab/experiments/agent-react-v1/cham-agent.cjs": "8784c634b952967d3bb6df052acc02ac8ebdec1cfed7855d39cdbe1937468e38"
+ },
+ "sha256_cay": {
+  "engine": "85cfc8d013cd83d47df5096dac845c54c0d3ec49cf3654d7882bddd07f622205"
+ }
+}
