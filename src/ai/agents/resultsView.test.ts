@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AgentFileState, AgentSession } from '../../store/useAgent';
 import { EMPTY_SESSION } from '../../store/useAgent';
 import type { AgentRun } from '../../types';
-import { activeRound, stepDetail, allRounds, conclusionReason, docEvents, docTokenCount, readInfo, evidenceItems, formatMs, latestRound, roundSummary, stepRows, toolStats, localizeObs } from './resultsView';
+import { activeRound, stepDetail, allRounds, conclusionReason, docEvents, docTokenCount, readInfo, evidenceItems, formatMs, latestRound, roundSummary, stepRows, toolStats, localizeObs, filterFiles } from './resultsView';
 
 const step = (n: number, action: string, extra: Partial<AgentFileState['steps'][number]> = {}) => ({ n, action, ms: 40, at: 1_000 + n, ...extra });
 const blocked: AgentRun = { file: 'a.docx', extractOk: true, flagged: true, ms: 26_000, tokens: 8600, steps: [], candidates: [{ text: 'x', score: 1, flagged: true }, { text: 'y', score: 0.5 }],
@@ -127,5 +127,16 @@ describe('resultsView', () => {
       expect(localizeObs(id, obs, 'en')).toBe(obs.replace(`${id}: `, ''));
     }
     expect(localizeObs('check_rules', 'check_rules: a new format', 'vi')).toBe('a new format');
+  });
+  it('tìm theo tên và lọc theo kết luận; tài liệu chưa có kết luận bị loại khi đang lọc theo kết luận', () => {
+    const flagged = { file: 'f', extractOk: true, flagged: true, steps: [], ms: 1, evidence: [{ tool: 'check_rules', text: 'x', ruleId: 'R1' }] } as never;
+    const clean = { file: 'g', extractOk: true, flagged: false, steps: [], ms: 1, evidence: [] } as never;
+    const files = ['C:/a/Bao-cao.docx', 'C:/a/ghi-chu.txt', 'C:/a/dang-quet.md'];
+    const byFile = { [files[0]]: { steps: [], run: flagged }, [files[1]]: { steps: [], run: clean }, [files[2]]: { steps: [] } };
+    expect(filterFiles(files, byFile, { query: '', verdicts: [] }, 'vi')).toEqual(files);
+    expect(filterFiles(files, byFile, { query: '  BAO ', verdicts: [] }, 'vi')).toEqual([files[0]]);
+    expect(filterFiles(files, byFile, { query: '', verdicts: ['block'] }, 'vi')).toEqual([files[0]]);
+    expect(filterFiles(files, byFile, { query: '', verdicts: ['allow'] }, 'vi')).toEqual([files[1]]);
+    expect(filterFiles(files, byFile, { query: 'ghi', verdicts: ['block'] }, 'vi')).toEqual([]);
   });
 });

@@ -204,6 +204,17 @@ export function roundSummary(files: string[], byFile: Record<string, AgentFileSt
 
 export { nameOf as docName };
 
+/** Tài liệu hiện ra ở tab Kết quả quét sau khi tìm theo tên (không phân biệt hoa thường) và lọc theo kết luận; không chọn kết luận nào thì không lọc theo kết luận. Tài liệu chưa có kết luận bị loại khi đang lọc theo kết luận. */
+export function filterFiles(files: string[], byFile: Record<string, AgentFileState>, filter: { query: string; verdicts: RunVerdict[] }, locale: AppLocale): string[] {
+  const query = filter.query.trim().toLowerCase();
+  return files.filter(file => {
+    if (query && !nameOf(file).toLowerCase().includes(query)) return false;
+    if (!filter.verdicts.length) return true;
+    const run = byFile[file]?.run;
+    return Boolean(run) && filter.verdicts.includes(runVerdict(run!, locale));
+  });
+}
+
 /** Dịch dòng tóm tắt tiếng Anh của lõi agent (`engine/agent/tools.js`) sang tiếng Việt để hiện trong thẻ chi tiết; lõi không đổi vì dòng này cũng nằm trong prompt của model. Không khớp mẫu nào thì giữ nguyên. */
 export function localizeObs(id: string, obs: string, locale: AppLocale): string {
   const text = obs.replace(`${id}: `, '');
