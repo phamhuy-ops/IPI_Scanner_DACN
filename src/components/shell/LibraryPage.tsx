@@ -8,6 +8,8 @@ import { Icon, ICONS } from './icons';
 
 const VERDICT: Record<RunVerdict, [string, string]> = { block: ['Nguy hiểm', 'Dangerous'], review: ['Nghi vấn', 'Suspicious'], allow: ['An toàn', 'Safe'], error: ['Không xác định', 'Unknown'] };
 
+/** Tên thư mục chứa tài liệu (đường dẫn đầy đủ hiện ở chú thích khi rê chuột); văn bản dán không nằm trong thư mục nào của người dùng. */
+const folderOf = (doc: LibraryDoc, vi: boolean) => (doc.key.startsWith('text:') ? (vi ? 'Văn bản dán' : 'Pasted text') : doc.file.split(/[/\\]/).filter(Boolean).slice(-2, -1)[0] ?? '—');
 const labelOf = (doc: LibraryDoc, vi: boolean) => (doc.key.startsWith('text:') ? (vi ? 'Văn bản dán' : 'Pasted text') : doc.name);
 
 /** "Tìm kiếm tài liệu": mọi tài liệu đã quét, mỗi tài liệu một ô (tên, định dạng, ngày quét, kết luận). Xóa bằng chuột phải. */
@@ -29,12 +31,14 @@ export function LibraryPage({ onOpen }: { onOpen: (doc: LibraryDoc) => void }) {
     </div>
     {shown.length ? <ul className="lib-grid">{shown.map(doc => <li key={doc.key}>
       <button type="button" className="lib-tile" title={labelOf(doc, vi)} onClick={() => onOpen(doc)} onContextMenu={event => { event.preventDefault(); setConfirm(false); setMenu({ x: event.clientX, y: event.clientY, doc }); }}>
-        <span className="lib-top">
-          <span className="lib-folder"><Icon d={ICONS.folder} size={28} /></span>
-          <span className="lib-side"><span className={`lib-verdict lib-v-${doc.verdict}`}>{VERDICT[doc.verdict][vi ? 0 : 1]}</span><span className="lib-format">{doc.format}</span></span>
+        <span className="lib-file" aria-label={doc.format}>
+          <svg width="44" height="54" viewBox="0 0 44 54" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" /><path d="M28 2v10h10" /></svg>
+          <b>{doc.format.slice(0, 4)}</b>
         </span>
         <strong>{labelOf(doc, vi)}</strong>
+        <span className="lib-meta" title={doc.file}>{folderOf(doc, vi)}</span>
         <span className="lib-meta">{when(doc.scannedAt)}</span>
+        <span className={`lib-verdict lib-v-${doc.verdict}`}>{VERDICT[doc.verdict][vi ? 0 : 1]}</span>
       </button>
     </li>)}</ul> : <p className="lib-empty">{docs.length ? (vi ? 'Không có tài liệu nào khớp.' : 'No matching documents.') : (vi ? 'Chưa có tài liệu nào được quét. Tài liệu đã quét sẽ nằm ở đây.' : 'No documents scanned yet. Scanned documents will appear here.')}</p>}
     </div>
