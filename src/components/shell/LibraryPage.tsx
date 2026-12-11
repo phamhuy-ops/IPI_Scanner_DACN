@@ -21,7 +21,7 @@ const KINDS: Record<string, { color: string; glyph: string | { text: string } }>
 };
 function FileIcon({ format }: { format: string }) {
   const kind = KINDS[format.toUpperCase()] ?? { color: '#7c828c', glyph: '' };
-  return <svg className="lib-file" width="52" height="62" viewBox="0 0 44 54" fill="none" role="img" aria-label={format}>
+  return <svg className="lib-file" width="38" height="56" viewBox="4 2 34 50" fill="none" role="img" aria-label={format}>
     <path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill={kind.color} />
     <path d="M28 2v8a2 2 0 0 0 2 2h8z" fill="#fff" fillOpacity=".35" />
     {typeof kind.glyph === 'string' ? (kind.glyph && <path d={kind.glyph} stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />) : <text x="21" y="41" textAnchor="middle" fontSize="19" fontWeight="700" fill="#fff" fontFamily="inherit">{kind.glyph.text}</text>}
