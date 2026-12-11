@@ -44,14 +44,15 @@ export function ProjectList() {
           <input autoFocus maxLength={80} value={name} aria-label={vi ? 'Tên dự án' : 'Project name'} onFocus={event => event.currentTarget.select()} onChange={event => setName(event.target.value)}
             onBlur={() => save(project.id)} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); setEditing(null); } }} />
         </form> : <div className={`shell-project ${activeId === project.id ? 'is-focus' : ''}`}>
-          <button type="button" className="shell-project-open" disabled={busy} aria-current={activeId === project.id ? 'true' : undefined} title={vi ? 'Nhấp đúp để đổi tên' : 'Double-click to rename'}
+          <button type="button" className="shell-project-open" disabled={busy} aria-current={activeId === project.id ? 'true' : undefined}
             onContextMenu={event => { event.preventDefault(); setConfirmDelete(false); setMenu({ x: event.clientX, y: event.clientY, id: project.id }); }}
-            onClick={() => selectProject(project.id)} onDoubleClick={() => { if (!busy) { setName(project.name); setEditing(project.id); } }}>{project.pinned && <span className="pin" aria-label={vi ? 'Đã ghim' : 'Pinned'}><Icon d={ICONS.pin} size={13} /></span>}{project.name}</button>
+            onClick={() => selectProject(project.id)}>{project.pinned && <span className="pin" aria-label={vi ? 'Đã ghim' : 'Pinned'}><Icon d={ICONS.pin} size={13} /></span>}{project.name}</button>
         </div>}
       </li>)}
     </ul>}
     {menu && (() => { const target = projects.find(project => project.id === menu.id); return target ? <ContextMenu x={menu.x} y={menu.y} label={vi ? 'Tùy chọn dự án' : 'Project options'} onClose={closeMenu} items={[
       { id: 'pin', label: target.pinned ? (vi ? 'Bỏ ghim' : 'Unpin') : (vi ? 'Ghim' : 'Pin'), icon: <Icon d={ICONS.pin} size={15} />, onSelect: () => togglePin(target.id) },
+      { id: 'rename', label: vi ? 'Đổi tên' : 'Rename', icon: <Icon d={ICONS.edit} size={15} />, disabled: busy, onSelect: () => { setName(target.name); setEditing(target.id); } },
       { id: 'delete', label: confirmDelete ? (vi ? 'Bấm lại để xóa' : 'Click again to delete') : (vi ? 'Xóa dự án' : 'Delete project'), icon: <Icon d={ICONS.trash} size={15} />, danger: true, disabled: busy, keepOpen: !confirmDelete,
         onSelect: () => { if (confirmDelete) deleteProject(target.id); else setConfirmDelete(true); } }]} /> : null; })()}
     {storageError && <p role="alert" className="shell-notice">{vi ? 'Không lưu được dự án trên máy; dữ liệu chỉ giữ trong phiên này.' : 'Projects could not be saved; data is kept for this session only.'}</p>}
