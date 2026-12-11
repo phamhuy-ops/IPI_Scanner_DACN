@@ -4,7 +4,7 @@
 
 ## Danh sách tuần
 
-Mới nhất: [Tuần 08 — Dọn repo, so sánh baseline, agent ReAct và demo](./tuan-08.md) (kế hoạch). Tuần 07 hoàn tất rà nhãn v2, đánh giá A/B và tìm nguyên nhân kém với IPI mới.
+Mới nhất: [Tuần 09 — Chọn luồng xử lý chính của dự án](./tuan-09.md) (đang thực hiện). Tuần 08 đã làm cả 6 việc: dọn repo, so sánh baseline, agent ReAct, demo có kịch bản, giải thích v6 và đổi giao diện.
 
 | Tuần | Công việc đã thực hiện | Commit chính | Kết quả (ảnh) | Ghi chú |
 |:---:|---|---|---|---|
@@ -15,7 +15,8 @@ Mới nhất: [Tuần 08 — Dọn repo, so sánh baseline, agent ReAct và demo
 | [Tuần&nbsp;5](./tuan-05.md) | Cải thiện và đánh giá luồng quét trên tập dev. | Xem nhật ký tuần. | Có liên kết kết quả đo. | 09–15/11/2026. |
 | [Tuần&nbsp;6](./tuan-06.md) | Đánh giá A/B, sửa lỗi footnote DOCX và đo độ phủ chunk. | `f7fb6109` (mốc cấu hình A/B) | [Minh chứng trong báo cáo](./tuan-06.md#minh-chứng-tuần-06) | 16–22/11/2026. V2 chưa chạy A/B. |
 | [Tuần&nbsp;7](./tuan-07.md) | Rà nhãn v2, đánh giá A/B, truy nguyên lỗi citation và tìm nguyên nhân kém với IPI mới (sáu tập kiểm tra, thử cách hỏi đóng). | Chưa chốt commit cho các thử nghiệm lab; pull request #1. | [Số liệu và minh chứng](./tuan-07.md) | 23–29/11/2026. Giữ A làm mặc định, v2 chuyển thành dev. |
-| [Tuần&nbsp;8](./tuan-08.md) | Kế hoạch: dọn repo, so sánh baseline, agent ReAct, demo có kịch bản, chốt phiên bản. | Chưa có. | Chưa có. | 30/11–06/12/2026. Chưa bắt đầu. |
+| [Tuần&nbsp;8](./tuan-08.md) | Dọn repo, so sánh baseline (PIGuard, Qwen3-4B), agent ReAct nhỏ (held-out v10: Recall 59,7%, báo nhầm 5,5%), demo có kịch bản, giải thích lỗi v6, đổi giao diện kiểu chatbot. | Xem nhật ký tuần. | Có liên kết báo cáo trong nhật ký. | 30/11–06/12/2026. Đã làm cả 6 việc; K = 16 mới đo ở dev. |
+| [Tuần&nbsp;9](./tuan-09.md) | Giao diện Kora.i (quét thêm trong chat, nút dừng, thanh bên, menu chuột phải); dựng tập xác nhận v12 (tiếng Việt, DOCX) và đo agent; chạy lại benchmark sau sửa luật HTML; thử các cách bắt câu chèn không có từ khóa (`or3`, `p4`, `p5` bị loại; phép hỏi hai tầng vượt ngưỡng ở dev). | Xem nhật ký tuần. | Có ảnh giao diện và liên kết báo cáo. | 07–13/12/2026. Đang thực hiện; agent chưa đạt ngưỡng ở v11 và v12; hai tầng mới đo ở dev, chưa có held-out. |
 
 > Tuần 3 được cập nhật đến 01/11/2026. Công việc còn đang thử nghiệm và phần chưa kiểm chứng được ghi riêng, không tính thành đã hoàn thành.
 
