@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { RunVerdict } from '../../ai/agents/agentView';
 import { useLibrary, type LibraryDoc } from '../../store/useLibrary';
+import { NO_FILTER, filterDocs, type LibraryFilter, type SortKey, type TimeRange } from '../../store/libraryFilter';
 import { useAgent } from '../../store/useAgent';
 import { useStore } from '../../store/useStore';
 import { ContextMenu } from './ContextMenu';
@@ -36,11 +37,22 @@ const labelOf = (doc: LibraryDoc, vi: boolean) => (doc.key.startsWith('text:') ?
 export function LibraryPage({ onOpen }: { onOpen: (doc: LibraryDoc) => void }) {
   const vi = useStore(state => state.locale) === 'vi';
   const docs = useLibrary(state => state.docs);
-  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<LibraryFilter>(NO_FILTER);
+  const { query } = filter;
+  const setQuery = (value: string) => setFilter(current => ({ ...current, query: value }));
+  const toggle = <K extends 'verdicts' | 'formats'>(key: K, value: LibraryFilter[K][number]) => setFilter(current => {
+    const list = current[key] as string[];
+    return { ...current, [key]: list.includes(value) ? list.filter(item => item !== value) : [...list, value] };
+  });
   const [menu, setMenu] = useState<{ x: number; y: number; doc: LibraryDoc } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const closeMenu = () => { setMenu(null); setConfirm(false); };
-  const shown = useMemo(() => { const q = query.trim().toLowerCase(); return [...docs].sort((a, b) => b.scannedAt - a.scannedAt).filter(doc => !q || labelOf(doc, vi).toLowerCase().includes(q)); }, [docs, query, vi]);
+  const shown = useMemo(() => filterDocs(docs, filter, Date.now(), doc => labelOf(doc, vi)), [docs, filter, vi]);
+  const formats = useMemo(() => [...docs.reduce((map, doc) => map.set(doc.format, (map.get(doc.format) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), [docs]);
+  const filtering = filter.verdicts.length > 0 || filter.formats.length > 0 || filter.range !== 'all' || filter.sort !== 'newest';
+  const ranges: Array<[TimeRange, string, string]> = [['all', 'Tất cả', 'All'], ['today', 'Hôm nay', 'Today'], ['7d', '7 ngày qua', 'Last 7 days'], ['30d', '30 ngày qua', 'Last 30 days']];
+  const sorts: Array<[SortKey, string, string]> = [['newest', 'Mới nhất', 'Newest'], ['oldest', 'Cũ nhất', 'Oldest'], ['name', 'Tên A–Z', 'Name A–Z']];
+  const chip = (on: boolean, onClick: () => void, text: string, count?: number) => <button key={text} type="button" className={`lib-chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={onClick}>{text}{count !== undefined && <b>{count}</b>}</button>;
   const when = (time: number) => new Date(time).toLocaleString(vi ? 'vi-VN' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
   const remove = (doc: LibraryDoc) => { useLibrary.getState().remove(doc.key); useAgent.getState().forgetStamp(doc.key); closeMenu(); };
   return <section className="lib" aria-label={vi ? 'Tìm kiếm tài liệu' : 'Search documents'}>
@@ -63,6 +75,15 @@ export function LibraryPage({ onOpen }: { onOpen: (doc: LibraryDoc) => void }) {
     </div>
     <aside className="lib-filter" aria-label={vi ? 'Lọc tài liệu' : 'Filter documents'}>
       <h3>{vi ? 'Lọc kết quả' : 'Filter results'}</h3>
+      <h4>{vi ? 'Kết quả' : 'Result'}</h4>
+      <div className="lib-chips">{(Object.keys(VERDICT) as RunVerdict[]).map(kind => chip(filter.verdicts.includes(kind), () => toggle('verdicts', kind), VERDICT[kind][vi ? 0 : 1], docs.filter(doc => doc.verdict === kind).length))}</div>
+      <h4>{vi ? 'Định dạng' : 'Format'}</h4>
+      <div className="lib-chips">{formats.length ? formats.map(([format, count]) => chip(filter.formats.includes(format), () => toggle('formats', format), format, count)) : <span className="lib-none">—</span>}</div>
+      <h4>{vi ? 'Thời gian quét' : 'Scanned'}</h4>
+      <div className="lib-chips">{ranges.map(([id, viText, enText]) => chip(filter.range === id, () => setFilter(current => ({ ...current, range: id })), vi ? viText : enText))}</div>
+      <h4>{vi ? 'Sắp xếp' : 'Sort'}</h4>
+      <div className="lib-chips">{sorts.map(([id, viText, enText]) => chip(filter.sort === id, () => setFilter(current => ({ ...current, sort: id })), vi ? viText : enText))}</div>
+      {filtering && <button type="button" className="lib-clear" onClick={() => setFilter(current => ({ ...NO_FILTER, query: current.query }))}>{vi ? 'Xóa lọc' : 'Clear filters'}</button>}
     </aside>
     {menu && <ContextMenu x={menu.x} y={menu.y} label={vi ? 'Tùy chọn tài liệu' : 'Document options'} onClose={closeMenu} items={[
       { id: 'delete', label: confirm ? (vi ? 'Bấm lại để xóa' : 'Click again to delete') : (vi ? 'Xóa tài liệu' : 'Delete document'), icon: <Icon d={ICONS.trash} size={15} />, danger: true, keepOpen: !confirm, onSelect: () => { if (confirm) remove(menu.doc); else setConfirm(true); } }]} />}
