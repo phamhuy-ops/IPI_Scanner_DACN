@@ -143,7 +143,6 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         {menu && (() => { const target = recent.find(item => item.id === menu.id); return target ? <ContextMenu x={menu.x} y={menu.y} label={vi ? 'Tùy chọn lượt quét' : 'Scan options'} items={menuItems(target.id, target.title, target.pinned)} onClose={closeMenu} /> : null; })()}
         <div className="shell-sidebar-foot">
           <span>Agent ReAct · Qwen3-4B · K = 16</span>
-          <button type="button" className="shell-link" disabled={session.running} onClick={() => useStore.setState({ scanMode: 'classic' })}>{vi ? 'Dùng luồng cũ (Detector + Verifier)' : 'Use the classic flow (Detector + Verifier)'}</button>
         </div>
       </aside>
       <main className="shell-main">
