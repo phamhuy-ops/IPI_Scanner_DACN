@@ -1,16 +1,5 @@
 /* Trang "Kết quả quét" (khung chat): các khung theo bản thiết kế đã chốt. Chỉ dùng biến màu của .agent-shell nên theo được chủ đề sáng/tối. */
 .shell-results { container-type: inline-size; max-width: 1240px; margin: 0 auto; padding: 28px 32px 48px; }
-/* Thanh tìm tài liệu theo tên và lọc theo kết luận, nằm trên các khung của trang Kết quả quét. */
-.rs-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 18px; }
-.rs-filter input[type="search"] { flex: 1 1 220px; max-width: 340px; min-width: 0; padding: 8px 14px; border: 1px solid transparent; border-radius: 999px; background: var(--sh-container); color: var(--sh-on); font: inherit; font-size: 13px; }
-.rs-filter input[type="search"]:focus-visible, .rs-chip:focus-visible, .rs-filter-note button:focus-visible { outline: 2px solid var(--sh-on); outline-offset: 2px; }
-.rs-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.rs-chip { padding: 6px 12px; border: 1px solid transparent; border-radius: 999px; background: var(--sh-container); color: var(--sh-var); font: inherit; font-size: 12.5px; cursor: pointer; transition: background .15s, color .15s; }
-.rs-chip b { margin-left: 4px; font-variant-numeric: tabular-nums; }
-.rs-chip.on { background: var(--sh-high); color: var(--sh-on); border-color: var(--sh-var); }
-.rs-filter-note { color: var(--sh-var); font-size: 12px; }
-.rs-filter-note button { margin-left: 8px; padding: 0; border: 0; background: none; color: var(--sh-on); font: inherit; text-decoration: underline; cursor: pointer; }
-
 .rs {
   --rs-block: #f2828f; --rs-review: #e9ad53; --rs-allow: #58c89a; --rs-error: #9fb0c8; --rs-inner: color-mix(in srgb, var(--sh-surface) 55%, var(--sh-container));
   display: grid; gap: 22px; align-items: stretch;
