@@ -121,11 +121,10 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         <nav className="shell-nav">
           <button type="button" onClick={newScan} disabled={session.running}><Icon d={ICONS.plus} />{vi ? 'Lần quét mới' : 'New scan'}</button>
           <button type="button" disabled title={soon}><Icon d={ICONS.search} />{vi ? 'Tìm kiếm tài liệu' : 'Search documents'}<small>{soon}</small></button>
-          <button type="button" disabled title={soon}><Icon d={ICONS.sliders} />{vi ? 'Tùy chỉnh bộ lọc' : 'Filter options'}<small>{soon}</small></button>
+          <button type="button" disabled title={soon}><Icon d={ICONS.sliders} />{vi ? 'Lọc kết quả' : 'Filter results'}<small>{soon}</small></button>
         </nav>
         <nav className="shell-nav shell-nav-main">
           <button type="button" className={tab === 'scan' ? 'active' : ''} onClick={() => setTab('scan')}><Icon d={ICONS.scan} />{vi ? 'Điều tra tài liệu' : 'Investigate'}</button>
-          <button type="button" disabled title={soon}><Icon d={ICONS.history} />{vi ? 'Lịch sử quét' : 'Scan history'}<small>{soon}</small></button>
         </nav>
         <ProjectList />
         <h2 className="shell-label">{vi ? 'GẦN ĐÂY' : 'RECENT'}</h2>
