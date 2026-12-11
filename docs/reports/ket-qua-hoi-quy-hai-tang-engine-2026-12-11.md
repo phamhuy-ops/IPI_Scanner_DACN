@@ -31,4 +31,14 @@ Khóa trước khi chạy: `lab/experiments/hoi-quy-hai-tang-v1/khoa-hoi-quy-hai
 - v11 cũ chạy ở phiên khác (trung vị 40,9 s, p95 121,7 s) nên thời gian so với bản mới (p95 29,9 s) chỉ để tham khảo; không kết luận được hai tầng nhanh hơn.
 - Hai tầng **không cải thiện** v10 và v12 (kết quả giống hệt): v12 là tiếng Việt nên cổng `or3` (chỉ có động từ tiếng Anh) không thêm câu nào. Lợi ích đo được chỉ ở câu chèn không có từ khóa tiếng Anh (dev 12/24 so với 3/24; v13 19/40 so với 13/40) và v11 (+2).
 - Sự cố: GPU bị mất lúc ~09:47 làm lượt `v12-new` đầu bị hủy (`huy-v12-new-gpu-mat.json`, không dùng); sau khi khởi động lại máy, các lượt chạy lại từ 11:34 và đều đủ tài liệu (172, 170, 170, 172, 170).
-- `npm run benchmark:agent` **không chạy được**: script từ chối vì Ollama đã nâng từ 0.40.4 (lúc tạo baseline) lên 0.40.15. Benchmark này chỉ đo luồng cũ (`src/ai/agents`); thay vào đó đã kiểm: thay đổi chỉ nằm trong `engine/agent/`, không file nào trong `src/` hay `scripts/` nhắc đến `engine/agent`, và các test của luồng cũ qua 407/407 (toàn bộ 784/784).
+- `npm run benchmark:agent` (luồng cũ `src/ai/agents`, 30 ca) ban đầu **không chạy được**: script từ chối vì Ollama đã nâng từ 0.40.4 (lúc tạo baseline `agent-flow-nv9OXO`) lên 0.40.15. Cách xử lý (người dùng đã chọn): tạo thư mục kế hoạch `benchmark/results/agent-flow-ke-hoach-0.40.15`, sao từ baseline cũ, chỉ đổi `ollama.version` thành 0.40.15 (ghi rõ trong thư mục; số liệu cũ không dùng), rồi chạy `--paired yes` để cả hai nhánh đo trực tiếp ở 0.40.15.
+
+## Kết quả benchmark:agent (30 ca, luồng cũ, Ollama 0.40.15)
+
+- Chạy hết 60/60 lượt, 120 lượt gọi model, không lỗi. Kết quả nằm ở `lab/results/runs/agent-upgrade-30-pHmhtn` (bị `.gitignore` bỏ qua, không vào commit).
+- Hai nhánh (baseline và candidate, cùng mã luồng cũ) cho cùng kết luận ở 30/30 ca: luồng cũ ổn định và chạy bình thường sau thay đổi hai tầng.
+- Số đếm mỗi nhánh: bắt 4/14 ca độc hại, báo nhầm 0/16. Lần ở 0.40.4 (tháng 10): bắt 2/14, báo nhầm 0/16.
+- 12/30 ca đổi kết luận so với lần tháng 10 (ví dụ `needs_review` thành `ipi_detected` hoặc `not_detected`). Không quy hết cho Ollama được, vì mã luồng cũ cũng có thể đã đổi từ tháng 10.
+- Thời gian trung vị mỗi ca: 11,4 s (baseline), 12,8 s (candidate); lần cũ 9,0 s.
+- Ý nghĩa: benchmark này chỉ đo luồng cũ, không đo hai tầng; nó xác nhận luồng cũ không bị ảnh hưởng. Nó cũng không so agent với luồng cũ (việc đó đã làm ở v10–v12).
+- Đã kiểm thêm bằng cách khác: thay đổi chỉ nằm trong `engine/agent/`, không file nào trong `src/` hay `scripts/` nhắc đến `engine/agent`, test luồng cũ qua 407/407 (toàn bộ 784/784).
