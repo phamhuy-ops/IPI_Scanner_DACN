@@ -11,7 +11,7 @@ import { Icon } from './icons';
 
 type Kind = RunVerdict | 'pending' | 'running';
 const VERDICT_TEXT: Record<Kind, [string, string]> = {
-  block: ['Chặn', 'Blocked'], review: ['Cần xem xét', 'Review'], allow: ['Cho qua', 'Allowed'], error: ['Lỗi', 'Error'], pending: ['Đang chờ', 'Queued'], running: ['Đang quét', 'Scanning'],
+  block: ['Nguy hiểm', 'Dangerous'], review: ['Nghi vấn', 'Suspicious'], allow: ['An toàn', 'Safe'], error: ['Không xác định', 'Unknown'], pending: ['Đang chờ', 'Queued'], running: ['Đang quét', 'Scanning'],
 };
 const PALETTE = ['#6fa8ff', '#b6a1ff', '#ffb68a', '#7fd6c2', '#f0c36a', '#e79ac3'];
 const fmtNumber = (value: number, locale: AppLocale) => value.toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-US');

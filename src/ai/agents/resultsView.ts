@@ -197,8 +197,8 @@ export function roundSummary(files: string[], byFile: Record<string, AgentFileSt
   const vi = isVi(locale);
   const summary = totals(files, Object.fromEntries(files.map(file => [file, byFile[file]?.run])), locale);
   if (running && !summary.done) return vi ? 'Đang điều tra…' : 'Investigating…';
-  const parts = [summary.block ? (vi ? `${summary.block} chặn` : `${summary.block} blocked`) : '', summary.review ? (vi ? `${summary.review} cần xem` : `${summary.review} to review`) : '',
-    summary.error ? (vi ? `${summary.error} không đọc được` : `${summary.error} unreadable`) : ''].filter(Boolean);
+  const parts = [summary.block ? (vi ? `${summary.block} nguy hiểm` : `${summary.block} dangerous`) : '', summary.review ? (vi ? `${summary.review} nghi vấn` : `${summary.review} suspicious`) : '',
+    summary.error ? (vi ? `${summary.error} không xác định` : `${summary.error} unknown`) : ''].filter(Boolean);
   return parts.length ? `${parts.join(', ')}.` : summary.done ? (vi ? 'Không phát hiện chỉ dẫn đáng ngờ.' : 'No suspicious instructions found.') : '';
 }
 
