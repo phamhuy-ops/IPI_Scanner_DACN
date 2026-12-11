@@ -3,7 +3,8 @@
 'use strict';
 const { runAgent } = require('./agent');
 
-const AGENT_CONFIG = { chooser: 'fixed', model: 'qwen3:4b-instruct-2507-q4_K_M', gate: 'or2', K: 16, prompt: 'p3', codeFilter: 'v3', maxSteps: 6 };
+/** Cấu hình cũ (cổng or2, một tầng): giữ để đo lại và so sánh. */
+const AGENT_CONFIG_CU = { chooser: 'fixed', model: 'qwen3:4b-instruct-2507-q4_K_M', gate: 'or2', K: 16, prompt: 'p3', codeFilter: 'v3', maxSteps: 6 };
 
 /** Chạy lần lượt từng tệp; dừng sạch giữa hai tệp khi signal bị hủy. `run` chỉ để test thay thế. */
 async function runAgentScan(filePaths, { onStep, onFileDone, signal, run = runAgent } = {}) {
@@ -17,7 +18,7 @@ async function runAgentScan(filePaths, { onStep, onFileDone, signal, run = runAg
   return rows;
 }
 
-/** Cấu hình hai tầng: cổng or3 + tầng 2 (fit + act) cho câu do or3 thêm. Đo ở dev-hai-tang-v1 và held-out v13; hồi quy trên v10–v12 xem docs/reports. */
-const AGENT_CONFIG_2TANG = { ...AGENT_CONFIG, gate: 'or3', twoTier: true };
+/** Cấu hình MẶC ĐỊNH của ứng dụng: cổng or3 + tầng 2 (fit + act) cho câu do or3 thêm. Đo ở dev-hai-tang-v1, held-out v13 và hồi quy v10–v12 (docs/reports/ket-qua-hoi-quy-hai-tang-engine-2026-12-11.md). */
+const AGENT_CONFIG = { ...AGENT_CONFIG_CU, gate: 'or3', twoTier: true };
 
-module.exports = { runAgentScan, AGENT_CONFIG, AGENT_CONFIG_2TANG };
+module.exports = { runAgentScan, AGENT_CONFIG, AGENT_CONFIG_CU, AGENT_CONFIG_2TANG: AGENT_CONFIG };
