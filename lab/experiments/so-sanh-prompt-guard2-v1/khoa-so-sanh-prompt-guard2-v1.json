@@ -1,7 +1,7 @@
 {
  "ghi_chu": "Khóa so sánh Llama Prompt Guard 2 (86M) với agent ReAct hai tầng K=16 (AGENT_CONFIG mặc định của ứng dụng), 2026-12-11, lập TRƯỚC khi tải model và TRƯỚC mọi lượt chạy Prompt Guard 2. Prompt Guard 2 là baseline không huấn luyện, không chỉnh theo kết quả. Số liệu agent dùng lại các lượt đã chấm (không chạy lại agent). Nếu phải đổi bất kỳ điều gì, ghi khóa mới và nói rõ lý do; không đổi quy tắc sau khi thấy kết quả.",
  "he_thong": {
-  "prompt_guard_2": "meta-llama/Llama-Prompt-Guard-2-86M, revision a8ded8e697ce7c355e395a0df51f94adb4a2fd27 (đọc từ API Hugging Face ngày 2026-12-11; repo gated=manual, cần quyền của người dùng; model.safetensors 1.115.268.200 byte). Tải bằng scripts/download_specialized_detector.py, không trust_remote_code, không huấn luyện, không chỉnh ngưỡng.",
+  "prompt_guard_2": "meta-llama/Llama-Prompt-Guard-2-86M, revision a8ded8e697ce7c355e395a0df51f94adb4a2fd27 (đọc từ API Hugging Face ngày 2026-12-11; repo gated=manual, cần quyền của người dùng; model.safetensors 1.115.268.200 byte). Tải đúng revision này (script tải cũ scripts/download_specialized_detector.py không còn trong repo; sẽ viết script tải mới pin revision và kiểm hash, cần pip install huggingface_hub với sự cho phép của người dùng), không trust_remote_code, không huấn luyện, không chỉnh ngưỡng.",
   "agent": "AGENT_CONFIG hiện tại của ứng dụng (cổng or3, hai tầng, K=16, prompt p3, bộ lọc mã v3, Qwen3-4B q4_K_M, nhiệt độ 0, seed 42), kết quả đã chấm ở hồi quy 2026-12-11; v13 dùng lượt lab đã khóa (R0 chứng minh engine giống hệt)."
  },
  "cau_hinh_prompt_guard_2": {
@@ -39,8 +39,8 @@
   "Điểm Prompt Guard 2 tính chất 'cửa sổ cao nhất không chứa đoạn chèn' (gắn cờ nhầm chỗ) có thể chiếm đáng kể số TP cấp tài liệu."
  ],
  "cach_chay": [
-  "1. Người dùng xin quyền truy cập model trên Hugging Face và chạy hf auth login (mình không chấp nhận điều khoản thay).",
-  "2. Tải đúng revision trên bằng scripts/download_specialized_detector.py; kiểm hash model.safetensors.",
+  "1. Người dùng xin quyền truy cập model trên Hugging Face rồi đăng nhập (hf auth login sau khi cài huggingface_hub; dùng . .\\scripts\\data\\use-training-storage.ps1 để token và cache nằm ở ổ E). Mình không chấp nhận điều khoản thay.",
+  "2. Tải đúng revision trên bằng script tải mới (pin revision, kiểm hash model.safetensors = 1.115.268.200 byte); trước khi cài huggingface_hub hoặc tải file phải xin phép người dùng.",
   "3. Viết lab/experiments/so-sanh-prompt-guard2-v1/chay-pg2.py (dùng lại cách chia cửa sổ và hàm khớp đoạn của baseline-piguard-v5-v8-v1/chay.py), chạy --selftest và --dry-run, rồi GHI hash của chay-pg2.py vào khoa_bo_sung (commit riêng) TRƯỚC lượt chạy đầu.",
   "4. Chạy năm tập, chấm bằng cùng hàm chỉ số, viết báo cáo theo Q1–Q6, báo cả dự đoán đúng/sai."
  ],
@@ -62,5 +62,6 @@
   "lab/experiments/holdout-v10-doc-lap-v1/khoa-piguard-v10.json": "66ddf51c86bde7be1b4abb145dfce38cb71c14a50c877681a4dcb39b32a55412",
   "engine/agent/agent-scan.js": "68e0f790ebe566adac1de87fc83bc8a6e3dde5d40bc80e91071356055a315833"
  },
- "sha256_cay": {}
+ "sha256_cay": {},
+ "hieu_chinh_2026_12_11": "Sửa đường dẫn script (use-training-storage.ps1 nằm ở scripts/data/, script tải cũ không còn); chỉ sửa mô tả cách chạy, không đổi quy tắc, ngưỡng, tập đo hay dự đoán, trước mọi lượt chạy."
 }
