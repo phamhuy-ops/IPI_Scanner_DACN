@@ -205,3 +205,8 @@ body.theme-light .lib-v-block { color: #c0392b; } body.theme-light .lib-v-review
 .lib-empty { margin: 8vh 0 0; text-align: center; color: var(--sh-var); line-height: 1.6; }
 @container (max-width: 900px) { .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (max-width: 560px) { .lib { grid-template-columns: minmax(0, 1fr); } .lib-filter { grid-column: 1; grid-row: 3; margin-top: 14px; } .lib-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Giao diện sáng: ô tài liệu, ô lọc và ô tìm nền trắng, viền nhẹ và đổ bóng như khung chat để tách khỏi nền kem. */
+body.theme-light .lib-tile, body.theme-light .lib-filter, body.theme-light .lib-head input[type="search"] { background: var(--sh-card); border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); box-shadow: 0 4px 18px rgba(28, 27, 26, .06); }
+body.theme-light .lib-tile:hover { background: #fffdfb; border-color: var(--sh-outline); box-shadow: 0 6px 22px rgba(28, 27, 26, .10); }
+body.theme-light .lib-verdict { background: var(--sh-low); }
