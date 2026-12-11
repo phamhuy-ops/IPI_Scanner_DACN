@@ -62,6 +62,7 @@
 ## Việc tiếp theo
 
 - Luồng cũ: mới có số liệu một phần (25/170 tài liệu), chưa chạy lại cho đủ để so với B theo từng nguồn.
-- Mở rộng cổng `or3` sang tiếng Việt (động từ tiếng Việt); cần tập dev mới và held-out mới.
+- **Việc tuần 10:** mở rộng cổng `or3` sang tiếng Việt (thêm động từ ra lệnh và từ chỉ vật nhạy cảm tiếng Việt). Hiện cổng chỉ có tiếng Anh nên tập tiếng Việt không đổi. Cần tập dev tiếng Việt mới và held-out mới (v13 tiếng Việt đã dùng một lần).
+- **Việc tuần 10:** cải thiện câu chèn dạng bị động và câu có lý do kèm theo (hiện bỏ sót 2/8 và 0/8 ở v13). Bước đầu: đọc các câu bị sót để biết lỗi do cổng không đưa vào hay do model trả lời sai, rồi mới chọn cách sửa; mỗi lần thử cần tập dev mới.
 - `benchmark:agent` (30 ca, luồng cũ) chưa chạy được vì Ollama đã nâng lên 0.40.15 (baseline ở 0.40.4); cần tạo baseline mới nếu muốn so luồng cũ.
 - Chụp ảnh cho ba chức năng giao diện mới (chuyển lượt quét, hỏi quét lại, thẻ chi tiết bước).
