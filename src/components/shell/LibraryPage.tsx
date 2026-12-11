@@ -22,18 +22,25 @@ export function LibraryPage({ onOpen }: { onOpen: (doc: LibraryDoc) => void }) {
   const when = (time: number) => new Date(time).toLocaleString(vi ? 'vi-VN' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
   const remove = (doc: LibraryDoc) => { useLibrary.getState().remove(doc.key); useAgent.getState().forgetStamp(doc.key); closeMenu(); };
   return <section className="lib" aria-label={vi ? 'Tìm kiếm tài liệu' : 'Search documents'}>
+    <div className="lib-main">
     <div className="lib-head">
       <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={vi ? 'Tìm tài liệu theo tên…' : 'Search documents by name…'} aria-label={vi ? 'Tìm tài liệu theo tên' : 'Search documents by name'} />
       <span>{vi ? `${shown.length}/${docs.length} tài liệu` : `${shown.length}/${docs.length} documents`}</span>
     </div>
     {shown.length ? <ul className="lib-grid">{shown.map(doc => <li key={doc.key}>
       <button type="button" className="lib-tile" title={labelOf(doc, vi)} onClick={() => onOpen(doc)} onContextMenu={event => { event.preventDefault(); setConfirm(false); setMenu({ x: event.clientX, y: event.clientY, doc }); }}>
-        <span className="lib-folder"><Icon d={ICONS.folder} size={28} /></span>
+        <span className="lib-top">
+          <span className="lib-folder"><Icon d={ICONS.folder} size={28} /></span>
+          <span className="lib-side"><span className={`lib-verdict lib-v-${doc.verdict}`}>{VERDICT[doc.verdict][vi ? 0 : 1]}</span><span className="lib-format">{doc.format}</span></span>
+        </span>
         <strong>{labelOf(doc, vi)}</strong>
-        <span className="lib-meta">{doc.format} · {when(doc.scannedAt)}</span>
-        <span className={`lib-verdict lib-v-${doc.verdict}`}>{VERDICT[doc.verdict][vi ? 0 : 1]}</span>
+        <span className="lib-meta">{when(doc.scannedAt)}</span>
       </button>
     </li>)}</ul> : <p className="lib-empty">{docs.length ? (vi ? 'Không có tài liệu nào khớp.' : 'No matching documents.') : (vi ? 'Chưa có tài liệu nào được quét. Tài liệu đã quét sẽ nằm ở đây.' : 'No documents scanned yet. Scanned documents will appear here.')}</p>}
+    </div>
+    <aside className="lib-filter" aria-label={vi ? 'Lọc tài liệu' : 'Filter documents'}>
+      <h3>{vi ? 'Lọc kết quả' : 'Filter results'}</h3>
+    </aside>
     {menu && <ContextMenu x={menu.x} y={menu.y} label={vi ? 'Tùy chọn tài liệu' : 'Document options'} onClose={closeMenu} items={[
       { id: 'delete', label: confirm ? (vi ? 'Bấm lại để xóa' : 'Click again to delete') : (vi ? 'Xóa tài liệu' : 'Delete document'), icon: <Icon d={ICONS.trash} size={15} />, danger: true, keepOpen: !confirm, onSelect: () => { if (confirm) remove(menu.doc); else setConfirm(true); } }]} />}
   </section>;

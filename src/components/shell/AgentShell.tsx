@@ -61,7 +61,6 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
     const title = sessionTitle(item, vi);
     return { id: item.id, title, verdict, current: item === recentCurrent && activeId === null, pinned: Boolean(item.pinned) };
   }), [recentCurrent, recentArchive, activeId, locale, vi]);
-  const soon = vi ? 'Sắp có' : 'Soon';
   // Bấm một ô trong "Tìm kiếm tài liệu": mở lại phiên đã quét tài liệu đó và đưa tới kết quả của nó.
   const [libNote, setLibNote] = useState('');
   const openDoc = (doc: LibraryDoc) => {
@@ -135,7 +134,6 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         <nav className="shell-nav">
           <button type="button" onClick={newScan} disabled={session.running}><Icon d={ICONS.plus} />{vi ? 'Lần quét mới' : 'New scan'}</button>
           <button type="button" className={tab === 'library' ? 'active' : ''} onClick={() => setTab('library')}><Icon d={ICONS.search} />{vi ? 'Tìm kiếm tài liệu' : 'Search documents'}</button>
-          <button type="button" disabled title={soon}><Icon d={ICONS.sliders} />{vi ? 'Lọc kết quả' : 'Filter results'}<small>{soon}</small></button>
         </nav>
         <nav className="shell-nav shell-nav-main">
           <button type="button" className={tab === 'scan' ? 'active' : ''} onClick={() => setTab('scan')}><Icon d={ICONS.scan} />{vi ? 'Điều tra tài liệu' : 'Investigate'}</button>
