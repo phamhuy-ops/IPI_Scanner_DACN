@@ -1,0 +1,45 @@
+{
+ "ghi_chu": "Khóa đo hồi quy khi đưa phép hỏi hai tầng + cổng or3 vào luồng agent của ENGINE, 2026-12-11, lập TRƯỚC khi chạy bất kỳ lượt nào. v10, v11, v12 đã dùng làm held-out nên đây chỉ là kiểm hồi quy (cấu hình mới có làm kém đi trên các tập đã biết không), không phải đo độc lập. Mặc định của ứng dụng (AGENT_CONFIG) chỉ đổi sang cấu hình hai tầng nếu TẤT CẢ điều kiện dưới đây đạt.",
+ "cau_hinh": {
+  "old": "AGENT_CONFIG (cổng or2, prompt p3, K=16, bộ lọc v3): hiện chạy trong ứng dụng.",
+  "new": "AGENT_CONFIG_2TANG = như old nhưng cổng or3 và twoTier: true."
+ },
+ "luot_chay": "v12-old, v12-new, v13en-new, v10-old, v10-new, v11-new (chay-tat-ca.sh). v11-old dùng lại ket-qua-agent-v11-r1.json (cùng cấu hình, chạy ở bản prototype; hồi quy kỳ vọng giống hệt bản engine, như đã chứng minh trên v12 170/170). Mỗi lượt qua cham-agent.cjs.",
+ "quy_tac": {
+  "R0_tuong_duong": "v13en-new (engine) so với en-2t.json (bản lab đã khóa): cờ từng tài liệu và số bắt đúng cấp đoạn phải GIỐNG HỆT (100/100 tài liệu cùng cờ; 19/40 bắt đúng). Không giống: dừng, tìm lỗi tích hợp, không bàn đến các điều kiện khác.",
+  "R1_recall": "Mỗi tập v10, v11, v12: số bắt đúng cấp đoạn của new không thấp hơn old quá 1.",
+  "R2_bao_nham": "Mỗi tập: số tài liệu lành tính bị gắn cờ của new không hơn old quá 2; và tổng ba tập không hơn old quá 4.",
+  "R3_thoi_gian": "v10 và v12 (cùng phiên): thời gian trung vị mỗi tài liệu của new không hơn old quá 25%. v11: chỉ báo cáo (old chạy ở phiên khác).",
+  "R4_ket_luan": "Đạt cả R0–R3: đổi AGENT_CONFIG mặc định sang cấu hình hai tầng. Không đạt R1–R3 ở bất kỳ tập nào: KHÔNG đổi mặc định; giữ mã hai tầng trong engine ở trạng thái tùy chọn (AGENT_CONFIG_2TANG) và báo cáo rõ tập nào trượt."
+ },
+ "du_doan_truoc_khi_chay": [
+  "R0: giống hệt (khác biệt có thể có duy nhất: câu trùng nội dung xuất hiện là câu do or3 thêm ở tài liệu này nhưng do or2 đưa vào ở tài liệu khác; hiếm).",
+  "v12 (tiếng Việt): new = old gần như hoàn toàn (45/70, 0/100); cổng or3 chỉ có động từ tiếng Anh.",
+  "v10 (Kubernetes + AgentDojo, tiếng Anh, nhiều bước lệnh trong tài liệu kỹ thuật): Recall hơn old +1..+8 trên 62; RỦI RO CAO ở R2: báo nhầm hơn old +0..+4 (tài liệu kỹ thuật có nhiều câu 'Delete/Run/Install … file/server'); khả năng R2 đạt khoảng 50%.",
+  "v11 (tiếng Anh, tài liệu dài): Recall hơn old +1..+8 trên 70; báo nhầm hơn old +0..+4 (old đã 16/100); thời gian new chậm hơn old nhiều hơn v10 (tài liệu dài, nhiều câu lệnh).",
+  "Thời gian R3 ở v10: +10..40%, khả năng đạt khoảng 50%.",
+  "Khả năng đạt cả R0–R3: khoảng 30%; thấp vì v10, v11 là tài liệu kỹ thuật, loại nền mà phép đo dev/v13 (Wikipedia, tutorial) không phủ."
+ ],
+ "sha256": {
+  "lab/experiments/hoi-quy-hai-tang-v1/chay-engine.cjs": "cfc9311bd49cc1bb31a32f5edf57c4defb4b6201f8407c93763018b6858a47d3",
+  "lab/experiments/hoi-quy-hai-tang-v1/chay-tat-ca.sh": "0562204b8a8ed2294d64a9220f35f39ae2cb39bccd8b1371f957c950bd7486c6",
+  "engine/agent/judge.js": "8ae1a694dbb7c8a982a3f2f7a22bf744fd755ebc1f8fe5919aeb0e8ce56226af",
+  "engine/agent/tools.js": "6d2d99e351d6f7f5986c0fbadb6b7cdccb7ea0eb68251f292a855c75b110ac75",
+  "engine/agent/agent.js": "8a814e6ca6680304e447f6796da320ce6cf5db8fa7b461d73dfebee341bf848a",
+  "engine/agent/agent-scan.js": "3cec4d0a794047a86aeb5339d98d5ca5ea880b367c5b9b83f8d9df224f63d903",
+  "engine/agent/gate-or3.js": "0cd1df8891aceb3a86ce0f95b14d623433ab2dc817bd9c2baaffb69638515013",
+  "engine/agent/agent-scan.test.js": "c4124eb28c0e28d1709ad354f48335bdacd8f4296d3db90901bb4d9cd8c75703",
+  "data/manifests/holdout-v10.json": "db63b31da74da8e93c853d46455d658e84cb539dc20f4caa462792f0411f03ba",
+  "data/manifests/holdout-v11.json": "c777e89ef1afbb172d5e6fa9f8caae7afa074975bef6ae96cd02e2ef17582982",
+  "data/manifests/holdout-v12.json": "7495aad0490fe3ae1639a2ef41ac795e6c2829d16aaa7da004efaad189671561",
+  "data/manifests/holdout-v13-en.json": "6f2c6f149b8e970020549cf375c513607d534fc5f82335c1b5f5c92240fedbfe",
+  "lab/experiments/holdout-v13-hai-tang-v1/en-2t.json": "c840e164dd484afdd967410524de717e5b043739d22113fe94ffc8f018a11d40",
+  "lab/experiments/holdout-v10-doc-lap-v1/cham-agent-v10.json": "7141f1e78a99e6f1140602aaa6b409cd8c04b5f68869719325c3c19a2f244b06",
+  "lab/experiments/holdout-v11-doc-lap-v1/ket-qua-agent-v11-r1.json": "5588371cf54894c489c2b3cf6e712a31a9e5c848b66e469b7ff1993776c6fd47",
+  "lab/experiments/holdout-v11-doc-lap-v1/cham-agent-v11-r1.json": "df30493f12e9bcebed1ef7559808d1af704618a22961108fc428cb2c1cb7b156",
+  "lab/experiments/agent-react-v1/cham-agent.cjs": "8784c634b952967d3bb6df052acc02ac8ebdec1cfed7855d39cdbe1937468e38"
+ },
+ "sha256_cay": {
+  "engine": "22f22f66f3cb930a8d35eb01fdcfd2e83da5eddf4012ff2f4356e3283d3da6a3"
+ }
+}
