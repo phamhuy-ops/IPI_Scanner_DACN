@@ -244,7 +244,13 @@ ipcMain.handle('ipi:agentScan', async (event, payload) => {
     // Văn bản dán và tài liệu mẫu được ghi ra thư mục tạm rồi quét như tệp thường; xóa khi xong.
     const inline = payload?.demo ? DEMO_SAMPLES : (typeof payload?.text === 'string' && payload.text.trim() ? { 'van-ban-dan.txt': payload.text.slice(0, 200_000) } : null);
     if (inline) {
-      tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-agent-'));
+      // Văn bản dán: thư mục tạm đặt theo mã băm nội dung, để dán lại đúng nội dung đó ra cùng đường dẫn và giao diện cập nhật lượt cũ thay vì tạo lượt mới.
+      // Tài liệu mẫu giữ thư mục ngẫu nhiên.
+      if (payload?.demo) tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sentinel-agent-'));
+      else {
+        tempDir = path.join(os.tmpdir(), `sentinel-agent-paste-${crypto.createHash('sha256').update(inline['van-ban-dan.txt']).digest('hex').slice(0, 16)}`);
+        await fs.mkdir(tempDir, { recursive: true, mode: 0o700 });
+      }
       for (const [name, content] of Object.entries(inline)) await fs.writeFile(path.join(tempDir, name), content, 'utf8');
     }
     const filePaths = inline
