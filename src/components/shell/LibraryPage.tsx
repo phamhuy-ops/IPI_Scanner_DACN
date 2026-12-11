@@ -35,10 +35,12 @@ export function LibraryPage({ onOpen }: { onOpen: (doc: LibraryDoc) => void }) {
           <svg width="44" height="54" viewBox="0 0 44 54" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" /><path d="M28 2v10h10" /></svg>
           <b>{doc.format.slice(0, 4)}</b>
         </span>
-        <strong>{labelOf(doc, vi)}</strong>
-        <span className="lib-meta" title={doc.file}>{folderOf(doc, vi)}</span>
-        <span className="lib-meta">{when(doc.scannedAt)}</span>
-        <span className={`lib-verdict lib-v-${doc.verdict}`}>{VERDICT[doc.verdict][vi ? 0 : 1]}</span>
+        <span className="lib-info">
+          <strong>{labelOf(doc, vi)}</strong>
+          <span className="lib-meta" title={doc.file}>{folderOf(doc, vi)}</span>
+          <span className="lib-meta">{when(doc.scannedAt)}</span>
+          <span className={`lib-verdict lib-v-${doc.verdict}`}>{VERDICT[doc.verdict][vi ? 0 : 1]}</span>
+        </span>
       </button>
     </li>)}</ul> : <p className="lib-empty">{docs.length ? (vi ? 'Không có tài liệu nào khớp.' : 'No matching documents.') : (vi ? 'Chưa có tài liệu nào được quét. Tài liệu đã quét sẽ nằm ở đây.' : 'No documents scanned yet. Scanned documents will appear here.')}</p>}
     </div>
