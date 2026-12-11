@@ -177,9 +177,12 @@ body.theme-light .rs { --rs-block: #c0392b; --rs-review: #b7791f; --rs-allow: #1
 @media (prefers-reduced-motion: reduce) { .st::after, .st .mk, .st .nm, .st .ct { transition: none; } .slide, .pos i, .rs-dist i { transition: none; } }
 
 /* Trang "Tìm kiếm tài liệu": mỗi tài liệu đã quét là một ô kiểu thư mục, tối đa 4 ô một dòng; bên phải là ô lọc. */
-.lib { display: flex; align-items: flex-start; gap: 22px; margin: 0; padding: 0; }
-.lib-main { flex: 1 1 0; min-width: 0; }
-.lib-filter { flex: none; width: 260px; min-height: 160px; padding: 16px 18px; border-radius: 22px; background: var(--sh-container); }
+.lib { display: grid; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 22px; align-items: start; margin: 0; padding: 0; }
+.lib-main { display: contents; }
+.lib-head { grid-column: 1; grid-row: 1; }
+.lib-grid, .lib-empty { grid-column: 1; grid-row: 2; }
+.lib-filter { grid-column: 2; grid-row: 2; }
+.lib-filter { min-height: 160px; padding: 16px 18px; border-radius: 22px; background: var(--sh-container); }
 .lib-filter h3 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sh-var); }
 .lib-head { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
 .lib-head input { flex: 1 1 260px; max-width: 360px; min-width: 0; padding: 9px 16px; border: 1px solid transparent; border-radius: 999px; background: var(--sh-container); color: var(--sh-on); font: inherit; font-size: 13px; }
@@ -201,4 +204,4 @@ body.theme-light .rs { --rs-block: #c0392b; --rs-review: #b7791f; --rs-allow: #1
 body.theme-light .lib-v-block { color: #c0392b; } body.theme-light .lib-v-review { color: #b7791f; } body.theme-light .lib-v-allow { color: #1e7e48; } body.theme-light .lib-v-error { color: #5b6b85; }
 .lib-empty { margin: 8vh 0 0; text-align: center; color: var(--sh-var); line-height: 1.6; }
 @container (max-width: 900px) { .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@container (max-width: 560px) { .lib { flex-direction: column; } .lib-filter { width: 100%; } .lib-grid { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 560px) { .lib { grid-template-columns: minmax(0, 1fr); } .lib-filter { grid-column: 1; grid-row: 3; margin-top: 14px; } .lib-grid { grid-template-columns: minmax(0, 1fr); } }
