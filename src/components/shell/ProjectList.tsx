@@ -16,7 +16,6 @@ export function ProjectList() {
   const [open, setOpen] = useState(true);
   const [editing, setEditing] = useState<string | null>(null);
   const [name, setName] = useState('');
-  const [deleting, setDeleting] = useState<string | null>(null);
   // Menu chuột phải: ghim, xóa (xóa bấm hai lần).
   const [menu, setMenu] = useState<{ x: number; y: number; id: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -27,7 +26,7 @@ export function ProjectList() {
     const label = `${vi ? 'Dự án' : 'Project'} ${projects.length + 1}`;
     createProject(label);
     const id = useProjects.getState().activeId;
-    if (id) { setOpen(true); setName(label); setEditing(id); setDeleting(null); }
+    if (id) { setOpen(true); setName(label); setEditing(id); }
   };
   const save = (id: string) => { if (name.trim()) renameProject(id, name); setEditing(null); };
 
@@ -46,12 +45,8 @@ export function ProjectList() {
             onBlur={() => save(project.id)} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); setEditing(null); } }} />
         </form> : <div className={`shell-project ${activeId === project.id ? 'is-focus' : ''}`}>
           <button type="button" className="shell-project-open" disabled={busy} aria-current={activeId === project.id ? 'true' : undefined} title={vi ? 'Nhấp đúp để đổi tên' : 'Double-click to rename'}
-            onContextMenu={event => { event.preventDefault(); setDeleting(null); setConfirmDelete(false); setMenu({ x: event.clientX, y: event.clientY, id: project.id }); }}
-            onClick={() => { selectProject(project.id); setDeleting(null); }} onDoubleClick={() => { if (!busy) { setName(project.name); setEditing(project.id); } }}>{project.pinned && <span className="pin" aria-label={vi ? 'Đã ghim' : 'Pinned'}><Icon d={ICONS.pin} size={13} /></span>}{project.name}</button>
-          {deleting === project.id ? <span className="shell-project-confirm">
-            <button type="button" disabled={busy} onClick={() => { deleteProject(project.id); setDeleting(null); }} aria-label={vi ? `Xác nhận xóa ${project.name}` : `Confirm delete ${project.name}`}><Icon d={ICONS.check} size={14} /></button>
-            <button type="button" autoFocus onClick={() => setDeleting(null)} onKeyDown={event => { if (event.key === 'Escape') setDeleting(null); }} aria-label={vi ? 'Hủy xóa' : 'Cancel'}><Icon d={ICONS.close} size={14} /></button>
-          </span> : <button type="button" className="shell-project-delete" disabled={busy} onClick={() => setDeleting(project.id)} aria-label={vi ? `Xóa ${project.name}` : `Delete ${project.name}`} title={vi ? 'Xóa dự án' : 'Delete project'}><Icon d={ICONS.trash} size={14} /></button>}
+            onContextMenu={event => { event.preventDefault(); setConfirmDelete(false); setMenu({ x: event.clientX, y: event.clientY, id: project.id }); }}
+            onClick={() => selectProject(project.id)} onDoubleClick={() => { if (!busy) { setName(project.name); setEditing(project.id); } }}>{project.pinned && <span className="pin" aria-label={vi ? 'Đã ghim' : 'Pinned'}><Icon d={ICONS.pin} size={13} /></span>}{project.name}</button>
         </div>}
       </li>)}
     </ul>}
