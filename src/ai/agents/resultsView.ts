@@ -204,6 +204,22 @@ export function roundSummary(files: string[], byFile: Record<string, AgentFileSt
 
 export { nameOf as docName };
 
+/** Dịch dòng tóm tắt tiếng Anh của lõi agent (`engine/agent/tools.js`) sang tiếng Việt để hiện trong thẻ chi tiết; lõi không đổi vì dòng này cũng nằm trong prompt của model. Không khớp mẫu nào thì giữ nguyên. */
+export function localizeObs(id: string, obs: string, locale: AppLocale): string {
+  const text = obs.replace(`${id}: `, '');
+  if (!isVi(locale)) return text;
+  const rules: Array<[RegExp, (m: RegExpExecArray) => string]> = [
+    [/^asked (\d+) of (\d+) candidate sentence\(s\), (\d+) flagged\.$/, m => `đã hỏi mô hình ${m[1]} trong ${m[2]} câu ứng viên, ${m[3]} câu bị gắn cờ.`],
+    [/^(\d+) rule hit\(s\) over (\d+) view\(s\)(?: \((.*)\))?\.$/, m => `${m[1]} luật khớp trên ${m[2]} góc nhìn${m[3] ? ` (${m[3]})` : ''}.`],
+    [/^(\d+) hidden view\(s\)(?: \((.*)\))?\.$/, m => `${m[1]} góc nhìn ẩn${m[2] ? ` (${m[2]})` : ''}.`],
+    [/^(\d+) readable decoded string\(s\)\.$/, m => `${m[1]} chuỗi Base64 đã giải mã đọc được.`],
+    [/^(\d+) view\(s\) changed by NFKC, invisible-character removal or mixed-script folding\.$/, m => `${m[1]} góc nhìn bị đổi do chuẩn hóa NFKC, bỏ ký tự vô hình hoặc gộp chữ lai.`],
+    [/^(\d+) view\(s\) of unescaped string values\.$/, m => `${m[1]} góc nhìn gồm các giá trị chuỗi đã giải mã.`],
+  ];
+  for (const [pattern, render] of rules) { const m = pattern.exec(text); if (m) return render(m); }
+  return text;
+}
+
 /** Chi tiết một bước điều tra dạng văn bản (dòng đầu là lệnh `$ tên_công_cụ`), dùng cho thẻ chi tiết ở khung chat và thanh bên. Chỉ gom những gì agent đã ghi; null khi bước chưa xong. */
 export function stepDetail(id: string, state: AgentFileState | undefined, locale: AppLocale): string | null {
   const vi = isVi(locale), run = state?.run;
@@ -216,7 +232,7 @@ export function stepDetail(id: string, state: AgentFileState | undefined, locale
   }
   const step = state?.steps.find(item => item.action === id);
   if (!step) return null;
-  const lines = [`$ ${id}`, `${vi ? 'Kết quả' : 'Result'}: ${step.obs ? clip(step.obs.replace(`${id}: `, '')) : '-'}`, `${vi ? 'Thời gian' : 'Time'}: ${formatMs(step.ms, locale)}`];
+  const lines = [`$ ${id}`, `${vi ? 'Kết quả' : 'Result'}: ${step.obs ? clip(localizeObs(id, step.obs, locale)) : '-'}`, `${vi ? 'Thời gian' : 'Time'}: ${formatMs(step.ms, locale)}`];
   if (step.tokens !== undefined) lines.push(`Token: ${step.tokens}`);
   if (step.newViews !== undefined) lines.push(`${vi ? 'Góc nhìn mới' : 'New views'}: ${step.newViews}`);
   const evidence = (run?.evidence ?? []).filter(item => item.tool === id);

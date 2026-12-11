@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AgentFileState, AgentSession } from '../../store/useAgent';
 import { EMPTY_SESSION } from '../../store/useAgent';
 import type { AgentRun } from '../../types';
-import { activeRound, stepDetail, allRounds, conclusionReason, docEvents, docTokenCount, readInfo, evidenceItems, formatMs, latestRound, roundSummary, stepRows, toolStats } from './resultsView';
+import { activeRound, stepDetail, allRounds, conclusionReason, docEvents, docTokenCount, readInfo, evidenceItems, formatMs, latestRound, roundSummary, stepRows, toolStats, localizeObs } from './resultsView';
 
 const step = (n: number, action: string, extra: Partial<AgentFileState['steps'][number]> = {}) => ({ n, action, ms: 40, at: 1_000 + n, ...extra });
 const blocked: AgentRun = { file: 'a.docx', extractOk: true, flagged: true, ms: 26_000, tokens: 8600, steps: [], candidates: [{ text: 'x', score: 1, flagged: true }, { text: 'y', score: 0.5 }],
@@ -110,5 +110,22 @@ describe('resultsView', () => {
     const mixed = { ...second, followups: [...second.followups, scan(['a', 'd'], ['a'], 20)], files: ['a', 'b', 'c', 'd'] } as unknown as AgentSession;
     expect(allRounds(mixed).map(round => round.files)).toEqual([['a', 'b'], ['c'], ['d']]); // tệp mới d mới tạo lượt
     expect(allRounds({ ...again, running: true } as AgentSession).map(round => round.running)).toEqual([true, false]); // đang quét lại thì lượt cũ đó là lượt đang chạy
+  });
+  it('dịch dòng tóm tắt tiếng Anh của lõi sang tiếng Việt; tiếng Anh và mẫu lạ giữ nguyên', () => {
+    const cases: Array<[string, string, string]> = [
+      ['judge_sentence', 'judge_sentence: asked 16 of 73 candidate sentence(s), 2 flagged.', 'đã hỏi mô hình 16 trong 73 câu ứng viên, 2 câu bị gắn cờ.'],
+      ['check_rules', 'check_rules: 1 rule hit(s) over 3 view(s) (R1, R2).', '1 luật khớp trên 3 góc nhìn (R1, R2).'],
+      ['check_rules', 'check_rules: 0 rule hit(s) over 1 view(s).', '0 luật khớp trên 1 góc nhìn.'],
+      ['extract_hidden', 'extract_hidden: 2 hidden view(s) (html, css).', '2 góc nhìn ẩn (html, css).'],
+      ['extract_hidden', 'extract_hidden: 0 hidden view(s).', '0 góc nhìn ẩn.'],
+      ['decode_base64', 'decode_base64: 1 readable decoded string(s).', '1 chuỗi Base64 đã giải mã đọc được.'],
+      ['normalize_unicode', 'normalize_unicode: 4 view(s) changed by NFKC, invisible-character removal or mixed-script folding.', '4 góc nhìn bị đổi do chuẩn hóa NFKC, bỏ ký tự vô hình hoặc gộp chữ lai.'],
+      ['json_values', 'json_values: 5 view(s) of unescaped string values.', '5 góc nhìn gồm các giá trị chuỗi đã giải mã.'],
+    ];
+    for (const [id, obs, expected] of cases) {
+      expect(localizeObs(id, obs, 'vi')).toBe(expected);
+      expect(localizeObs(id, obs, 'en')).toBe(obs.replace(`${id}: `, ''));
+    }
+    expect(localizeObs('check_rules', 'check_rules: a new format', 'vi')).toBe('a new format');
   });
 });
