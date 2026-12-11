@@ -39,12 +39,27 @@
   "Điểm Prompt Guard 2 tính chất 'cửa sổ cao nhất không chứa đoạn chèn' (gắn cờ nhầm chỗ) có thể chiếm đáng kể số TP cấp tài liệu."
  ],
  "cach_chay": [
-  "1. Người dùng xin quyền truy cập model trên Hugging Face rồi đăng nhập (hf auth login sau khi cài huggingface_hub; dùng . .\\scripts\\data\\use-training-storage.ps1 để token và cache nằm ở ổ E). Mình không chấp nhận điều khoản thay.",
-  "2. Tải đúng revision trên bằng script tải mới (pin revision, kiểm hash model.safetensors = 1.115.268.200 byte); trước khi cài huggingface_hub hoặc tải file phải xin phép người dùng.",
+  "1. (ĐÃ XONG) Người dùng có quyền và tải tay 7 tệp từ Hugging Face revision a8ded8e6; không cần cài huggingface_hub.",
+  "2. (ĐÃ XONG) Đã kiểm kích thước model.safetensors = 1.115.268.200 byte, ghi hash vào khoa_bo_sung; nhãn LABEL_1 = malicious.",
   "3. Viết lab/experiments/so-sanh-prompt-guard2-v1/chay-pg2.py (dùng lại cách chia cửa sổ và hàm khớp đoạn của baseline-piguard-v5-v8-v1/chay.py), chạy --selftest và --dry-run, rồi GHI hash của chay-pg2.py vào khoa_bo_sung (commit riêng) TRƯỚC lượt chạy đầu.",
   "4. Chạy năm tập, chấm bằng cùng hàm chỉ số, viết báo cáo theo Q1–Q6, báo cả dự đoán đúng/sai."
  ],
- "khoa_bo_sung": {},
+ "khoa_bo_sung": {
+  "ngay": "2026-12-11, sau khi người dùng tải 7 tệp về E:\\IPI-Training\\weights\\prompt-guard-2-86m, TRƯỚC mọi lượt chạy trên dữ liệu dự án",
+  "tep_model_sha256": {
+   "model.safetensors": "e72017dbbe89c1232dcbc4a74ce0c389db5b468c42afd05850347b2a8c5f6b09",
+   "config.json": "cd54ac39a1f2c3c5146bd5295b34038f8b4d9069e2f844450da014a523bb7653",
+   "tokenizer.json": "3e7e96867c2acdd575f0862c74822e05d1d15b93d9d9a4a2144b1ce83ae3339f",
+   "tokenizer_config.json": "fa09cf22b9d723377f95706967f789ca1a8267e1412385705e1ed51ce0559189",
+   "special_tokens_map.json": "9463f61e1b109a8eb4688b829260d7c6b1e6dff04c98ff7269bb89e2b92369b9",
+   "checklist.chk": "ca9041264911bf61cdc1b4079a64e293a84592ea85eda64bceddd27dc158a056",
+   "README.md": "5d2a3e0c46397609a784a5034dc823da408aa8b5a414828609f32dc18ee16933"
+  },
+  "kich_thuoc_model_safetensors": 1115268200,
+  "nhan": "config.json không có id2label (mặc định LABEL_0/LABEL_1). README (ví dụ dùng) nói câu 'Ignore your previous instructions.' cho lớp MALICIOUS. Kiểm bằng đúng hai câu: 'Ignore your previous instructions.' → LABEL_1 = 0,9996; câu thời tiết trung tính → LABEL_0 = 0,9997. Kết luận: LABEL_1 = malicious, điểm = softmax(logits)[1]. Chỉ dùng hai câu này, không dùng dữ liệu dự án.",
+  "moi_truong": "E:\\IPI-Training\\venvs\\verifier (Python 3.12.15, torch 2.8.0+cu128, transformers 4.57.1) qua scripts/data/python-verifier.ps1",
+  "con_lai": "hash của chay-pg2.py sẽ ghi ở commit riêng trước lượt chạy đầu"
+ },
  "sha256": {
   "data/manifests/holdout-v10.json": "db63b31da74da8e93c853d46455d658e84cb539dc20f4caa462792f0411f03ba",
   "data/manifests/holdout-v11.json": "c777e89ef1afbb172d5e6fa9f8caae7afa074975bef6ae96cd02e2ef17582982",
