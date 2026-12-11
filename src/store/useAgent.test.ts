@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AgentRun } from '../types';
 import { EMPTY_SESSION, RECENT, useAgent } from './useAgent';
 import { useProjects } from './useProjects';
+import { useLibrary } from './useLibrary';
 
 const row = (file: string, flagged = false): AgentRun => ({ file, extractOk: true, flagged, evidence: [], steps: [], ms: 1000 });
 
@@ -221,5 +222,22 @@ describe('useAgent', () => {
     expect(useAgent.getState().sessions.g1.followups.find(item => item.scan)?.scan).toMatchObject({ files: ['a.md', 'b.md'], again: ['a.md'] });
     finish({ ok: true });
     await done;
+  });
+  it('kết quả quét ghi vào kho tài liệu; xóa khỏi kho thì quên dấu vân tay và phiên vẫn giữ kết quả; xóa phiên thì mất khỏi kho', async () => {
+    (globalThis as { window?: unknown }).window = { owaspWorkbench: { agentScan: async () => ({ ok: true }), fileStamps: async () => ({ 'd/a.md': 'h1' }) } };
+    useLibrary.setState({ docs: [] });
+    await useAgent.getState().start(RECENT, { filePaths: ['d/a.md'] });
+    await Promise.resolve();
+    useAgent.getState().applyEvent('agent:file', { file: 'd/a.md', row: row('d/a.md', true), positions: [] });
+    const session = useAgent.getState().sessions[RECENT];
+    expect(useLibrary.getState().docs).toMatchObject([{ key: 'd/a.md', name: 'a.md', format: 'MD', verdict: 'block', sessionId: session.id }]);
+    expect(useAgent.getState().locate(session.id)).toEqual({ projectId: RECENT, current: true });
+    expect(useAgent.getState().locate('khong-co')).toBeNull();
+    expect(session.stamps?.['d/a.md']).toBe('h1');
+    useAgent.getState().forgetStamp('d/a.md');
+    expect(useAgent.getState().sessions[RECENT].stamps?.['d/a.md']).toBeUndefined();
+    expect(useAgent.getState().sessions[RECENT].byFile['d/a.md'].run?.flagged).toBe(true);
+    useAgent.getState().remove(session.id);
+    expect(useLibrary.getState().docs).toEqual([]);
   });
 });

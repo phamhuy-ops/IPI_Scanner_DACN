@@ -1,8 +1,9 @@
 import { create } from 'zustand';
 import { askQuickQuestion, type ChatTurn } from '../ai/agents/askQuestion';
-import { resultsContext } from '../ai/agents/agentView';
+import { resultsContext, runVerdict } from '../ai/agents/agentView';
 import { useStore } from './useStore';
 import { useProjects } from './useProjects';
+import { useLibrary, type LibraryDoc } from './useLibrary';
 import type { AgentPosition, AgentRun, AgentStep } from '../types';
 
 export type ScanTarget = { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean };
@@ -86,6 +87,10 @@ interface AgentState {
   pin: (sessionId: string) => void;
   /** Xóa hẳn một lượt quét ở "Gần đây" (không xóa được lượt đang quét). */
   remove: (sessionId: string) => void;
+  /** Tìm phiên theo mã (đang xem hoặc trong danh sách cũ); null khi phiên đã không còn. */
+  locate: (sessionId: string) => { projectId: string; current: boolean } | null;
+  /** Quên dấu vân tay của một tài liệu ở mọi phiên: gửi lại tài liệu đó được tính là mới, không hỏi "đã quét, quét lại không". Kết quả đã quét giữ nguyên. */
+  forgetStamp: (key: string) => void;
   /** Mở lại một phiên cũ; phiên đang xem được cất vào danh sách cũ (không làm khi đang quét). */
   open: (projectId: string, sessionId: string) => void;
   /** Chọn tài liệu để xem chi tiết (dùng chung giữa danh sách gần đây và bảng kết quả). */
@@ -271,6 +276,22 @@ export const useAgent = create<AgentState>((set, get) => {
       if (state.runningProject === RECENT) return;
       set(next => update(next, RECENT, () => EMPTY_SESSION));
     } else set(next => ({ archive: { ...next.archive, [RECENT]: (next.archive[RECENT] ?? []).filter(session => session.id !== sessionId) } }));
+    useLibrary.getState().removeBySessions([sessionId]);
+  },
+  locate: sessionId => {
+    const state = get();
+    for (const [projectId, session] of Object.entries(state.sessions)) if (session.id === sessionId) return { projectId, current: true };
+    for (const [projectId, list] of Object.entries(state.archive)) if (list.some(session => session.id === sessionId)) return { projectId, current: false };
+    return null;
+  },
+  forgetStamp: key => {
+    const drop = (session: AgentSession): AgentSession => {
+      if (!session.stamps || !(key in session.stamps)) return session;
+      const stamps = { ...session.stamps };
+      delete stamps[key];
+      return { ...session, stamps };
+    };
+    set(state => ({ sessions: Object.fromEntries(Object.entries(state.sessions).map(([id, session]) => [id, drop(session)])), archive: Object.fromEntries(Object.entries(state.archive).map(([id, list]) => [id, list.map(drop)])) }));
   },
   open: (projectId, sessionId) => {
     if (get().runningProject === projectId) return;
@@ -302,8 +323,44 @@ export const useAgent = create<AgentState>((set, get) => {
       const current = session.byFile[file] ?? { steps: [] };
       return { ...session, byFile: { ...session.byFile, [file]: { ...current, steps: current.steps.length ? current.steps : row.steps, run: row, positions, doneAt: Date.now() } } };
     }));
+    if (channel === 'agent:file') recordDoc(projectId, data as { file: string; row: AgentRun });
   },
   });
+});
+
+/** Ghi tài liệu vừa quét xong vào kho "Tìm kiếm tài liệu". */
+function recordDoc(projectId: string, { file, row }: { file: string; row: AgentRun }) {
+  const session = useAgent.getState().sessions[projectId];
+  if (!session) return;
+  useLibrary.getState().record(docOf(file, row, session.id, session.stamps, Date.now()));
+}
+/** Mục kho cho một tài liệu đã quét; văn bản dán dùng khóa `text:` + mã băm (tìm theo 16 ký tự đầu của mã băm trong tên thư mục tạm). */
+function docOf(file: string, row: AgentRun, sessionId: string, stamps: Record<string, string> | undefined, scannedAt: number): LibraryDoc {
+  const pasted = /sentinel-agent-paste-([0-9a-f]{16})/.exec(file.replace(/\\/g, '/'));
+  const key = pasted ? Object.keys(stamps ?? {}).find(item => item.startsWith(TEXT_KEY + pasted[1])) ?? TEXT_KEY + pasted[1] : file;
+  const name = file.split(/[/\\]/).filter(Boolean).pop() || file;
+  return { key, file, name, format: pasted ? 'TXT' : name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toUpperCase() : 'FILE', scannedAt, verdict: runVerdict(row, useStore.getState().locale), sessionId };
+}
+
+// Nạp một lần các tài liệu đã quét ở các phiên cũ (trước khi có kho) để không mất dữ liệu.
+if (!useLibrary.getState().seeded) {
+  const state = useAgent.getState(), all = [...Object.values(state.sessions), ...Object.values(state.archive).flat()];
+  for (const session of all) for (const file of session.files) {
+    const run = session.byFile[file]?.run;
+    if (run) useLibrary.getState().record(docOf(file, run, session.id, session.stamps, session.byFile[file]?.doneAt ?? session.finishedAt ?? session.startedAt ?? 0));
+  }
+  useLibrary.setState({ seeded: true, docs: useLibrary.getState().docs.sort((a, b) => b.scannedAt - a.scannedAt) });
+}
+
+// Xóa dự án thì tài liệu của các phiên thuộc dự án đó mất khỏi kho.
+let knownProjects = new Set(useProjects.getState().projects.map(project => project.id));
+useProjects.subscribe(state => {
+  const now = new Set(state.projects.map(project => project.id));
+  const gone = [...knownProjects].filter(id => !now.has(id));
+  knownProjects = now;
+  if (!gone.length) return;
+  const agent = useAgent.getState();
+  useLibrary.getState().removeBySessions(gone.flatMap(id => [agent.sessions[id], ...(agent.archive[id] ?? [])]).filter(Boolean).map(session => session.id));
 });
 
 // Lưu phiên chat theo project để mở lại app (hoặc đổi project) vẫn thấy cuộc trò chuyện. Chỉ ghi khi không có lượt quét đang chạy; project đã xóa thì bỏ phiên của nó.
