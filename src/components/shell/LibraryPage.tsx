@@ -6,7 +6,7 @@ import { useStore } from '../../store/useStore';
 import { ContextMenu } from './ContextMenu';
 import { Icon, ICONS } from './icons';
 
-const VERDICT: Record<RunVerdict, [string, string]> = { block: ['Chặn', 'Blocked'], review: ['Cần xem xét', 'Review'], allow: ['Cho qua', 'Allowed'], error: ['Lỗi', 'Error'] };
+const VERDICT: Record<RunVerdict, [string, string]> = { block: ['Nguy hiểm', 'Dangerous'], review: ['Nghi vấn', 'Suspicious'], allow: ['An toàn', 'Safe'], error: ['Không xác định', 'Unknown'] };
 
 const labelOf = (doc: LibraryDoc, vi: boolean) => (doc.key.startsWith('text:') ? (vi ? 'Văn bản dán' : 'Pasted text') : doc.name);
 

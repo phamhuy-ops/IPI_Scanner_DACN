@@ -75,7 +75,7 @@ describe('resultsView', () => {
   });
 
   it('câu tóm tắt chỉ nêu phần cần chú ý', () => {
-    expect(roundSummary(files, byFile, 'vi', false)).toBe('1 chặn, 1 cần xem, 1 không đọc được.');
+    expect(roundSummary(files, byFile, 'vi', false)).toBe('1 nguy hiểm, 1 nghi vấn, 1 không xác định.');
     expect(roundSummary([], {}, 'vi', true)).toBe('Đang điều tra…');
   });
 

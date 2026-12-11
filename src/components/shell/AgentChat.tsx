@@ -54,7 +54,7 @@ function ScanBlock({ files, byFile, active, startedAt, cancelled, answer, error,
   const elapsed = active ? Math.max(0, now - (startedAt ?? now)) : files.reduce((sum, file) => sum + (runs[file]?.ms ?? 0), 0);
 
   const mark: Record<string, string> = { done: '✓', active: '●', error: '✕' };
-  const verdictText: Record<RunVerdict, string> = vi ? { block: 'đáng ngờ', review: 'cần xem xét', allow: 'không phát hiện', error: 'không đọc được' } : { block: 'suspicious', review: 'needs review', allow: 'nothing found', error: 'unreadable' };
+  const verdictText: Record<RunVerdict, string> = vi ? { block: 'nguy hiểm', review: 'nghi vấn', allow: 'an toàn', error: 'không xác định' } : { block: 'dangerous', review: 'suspicious', allow: 'safe', error: 'unknown' };
   const title = active ? (vi ? `Đang điều tra ${summary.done}/${Math.max(summary.total, 1)} tài liệu…` : `Investigating ${summary.done}/${Math.max(summary.total, 1)} documents…`)
     : (vi ? `Đã chạy ${stepCount} bước điều tra` : `Ran ${stepCount} investigation steps`);
 

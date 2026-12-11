@@ -57,7 +57,7 @@ export function AgentSidePanel({ onOpenResults, onOpenStep }: { onOpenResults: (
   const [ctxOpen, setCtxOpen] = useState(false), [stepsOpen, setStepsOpen] = useState(true);
   const verdicts = files.map(file => ({ file, verdict: byFile[file]?.run ? runVerdict(byFile[file].run!, locale) : null }));
 
-  const verdictText: Record<RunVerdict, string> = vi ? { block: 'Đáng ngờ', review: 'Cần xem xét', allow: 'Không phát hiện', error: 'Không đọc được' } : { block: 'Suspicious', review: 'Needs review', allow: 'Nothing found', error: 'Unreadable' };
+  const verdictText: Record<RunVerdict, string> = vi ? { block: 'Nguy hiểm', review: 'Nghi vấn', allow: 'An toàn', error: 'Không xác định' } : { block: 'Dangerous', review: 'Suspicious', allow: 'Safe', error: 'Unknown' };
   const ollamaText = !ollama.checked ? (vi ? 'Đang kiểm tra' : 'Checking') : ollama.available ? (vi ? 'Đang chạy' : 'Running') : (vi ? 'Không khả dụng' : 'Unavailable');
 
   return <aside className="shell-side" aria-label={vi ? 'Môi trường, tiến trình và kết quả' : 'Environment, progress and results'}>
