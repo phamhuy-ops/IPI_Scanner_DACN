@@ -6,6 +6,8 @@ import { EMPTY_SESSION, RECENT, useAgent, type AgentSession } from '../../store/
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import { ResultsPage } from './ResultsPage';
+import { LibraryPage } from './LibraryPage';
+import type { LibraryDoc } from '../../store/useLibrary';
 import { ProjectList } from './ProjectList';
 import { AgentHome } from './AgentHome';
 import { AgentChat } from './AgentChat';
@@ -13,7 +15,7 @@ import { AgentSidePanel } from './AgentSidePanel';
 import { ContextMenu, type MenuItem } from './ContextMenu';
 import { Icon, ICONS } from './icons';
 
-type Tab = 'scan' | 'results';
+type Tab = 'scan' | 'results' | 'library';
 
 /** Tên một lượt quét: tệp đầu tiên (kèm số tệp còn lại) hoặc đoạn đầu của văn bản. */
 function sessionTitle(item: AgentSession, vi: boolean): string {
@@ -60,6 +62,21 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
     return { id: item.id, title, verdict, current: item === recentCurrent && activeId === null, pinned: Boolean(item.pinned) };
   }), [recentCurrent, recentArchive, activeId, locale, vi]);
   const soon = vi ? 'Sắp có' : 'Soon';
+  // Bấm một ô trong "Tìm kiếm tài liệu": mở lại phiên đã quét tài liệu đó và đưa tới kết quả của nó.
+  const [libNote, setLibNote] = useState('');
+  const openDoc = (doc: LibraryDoc) => {
+    const agent = useAgent.getState(), found = agent.locate(doc.sessionId);
+    if (!found) { setLibNote(vi ? 'Phiên chứa kết quả này không còn nữa nên không mở lại được (thông tin tài liệu vẫn được giữ).' : 'The session holding this result no longer exists, so it cannot be reopened (the document entry is kept).'); return; }
+    if (agent.runningProject) { setLibNote(vi ? 'Đang quét, hãy đợi quét xong rồi mở lại.' : 'A scan is running; open it after it finishes.'); return; }
+    setLibNote('');
+    if (found.projectId === RECENT) useProjects.getState().clearActive(); else useProjects.getState().selectProject(found.projectId);
+    if (!found.current) agent.open(found.projectId, doc.sessionId);
+    const opened = useAgent.getState().sessions[found.projectId];
+    const round = opened ? allRounds(opened).find(item => item.files.includes(doc.file)) : undefined;
+    if (opened && round) setPicked({ sid: opened.id, scans: opened.followups.filter(item => item.scan).length, index: round.index });
+    agent.setFocus(found.projectId, doc.file);
+    setTab('results');
+  };
   // Lần quét mới: rời dự án đang mở (dự án giữ nguyên) và cất lượt tạm hiện tại vào Gần đây.
   const newScan = () => { useProjects.getState().clearActive(); useAgent.getState().reset(RECENT); setTab('scan'); };
 
@@ -117,7 +134,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
       <aside id="shell-sidebar" className="shell-sidebar" aria-label={vi ? 'Điều hướng' : 'Navigation'}>
         <nav className="shell-nav">
           <button type="button" onClick={newScan} disabled={session.running}><Icon d={ICONS.plus} />{vi ? 'Lần quét mới' : 'New scan'}</button>
-          <button type="button" disabled title={soon}><Icon d={ICONS.search} />{vi ? 'Tìm kiếm tài liệu' : 'Search documents'}<small>{soon}</small></button>
+          <button type="button" className={tab === 'library' ? 'active' : ''} onClick={() => setTab('library')}><Icon d={ICONS.search} />{vi ? 'Tìm kiếm tài liệu' : 'Search documents'}</button>
           <button type="button" disabled title={soon}><Icon d={ICONS.sliders} />{vi ? 'Lọc kết quả' : 'Filter results'}<small>{soon}</small></button>
         </nav>
         <nav className="shell-nav shell-nav-main">
@@ -146,7 +163,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} className="shell-page" initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={{ duration: reduced ? 0 : 0.22, ease: [0.2, 0, 0, 1] }}>
-            {tab === 'scan' ? (session.prompt ? <AgentChat reveal={reveal} onOpenResults={file => { if (file) useAgent.getState().setFocus(projectId, file); setTab('results'); }} /> : <AgentHome />) : <div className="shell-results"><ResultsPage roundIndex={viewIndex} /></div>}
+            {tab === 'scan' ? (session.prompt ? <AgentChat reveal={reveal} onOpenResults={file => { if (file) useAgent.getState().setFocus(projectId, file); setTab('results'); }} /> : <AgentHome />) : tab === 'library' ? <div className="shell-results">{libNote && <div className="error-bar" role="alert">{libNote}</div>}<LibraryPage onOpen={openDoc} /></div> : <div className="shell-results"><ResultsPage roundIndex={viewIndex} /></div>}
           </motion.div>
         </AnimatePresence>
       </main>
