@@ -8,6 +8,26 @@ import { Icon, ICONS } from './icons';
 
 const VERDICT: Record<RunVerdict, [string, string]> = { block: ['Nguy hiểm', 'Dangerous'], review: ['Nghi vấn', 'Suspicious'], allow: ['An toàn', 'Safe'], error: ['Không xác định', 'Unknown'] };
 
+const LINES = 'M12 26h20M12 33h20M12 40h14';
+/** Màu và hình riêng cho từng loại tệp (Word xanh dương, Excel xanh lá, PDF đỏ…); loại lạ dùng trang xám trơn. */
+const KINDS: Record<string, { color: string; glyph: string | { text: string } }> = {
+  DOCX: { color: '#2b6cdf', glyph: { text: 'W' } }, DOC: { color: '#2b6cdf', glyph: { text: 'W' } }, ODT: { color: '#2b6cdf', glyph: LINES }, RTF: { color: '#2b6cdf', glyph: LINES },
+  XLSX: { color: '#1f8a4c', glyph: { text: 'X' } }, XLS: { color: '#1f8a4c', glyph: { text: 'X' } }, CSV: { color: '#1f8a4c', glyph: 'M12 26h20v16H12zM12 34h20M22 26v16' },
+  PPTX: { color: '#d4622a', glyph: { text: 'P' } }, PPT: { color: '#d4622a', glyph: { text: 'P' } },
+  PDF: { color: '#d93b3b', glyph: LINES }, TXT: { color: '#7c828c', glyph: LINES }, LOG: { color: '#7c828c', glyph: LINES },
+  MD: { color: '#5b6b85', glyph: { text: 'M' } }, HTML: { color: '#e0612b', glyph: 'M18 26l-7 7 7 7M26 26l7 7-7 7' }, HTM: { color: '#e0612b', glyph: 'M18 26l-7 7 7 7M26 26l7 7-7 7' }, XML: { color: '#e0612b', glyph: 'M18 26l-7 7 7 7M26 26l7 7-7 7' },
+  JSON: { color: '#c9962a', glyph: 'M19 25c-4 0-4 3-4 5s-1 3-3 3c2 0 3 1 3 3s0 5 4 5M25 25c4 0 4 3 4 5s1 3 3 3c-2 0-3 1-3 3s0 5-4 5' },
+  PNG: { color: '#8a5cd6', glyph: 'M11 42l7-9 5 6 4-4 6 7zM30 28h.01' }, JPG: { color: '#8a5cd6', glyph: 'M11 42l7-9 5 6 4-4 6 7zM30 28h.01' }, JPEG: { color: '#8a5cd6', glyph: 'M11 42l7-9 5 6 4-4 6 7zM30 28h.01' },
+};
+function FileIcon({ format }: { format: string }) {
+  const kind = KINDS[format.toUpperCase()] ?? { color: '#7c828c', glyph: '' };
+  return <svg className="lib-file" width="52" height="62" viewBox="0 0 44 54" fill="none" role="img" aria-label={format}>
+    <path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill={kind.color} />
+    <path d="M28 2v8a2 2 0 0 0 2 2h8z" fill="#fff" fillOpacity=".35" />
+    {typeof kind.glyph === 'string' ? (kind.glyph && <path d={kind.glyph} stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />) : <text x="21" y="41" textAnchor="middle" fontSize="19" fontWeight="700" fill="#fff" fontFamily="inherit">{kind.glyph.text}</text>}
+  </svg>;
+}
+
 /** Tên thư mục chứa tài liệu (đường dẫn đầy đủ hiện ở chú thích khi rê chuột); văn bản dán không nằm trong thư mục nào của người dùng. */
 const folderOf = (doc: LibraryDoc, vi: boolean) => (doc.key.startsWith('text:') ? (vi ? 'Văn bản dán' : 'Pasted text') : doc.file.split(/[/\\]/).filter(Boolean).slice(-2, -1)[0] ?? '—');
 const labelOf = (doc: LibraryDoc, vi: boolean) => (doc.key.startsWith('text:') ? (vi ? 'Văn bản dán' : 'Pasted text') : doc.name);
@@ -31,10 +51,7 @@ export function LibraryPage({ onOpen }: { onOpen: (doc: LibraryDoc) => void }) {
     </div>
     {shown.length ? <ul className="lib-grid">{shown.map(doc => <li key={doc.key}>
       <button type="button" className="lib-tile" title={labelOf(doc, vi)} onClick={() => onOpen(doc)} onContextMenu={event => { event.preventDefault(); setConfirm(false); setMenu({ x: event.clientX, y: event.clientY, doc }); }}>
-        <span className="lib-file" aria-label={doc.format}>
-          <svg width="44" height="54" viewBox="0 0 44 54" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" /><path d="M28 2v10h10" /></svg>
-          <b>{doc.format.slice(0, 4)}</b>
-        </span>
+        <FileIcon format={doc.format} />
         <span className="lib-info">
           <strong>{labelOf(doc, vi)}</strong>
           <span className="lib-meta" title={doc.file}>{folderOf(doc, vi)}</span>
