@@ -2,10 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { PIPELINE_ORDER, formatDuration, runVerdict, totals, type RunVerdict } from '../../ai/agents/agentView';
 import { CHAT_CONTEXT_TOKENS } from '../../ai/agents/askQuestion';
-import { type Round, allRounds, docEvents, filterFiles, docName, docTokenCount, evidenceItems, formatClock, formatMs, readTimes, roundSummary, stepRows, toolStats, type DocEvent } from '../../ai/agents/resultsView';
+import { type Round, allRounds, docEvents, docName, docTokenCount, evidenceItems, formatClock, formatMs, readTimes, roundSummary, stepRows, toolStats, type DocEvent } from '../../ai/agents/resultsView';
 import { EMPTY_SESSION, RECENT, useAgent, type AgentFileState } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
-import { useResultsFilter } from '../../store/useResultsFilter';
 import { useStore } from '../../store/useStore';
 import type { AppLocale } from '../../i18n/locale';
 import { Icon } from './icons';
@@ -43,8 +42,6 @@ export function ResultsPage({ roundIndex }: { roundIndex?: number }) {
   const round = rounds.find(item => item.index === roundIndex) ?? rounds[rounds.length - 1];
   const { files } = round, { byFile } = session;
   const finished = !round.running && files.length > 0;
-  const query = useResultsFilter(state => state.query), verdicts = useResultsFilter(state => state.verdicts);
-  const visible = useMemo(() => filterFiles(files, byFile, { query, verdicts }, locale), [files, byFile, query, verdicts, locale]);
 
   if (!files.length && !session.running) {
     return <section className="rs-hero" aria-label={vi ? 'Sẵn sàng điều tra' : 'Ready'}>
@@ -55,38 +52,15 @@ export function ResultsPage({ roundIndex }: { roundIndex?: number }) {
     </section>;
   }
 
-  return <><FilterBar total={files.length} shown={visible.length} byFile={byFile} files={files} locale={locale} /><div className="rs">
+  return <div className="rs">
     <Overview round={round} byFile={byFile} locale={locale} />
     <Tools files={files} byFile={byFile} locale={locale} />
     <Steps files={files} byFile={byFile} locale={locale} finished={finished} />
     <Tokens files={files} byFile={byFile} locale={locale} />
-    <Evidence files={visible} byFile={byFile} locale={locale} />
+    <Evidence files={files} byFile={byFile} locale={locale} />
     <Config round={round} locale={locale} />
-    <Activity files={visible} byFile={byFile} startedAt={round.startedAt} finishedAt={round.finishedAt} locale={locale} focus={session.focus} />
+    <Activity files={files} byFile={byFile} startedAt={round.startedAt} finishedAt={round.finishedAt} locale={locale} focus={session.focus} />
     {session.error && <div className="error-bar rs-error" role="alert">{session.error}</div>}
-  </div></>;
-}
-
-const FILTER_KINDS: RunVerdict[] = ['block', 'review', 'allow', 'error'];
-/** Tìm tài liệu theo tên và lọc theo kết luận; chỉ áp dụng cho hai thẻ theo từng tài liệu (bằng chứng, hoạt động), các số tổng vẫn tính cả lượt. */
-function FilterBar({ total, shown, files, byFile, locale }: { total: number; shown: number; files: string[]; byFile: Record<string, AgentFileState>; locale: AppLocale }) {
-  const vi = locale === 'vi';
-  const { query, verdicts, focus, setQuery, toggleVerdict, clear, requestFocus } = useResultsFilter();
-  const searchRef = useRef<HTMLInputElement>(null), chipsRef = useRef<HTMLDivElement>(null);
-  const count = (kind: RunVerdict) => files.filter(file => byFile[file]?.run && runVerdict(byFile[file].run!, locale) === kind).length;
-  useEffect(() => {
-    if (!focus) return;
-    if (focus === 'search') searchRef.current?.focus(); else chipsRef.current?.querySelector('button')?.focus();
-    requestFocus(null);
-  }, [focus, requestFocus]);
-  const filtering = Boolean(query.trim()) || verdicts.length > 0;
-  return <div className="rs-filter" role="search" aria-label={vi ? 'Tìm và lọc tài liệu' : 'Search and filter documents'}>
-    <input ref={searchRef} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={vi ? 'Tìm tài liệu theo tên…' : 'Search documents by name…'} aria-label={vi ? 'Tìm tài liệu theo tên' : 'Search documents by name'} />
-    <div className="rs-chips" ref={chipsRef} role="group" aria-label={vi ? 'Lọc theo kết luận' : 'Filter by verdict'}>
-      {FILTER_KINDS.map(kind => <button key={kind} type="button" className={`rs-chip ${verdicts.includes(kind) ? 'on' : ''}`} aria-pressed={verdicts.includes(kind)} onClick={() => toggleVerdict(kind)}>
-        {VERDICT_TEXT[kind][vi ? 0 : 1]} <b>{count(kind)}</b></button>)}
-    </div>
-    {filtering && <span className="rs-filter-note">{vi ? `Đang hiện ${shown}/${total} tài liệu ở thẻ Bằng chứng và Hoạt động` : `Showing ${shown}/${total} documents in the Evidence and Activity cards`} <button type="button" onClick={clear}>{vi ? 'Xóa lọc' : 'Clear'}</button></span>}
   </div>;
 }
 

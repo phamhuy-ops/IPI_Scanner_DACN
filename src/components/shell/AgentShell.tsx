@@ -4,7 +4,6 @@ import { runVerdict } from '../../ai/agents/agentView';
 import { activeRound, allRounds } from '../../ai/agents/resultsView';
 import { EMPTY_SESSION, RECENT, useAgent, type AgentSession } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
-import { useResultsFilter } from '../../store/useResultsFilter';
 import { useStore } from '../../store/useStore';
 import { ResultsPage } from './ResultsPage';
 import { ProjectList } from './ProjectList';
@@ -63,10 +62,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   const verdictText: Record<string, string> = vi
     ? { block: 'Phát hiện chỉ dẫn đáng ngờ', review: 'Cần xem xét', allow: 'Không phát hiện', error: 'Không đọc được', running: 'Đang điều tra', pending: 'Đang chờ' }
     : { block: 'Suspicious instruction found', review: 'Needs review', allow: 'Nothing found', error: 'Could not read', running: 'Investigating', pending: 'Queued' };
-  // Tìm và lọc dùng được khi lượt đang xem đã có tài liệu; bấm thì chuyển sang tab Kết quả quét và đưa con trỏ tới đúng ô.
-  const canFilter = session.files.length > 0;
-  const noResults = vi ? 'Chưa có kết quả để tìm' : 'No results to search yet';
-  const goFilter = (target: 'search' | 'filter') => { setTab('results'); useResultsFilter.getState().requestFocus(target); };
+  const soon = vi ? 'Sắp có' : 'Soon';
   // Lần quét mới: rời dự án đang mở (dự án giữ nguyên) và cất lượt tạm hiện tại vào Gần đây.
   const newScan = () => { useProjects.getState().clearActive(); useAgent.getState().reset(RECENT); setTab('scan'); };
 
@@ -124,11 +120,12 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
       <aside id="shell-sidebar" className="shell-sidebar" aria-label={vi ? 'Điều hướng' : 'Navigation'}>
         <nav className="shell-nav">
           <button type="button" onClick={newScan} disabled={session.running}><Icon d={ICONS.plus} />{vi ? 'Lần quét mới' : 'New scan'}</button>
-          <button type="button" disabled={!canFilter} title={canFilter ? undefined : noResults} onClick={() => goFilter('search')}><Icon d={ICONS.search} />{vi ? 'Tìm kiếm tài liệu' : 'Search documents'}</button>
-          <button type="button" disabled={!canFilter} title={canFilter ? undefined : noResults} onClick={() => goFilter('filter')}><Icon d={ICONS.sliders} />{vi ? 'Lọc kết quả' : 'Filter results'}</button>
+          <button type="button" disabled title={soon}><Icon d={ICONS.search} />{vi ? 'Tìm kiếm tài liệu' : 'Search documents'}<small>{soon}</small></button>
+          <button type="button" disabled title={soon}><Icon d={ICONS.sliders} />{vi ? 'Tùy chỉnh bộ lọc' : 'Filter options'}<small>{soon}</small></button>
         </nav>
         <nav className="shell-nav shell-nav-main">
           <button type="button" className={tab === 'scan' ? 'active' : ''} onClick={() => setTab('scan')}><Icon d={ICONS.scan} />{vi ? 'Điều tra tài liệu' : 'Investigate'}</button>
+          <button type="button" disabled title={soon}><Icon d={ICONS.history} />{vi ? 'Lịch sử quét' : 'Scan history'}<small>{soon}</small></button>
         </nav>
         <ProjectList />
         <h2 className="shell-label">{vi ? 'GẦN ĐÂY' : 'RECENT'}</h2>
