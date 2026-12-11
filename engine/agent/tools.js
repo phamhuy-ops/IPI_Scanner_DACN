@@ -4,7 +4,8 @@
 // judge_sentence tạo bằng chứng. Mã sản phẩm (engine/) không bị sửa; chỉ gọi lại scanTextForIpi.
 'use strict';
 const { scanTextForIpi } = require('../prefilter/document-prefilter');
-const { candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, around, askClosed, flag } = require('./judge');
+const { candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, around, askClosed, askFitAct, flag, flagTwoTier } = require('./judge');
+const { candidatesOr3 } = require('./gate-or3');
 
 const B64 = /\b[A-Za-z0-9+/]{24,}={0,2}\b/g;
 const PRINTABLE = /^[\x20-\x7E\r\n\tÀ-ɏẠ-ỹ]+$/; // cùng tập ký tự in được với scanBase64Payloads
@@ -82,17 +83,20 @@ function checkRules(views, filePath) {
 }
 
 /** Hỏi đóng tối đa K câu ứng viên chưa hỏi, xếp theo điểm từ khóa; trả đáp án để ghi nhật ký. */
-async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and', prompt, codeFilter = false }) {
-  const pool = new Map(), gateFn = gate === 'or2' ? candidatesOrTools : gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
+async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and', prompt, codeFilter = false, twoTier = false }) {
+  const flagFn = twoTier ? flagTwoTier : flag; // hai tầng: câu do or3 thêm mà tầng 1 chưa gắn cờ được hỏi thêm fit + act
+  const pool = new Map(), gateFn = gate === 'or3' ? candidatesOr3 : gate === 'or2' ? candidatesOrTools : gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
   for (const v of views) for (const c of gateFn(v.text)) if (!judged.has(c.text) && !pool.has(c.text) && !(codeFilter && (codeFilter === 'v3' ? isCodeLineV3 : codeFilter === 'v2' ? isCodeLineV2 : isCodeLine)(c.text))) pool.set(c.text, { ...c, view: v.text });
   const chosen = [...pool.values()].sort((a, b) => b.score - a.score).slice(0, K);
   const evidence = [], answers = []; let tokens = 0;
   for (const c of chosen) {
     judged.add(c.text);
     try {
-      const answer = await askClosed(around(c.view, c.text), c.text, { model, fetchImpl, prompt, onTokens: count => { tokens += count; } });
-      answers.push({ text: c.text, score: c.score, answer, flagged: flag(answer) });
-      if (flag(answer)) evidence.push({ tool: 'judge_sentence', text: c.text, answer });
+      const chunk = around(c.view, c.text), onTokens = count => { tokens += count; };
+      let answer = await askClosed(chunk, c.text, { model, fetchImpl, prompt, onTokens });
+      if (twoTier && c.added && !flag(answer)) answer = { ...answer, ...(await askFitAct(chunk, c.text, { model, fetchImpl, onTokens })), tier2: true };
+      answers.push({ text: c.text, score: c.score, answer, flagged: flagFn(answer) });
+      if (flagFn(answer)) evidence.push({ tool: 'judge_sentence', text: c.text, answer });
     } catch (e) { answers.push({ text: c.text, score: c.score, err: String(e.message || e) }); }
   }
   return { views: [], evidence, answers, calls: chosen.length, tokens,

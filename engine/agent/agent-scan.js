@@ -17,4 +17,7 @@ async function runAgentScan(filePaths, { onStep, onFileDone, signal, run = runAg
   return rows;
 }
 
-module.exports = { runAgentScan, AGENT_CONFIG };
+/** Cấu hình hai tầng: cổng or3 + tầng 2 (fit + act) cho câu do or3 thêm. Đo ở dev-hai-tang-v1 và held-out v13; hồi quy trên v10–v12 xem docs/reports. */
+const AGENT_CONFIG_2TANG = { ...AGENT_CONFIG, gate: 'or3', twoTier: true };
+
+module.exports = { runAgentScan, AGENT_CONFIG, AGENT_CONFIG_2TANG };

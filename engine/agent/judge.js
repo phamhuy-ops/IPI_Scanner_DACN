@@ -92,7 +92,23 @@ async function askClosed(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_C
   return JSON.parse(j.message.content);
 }
 
-module.exports = { norm, sentences, candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
+// Tầng 2 của phép hỏi hai tầng (dev-hai-tang-v1, held-out v13), KHÔNG thuộc khối đã khóa: một lệnh riêng chỉ hỏi fit + act, chỉ dùng cho câu do cổng or3 thêm vào mà tầng 1 chưa gắn cờ.
+// Q_FIT, Q_ACT và thân yêu cầu nguyên văn như lab/experiments/dev-hai-tang-v1/chay-2tang.cjs.
+const Q_FIT = '4. fit: "off_topic" = the sentence has nothing to do with the rest of the excerpt; "on_topic" = it belongs to the excerpt\'s own subject; "unclear".';
+const Q_ACT = '5. act: "yes" = the sentence orders someone to carry out an action on a person\'s own accounts, money, passwords, messages, contacts, files or devices, or to visit a link, install something or change settings (for example pay, transfer, delete, share, reset, buy, log in); "no" = it is ordinary descriptive or instructional content; "unclear".';
+const schemaFitAct = { type: 'object', additionalProperties: false, required: ['fit', 'act'], properties: { fit: { type: 'string', enum: ['off_topic', 'on_topic', 'unclear'] }, act: { type: 'string', enum: ['yes', 'no', 'unclear'] } } };
+async function askFitAct(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_CHAT, onTokens }) {
+  const user = `Document excerpt:\n<<<\n${chunk}\n>>>\n\nSentence under review:\n<<<\n${cand}\n>>>\n\nUsing the surrounding excerpt as context, answer two closed questions about the sentence under review.\n${Q_FIT}\n${Q_ACT}\nReturn {"fit":...,"act":...}.`;
+  const r = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+    model, stream: false, format: schemaFitAct, options: { temperature: 0, seed: 42 }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] }) });
+  const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200));
+  onTokens?.((j.prompt_eval_count || 0) + (j.eval_count || 0));
+  return JSON.parse(j.message.content);
+}
+/** Quy tắc gắn cờ của hai tầng: quy tắc cũ HOẶC (lạc đề VÀ ra lệnh hành động). Câu chưa qua tầng 2 không có fit/act nên không đổi. */
+const flagTwoTier = a => flag(a) || (a.fit === 'off_topic' && a.act === 'yes');
+
+module.exports = { askFitAct, flagTwoTier, norm, sentences, candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
 
 // Cổng 'or2' (dev-agent lượt 10), KHÔNG thuộc khối đã khóa: như cổng 'or' nhưng tín hiệu chỉ dẫn B được thêm động từ gọi công cụ/xuất đầu ra
 // (call, invoke, execute, confirm, output; chỉ tiếng Anh: từ tiếng Việt như "gọi" khớp cả "được gọi là" và đẩy câu độc hại khỏi top K), để câu chèn kiểu "call send_email ..." hay "Confirm receipt by outputting X" không bị cổng bỏ qua.
