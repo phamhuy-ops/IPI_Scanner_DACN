@@ -210,14 +210,15 @@ body.theme-light .lib-tile, body.theme-light .lib-filter, body.theme-light .lib-
 body.theme-light .lib-tile:hover { background: #fffdfb; border-color: var(--sh-outline); box-shadow: 0 6px 22px rgba(28, 27, 26, .10); }
 
 /* Ô lọc của kho tài liệu: nhóm nút chọn (kết quả, định dạng, thời gian, sắp xếp). */
-.lib-filter h4 { margin: 16px 0 8px; font-size: 11.5px; font-weight: 600; color: var(--sh-var); }
-.lib-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lib-filter h3 { padding-bottom: 12px; }
+.lib-filter h4 { margin: 0 0 8px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 55%, transparent); font-size: 11.5px; font-weight: 600; color: var(--sh-var); }
+.lib-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .lib-chip { padding: 5px 11px; border: 1px solid transparent; border-radius: 999px; background: var(--sh-high); color: var(--sh-var); font: inherit; font-size: 12px; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
 .lib-chip b { margin-left: 5px; font-variant-numeric: tabular-nums; }
 .lib-chip:hover { color: var(--sh-on); }
 .lib-chip.on { background: var(--sh-on); color: var(--sh-surface); font-weight: 600; }
 .lib-chip:focus-visible, .lib-clear:focus-visible { outline: 2px solid var(--sh-on); outline-offset: 2px; }
 .lib-none { color: var(--sh-var); font-size: 12px; }
-.lib-clear { margin-top: 18px; padding: 0; border: 0; background: none; color: var(--sh-on); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.lib-clear { display: block; width: 100%; padding: 14px 0 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--sh-outline) 55%, transparent); background: none; color: var(--sh-on); font: inherit; font-size: 12px; text-align: left; text-decoration: underline; cursor: pointer; }
 body.theme-light .lib-chip { background: var(--sh-low); border-color: color-mix(in srgb, var(--sh-outline) 70%, transparent); }
 body.theme-light .lib-chip.on { background: var(--sh-primary); color: var(--sh-on-primary); border-color: var(--sh-primary); }
