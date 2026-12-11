@@ -176,7 +176,7 @@ body.theme-light .rs { --rs-block: #c0392b; --rs-review: #b7791f; --rs-allow: #1
 }
 @media (prefers-reduced-motion: reduce) { .st::after, .st .mk, .st .nm, .st .ct { transition: none; } .slide, .pos i, .rs-dist i { transition: none; } }
 
-/* Trang "Tìm kiếm tài liệu": mỗi tài liệu đã quét là một ô kiểu thư mục, 4 ô một dòng, mỗi ô hình vuông; bên phải là ô lọc. */
+/* Trang "Tìm kiếm tài liệu": mỗi tài liệu đã quét là một ô kiểu thư mục, 4 ô một dòng, cao vừa nội dung; bên phải là ô lọc. */
 .lib { display: grid; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 22px; align-items: start; margin: 0; padding: 0; }
 .lib-main { display: contents; }
 .lib-head { grid-column: 1; grid-row: 1; }
@@ -191,7 +191,7 @@ body.theme-light .rs { --rs-block: #c0392b; --rs-review: #b7791f; --rs-allow: #1
 .lib-head input:focus-visible, .lib-tile:focus-visible { outline: 2px solid var(--sh-on); outline-offset: 2px; }
 .lib-head span { color: var(--sh-var); font-size: 12px; font-variant-numeric: tabular-nums; }
 .lib-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-.lib-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 16px; width: 100%; aspect-ratio: 1 / 1; padding: 14px; overflow: hidden; border: 1px solid transparent; border-radius: 22px; background: var(--sh-container); color: var(--sh-on); text-align: left; cursor: pointer; transition: background .15s; }
+.lib-tile { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 14px; width: 100%; padding: 18px; overflow: hidden; border: 1px solid transparent; border-radius: 22px; background: var(--sh-container); color: var(--sh-on); text-align: left; cursor: pointer; transition: background .15s; }
 .lib-tile:hover { background: var(--sh-high); }
 .lib-info { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; min-width: 0; }
 .lib-tile strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 600; margin-bottom: 2px; }
