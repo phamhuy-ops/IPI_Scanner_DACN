@@ -138,7 +138,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         <nav className="shell-nav shell-nav-main">
           <button type="button" className={tab === 'scan' ? 'active' : ''} onClick={() => setTab('scan')}><Icon d={ICONS.scan} />{vi ? 'Điều tra tài liệu' : 'Investigate'}</button>
         </nav>
-        <ProjectList />
+        <ProjectList onOpen={() => setTab('scan')} />
         <h2 className="shell-label">{vi ? 'GẦN ĐÂY' : 'RECENT'}</h2>
         <ul className="shell-recent">{recent.length ? recent.map(({ id, title, verdict, current, pinned }) => <li key={id}>
           {naming?.id === id ? <form className="shell-project-edit" onSubmit={event => { event.preventDefault(); submitName(); }}>

@@ -6,7 +6,7 @@ import { ContextMenu } from './ContextMenu';
 import { Icon, ICONS } from './icons';
 
 /** Danh sách dự án trong thanh bên: nhóm gập được, mục chọn dùng cùng kiểu hộp nổi như các mục khác. */
-export function ProjectList() {
+export function ProjectList({ onOpen }: { onOpen?: () => void }) {
   const { projects: stored, activeId, createProject, renameProject, selectProject, deleteProject, togglePin, storageError } = useProjects();
   const projects = [...stored].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))); // sắp ổn định: ghim lên đầu, còn lại giữ thứ tự tạo
   const vi = useStore(state => state.locale) === 'vi';
@@ -26,7 +26,7 @@ export function ProjectList() {
     const label = `${vi ? 'Dự án' : 'Project'} ${projects.length + 1}`;
     createProject(label);
     const id = useProjects.getState().activeId;
-    if (id) { setOpen(true); setName(label); setEditing(id); }
+    if (id) { setOpen(true); setName(label); setEditing(id); onOpen?.(); }
   };
   const save = (id: string) => { if (name.trim()) renameProject(id, name); setEditing(null); };
 
@@ -46,7 +46,7 @@ export function ProjectList() {
         </form> : <div className={`shell-project ${activeId === project.id ? 'is-focus' : ''}`}>
           <button type="button" className="shell-project-open" disabled={busy} aria-current={activeId === project.id ? 'true' : undefined}
             onContextMenu={event => { event.preventDefault(); setConfirmDelete(false); setMenu({ x: event.clientX, y: event.clientY, id: project.id }); }}
-            onClick={() => selectProject(project.id)}>{project.pinned && <span className="pin" aria-label={vi ? 'Đã ghim' : 'Pinned'}><Icon d={ICONS.pin} size={13} /></span>}{project.name}</button>
+            onClick={() => { selectProject(project.id); onOpen?.(); }}>{project.pinned && <span className="pin" aria-label={vi ? 'Đã ghim' : 'Pinned'}><Icon d={ICONS.pin} size={13} /></span>}{project.name}</button>
         </div>}
       </li>)}
     </ul>}
