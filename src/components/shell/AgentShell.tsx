@@ -59,9 +59,6 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
     const title = sessionTitle(item, vi);
     return { id: item.id, title, verdict, current: item === recentCurrent && activeId === null, pinned: Boolean(item.pinned) };
   }), [recentCurrent, recentArchive, activeId, locale, vi]);
-  const verdictText: Record<string, string> = vi
-    ? { block: 'Phát hiện chỉ dẫn đáng ngờ', review: 'Cần xem xét', allow: 'Không phát hiện', error: 'Không đọc được', running: 'Đang điều tra', pending: 'Đang chờ' }
-    : { block: 'Suspicious instruction found', review: 'Needs review', allow: 'Nothing found', error: 'Could not read', running: 'Investigating', pending: 'Queued' };
   const soon = vi ? 'Sắp có' : 'Soon';
   // Lần quét mới: rời dự án đang mở (dự án giữ nguyên) và cất lượt tạm hiện tại vào Gần đây.
   const newScan = () => { useProjects.getState().clearActive(); useAgent.getState().reset(RECENT); setTab('scan'); };
@@ -137,7 +134,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
             if (id !== recentCurrent?.id) useAgent.getState().open(RECENT, id);
             setTab('scan');
           }}>
-            <span><strong title={title}>{title}</strong><small>{verdictText[verdict]}</small></span>{pinned && <span className="pin" aria-label={vi ? 'Đã ghim' : 'Pinned'}><Icon d={ICONS.pin} size={13} /></span>}<i className={`dot dot-${verdict}`} aria-hidden="true" />
+            <span><strong title={title}>{title}</strong></span>{pinned && <span className="pin" aria-label={vi ? 'Đã ghim' : 'Pinned'}><Icon d={ICONS.pin} size={13} /></span>}<i className={`dot dot-${verdict}`} aria-hidden="true" />
           </button>}
         </li>) : <li className="shell-empty">{vi ? 'Chưa có lượt điều tra nào.' : 'No investigations yet.'}</li>}</ul>
         {menu && (() => { const target = recent.find(item => item.id === menu.id); return target ? <ContextMenu x={menu.x} y={menu.y} label={vi ? 'Tùy chọn lượt quét' : 'Scan options'} items={menuItems(target.id, target.title, target.pinned)} onClose={closeMenu} /> : null; })()}
