@@ -240,4 +240,11 @@ describe('useAgent', () => {
     useAgent.getState().remove(session.id);
     expect(useLibrary.getState().docs).toEqual([]);
   });
+  it('tiến độ thật của bước hỏi mô hình: ghi theo tệp và xóa khi bước đó xong', () => {
+    useAgent.setState({ sessions: { p9: { ...EMPTY_SESSION, id: 'p9', prompt: { cards: [] }, files: ['a.md'], running: true } }, runningProject: 'p9' });
+    useAgent.getState().applyEvent('agent:progress', { file: 'a.md', done: 3, total: 11 });
+    expect(useAgent.getState().sessions.p9.byFile['a.md'].progress).toEqual({ done: 3, total: 11 });
+    useAgent.getState().applyEvent('agent:step', { file: 'a.md', step: { n: 6, action: 'judge_sentence', ms: 5 } });
+    expect(useAgent.getState().sessions.p9.byFile['a.md'].progress).toBeUndefined();
+  });
 });

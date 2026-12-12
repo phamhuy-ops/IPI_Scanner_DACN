@@ -144,7 +144,7 @@ export function toolStats(files: string[], byFile: Record<string, AgentFileState
   });
 }
 
-export interface StepRow { id: string; label: string; code: string | null; count: number; total: number; note: string; ms: number | null; done: boolean }
+export interface StepRow { id: string; label: string; code: string | null; count: number; total: number; note: string; ms: number | null; done: boolean; /** Tiến độ thật đang chạy (chỉ bước hỏi mô hình): số câu đã hỏi / tổng số câu của tài liệu đang quét. */ progress?: { done: number; total: number } }
 /** Đường đi của lượt qua 8 bước (đọc, 6 công cụ, kết luận): bao nhiêu tài liệu đã đi qua mỗi bước. */
 export function stepRows(files: string[], byFile: Record<string, AgentFileState>, locale: AppLocale, finished: boolean): StepRow[] {
   const vi = isVi(locale);
@@ -168,7 +168,8 @@ export function stepRows(files: string[], byFile: Record<string, AgentFileState>
     const note = !stat.calls ? none : id === 'check_rules' ? (vi ? `${ruleDocs} tài liệu khớp luật` : `${ruleDocs} document${ruleDocs === 1 ? '' : 's'} matched a rule`)
       : id === 'judge_sentence' ? (vi ? `${asked} câu hỏi, ${flagged} câu bị gắn cờ` : `${asked} asked, ${flagged} flagged`)
         : id === 'extract_hidden' ? (vi ? `${views} vị trí ẩn` : `${views} hidden spot${views === 1 ? '' : 's'}`) : (vi ? `${views} đoạn mới` : `${views} new view${views === 1 ? '' : 's'}`);
-    rows.push({ id, label: stageLabel(id, locale), code: id, count: stat.calls, total, note: note ?? '', ms: stat.calls ? stat.ms : null, done: stat.calls > 0 });
+    const progress = id === 'judge_sentence' ? states.find(state => state?.progress && !state.run)?.progress : undefined;
+    rows.push({ id, label: stageLabel(id, locale), code: id, count: stat.calls, total, note: note ?? '', ms: stat.calls ? stat.ms : null, done: stat.calls > 0, ...(progress && { progress }) });
   }
   rows.push({ id: 'conclude', label: vi ? 'Kết luận' : 'Verdict', code: null, count: runs.length, total, done: finished && runs.length === total && total > 0,
     note: finished ? (vi ? `Quét hoàn tất ${total} tài liệu` : `Scan finished for ${total} document${total === 1 ? '' : 's'}`) : (vi ? 'Đang quét…' : 'Scanning…'), ms: null });

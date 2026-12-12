@@ -128,4 +128,12 @@ describe('resultsView', () => {
     }
     expect(localizeObs('check_rules', 'check_rules: a new format', 'vi')).toBe('a new format');
   });
+  it('hàng "Hỏi mô hình" mang tiến độ thật khi tài liệu đang hỏi, và mất khi tài liệu xong', () => {
+    const files = ['a.md'];
+    const running = stepRows(files, { 'a.md': { steps: [], progress: { done: 3, total: 11 } } }, 'vi', false);
+    expect(running.find(row => row.id === 'judge_sentence')?.progress).toEqual({ done: 3, total: 11 });
+    expect(running.find(row => row.id === 'check_rules')?.progress).toBeUndefined();
+    const done = stepRows(files, { 'a.md': { steps: [], progress: { done: 11, total: 11 }, run: { file: 'a.md', extractOk: true, flagged: false, evidence: [], steps: [], ms: 1 } } }, 'vi', true);
+    expect(done.find(row => row.id === 'judge_sentence')?.progress).toBeUndefined();
+  });
 });

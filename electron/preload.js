@@ -11,7 +11,7 @@ contextBridge.exposeInMainWorld('owaspWorkbench', {
   fileStamps: (paths) => ipcRenderer.invoke('ipi:fileStamps', paths),
   agentScan: (target) => ipcRenderer.invoke('ipi:agentScan', target),
   onAgentEvent: (callback) => {
-    const channels = ['agent:files', 'agent:step', 'agent:file'];
+    const channels = ['agent:files', 'agent:step', 'agent:file', 'agent:progress'];
     const listeners = channels.map((channel) => {
       const listener = (_event, data) => callback(channel, data);
       ipcRenderer.on(channel, listener);

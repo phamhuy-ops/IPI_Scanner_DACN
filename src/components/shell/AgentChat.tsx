@@ -83,10 +83,11 @@ function ScanBlock({ files, byFile, active, startedAt, cancelled, answer, error,
           const key = `${file}:${stage.id}`, detail = stage.status === 'done' || stage.status === 'error' ? stepDetail(stage.id, state, locale) : null, shown = openStages.has(key);
           const row = <>
             <b aria-hidden="true">{mark[stage.status]}</b><span>{stage.label}</span>
-            <small>{stage.status === 'done' && stage.ms !== undefined ? formatStep(stage.ms, locale) : stage.status === 'active' ? (vi ? 'đang chạy' : 'running') : ''}</small>
+            <small>{stage.status === 'done' && stage.ms !== undefined ? formatStep(stage.ms, locale) : stage.status === 'active' ? (stage.id === 'judge_sentence' && state?.progress?.total ? `${state.progress.done}/${state.progress.total} ${vi ? 'câu' : 'asked'}` : vi ? 'đang chạy' : 'running') : ''}</small>
           </>;
           return <li key={stage.id} data-step={key} className={`chat-stage chat-stage-${stage.status}`}>
             {detail ? <button type="button" className="chat-stage-row" aria-expanded={shown} onClick={() => flipStage(key)}>{row}<span className={`chat-chevron chat-row-chevron ${shown ? 'is-open' : ''}`}><Icon d={ICONS.chevron} size={14} /></span></button> : <div className="chat-stage-row">{row}</div>}
+            {stage.id === 'judge_sentence' && stage.status === 'active' && state?.progress?.total ? <span className="chat-stage-bar" role="progressbar" aria-valuemin={0} aria-valuemax={state.progress.total} aria-valuenow={state.progress.done}><i style={{ width: `${Math.round(100 * state.progress.done / state.progress.total)}%` }} /></span> : null}
             {detail && shown && <StepDetail text={detail} vi={vi} />}
           </li>;
         })}</ol>}

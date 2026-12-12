@@ -75,7 +75,7 @@ async function runAgent(filePath, opts = {}) {
     if (action === 'conclude') { earlyConclude = true; record({ n, avail, action, ms: Date.now() - s0 }); break; }
     let res;
     if (action === 'check_rules') res = T.checkRules(st.views, filePath);
-    else if (action === 'judge_sentence') { res = await T.judgeSentences(st.views, { K, model, fetchImpl, judged, gate, prompt, codeFilter, twoTier }); calls += res.calls; tokens += res.tokens || 0; candidates.push(...res.answers); }
+    else if (action === 'judge_sentence') { res = await T.judgeSentences(st.views, { K, model, fetchImpl, judged, gate, prompt, codeFilter, twoTier, onProgress: opts.onProgress }); calls += res.calls; tokens += res.tokens || 0; candidates.push(...res.answers); }
     else res = { json_values: T.jsonValues, extract_hidden: T.extractHidden, normalize_unicode: T.normalizeUnicode, decode_base64: T.decodeBase64 }[action](st.views);
     if (res.views.length) { st.views.push(...res.views); st.version++; }
     if (action === 'check_rules' || action === 'judge_sentence') st.lastRun[action] = st.version;
