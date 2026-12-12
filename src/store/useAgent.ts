@@ -35,7 +35,7 @@ export const EMPTY_SESSION: AgentSession = { id: '', prompt: null, answer: null,
 export const RECENT = '__recent__';
 const STORAGE_KEY = 'kora-agent-sessions-v1';
 const ARCHIVE_KEY = 'kora-agent-archive-v1';
-const ARCHIVE_LIMIT = 20;
+const ARCHIVE_LIMIT = 100; // mỗi phiên mẫu 4 tài liệu nặng ~10 nghìn ký tự; hạn mức localStorage đo được ~49 triệu ký tự
 
 const revive = (projectId: string, session: AgentSession, index: number): AgentSession =>
   ({ ...EMPTY_SESSION, ...session, id: session.id || `legacy-${projectId}-${index}`, running: false, cancelled: session.cancelled || session.running });
