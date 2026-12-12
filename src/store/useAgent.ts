@@ -115,6 +115,7 @@ const update = (state: AgentState, projectId: string, patch: (session: AgentSess
 // Yêu cầu trả lời đang chờ theo project (để nút Dừng hủy được) và các project vừa bị dừng.
 const pendingAsk = new Map<string, string>();
 const TEXT_KEY = 'text:';
+const PASTE_DIR = /sentinel-agent-paste-[0-9a-f]{16}/;
 const sha256 = async (text: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))).map(byte => byte.toString(16).padStart(2, '0')).join('');
 /** Các tệp mà một lần quét sẽ đọc (thư mục được liệt kê ra như lúc quét); null khi là văn bản dán. */
 const filesOf = async (target: ScanTarget): Promise<string[] | null> => {
@@ -193,6 +194,13 @@ export const useAgent = create<AgentState>((set, get) => {
     await execute(projectId, target, question, itemId);
   },
   findScanned: async (projectId, target) => {
+    // Phiên cũ lưu trước khi có dấu vân tay: tính bù cho các tệp đã quét còn trên máy (coi như chưa sửa; nếu đã sửa thì chỉ bị hỏi thêm một câu). Văn bản dán không khôi phục được.
+    const old = get().sessions[projectId];
+    const lacking = (old?.files ?? []).filter(file => old.byFile[file]?.run && !old.stamps?.[file] && !PASTE_DIR.test(file.replace(/\\/g, '/')));
+    if (lacking.length) {
+      const back = (await window.owaspWorkbench?.fileStamps?.(lacking).catch(() => ({}))) ?? {};
+      if (Object.keys(back).length) set(state => update(state, projectId, session => ({ ...session, stamps: { ...back, ...session.stamps } })));
+    }
     const known = get().sessions[projectId]?.stamps;
     const files = await filesOf(target);
     if (!known) return { dups: [], files };
