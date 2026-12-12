@@ -366,3 +366,6 @@ button.chat-stage-row:hover { background: color-mix(in srgb, var(--sh-high) 45%,
 .side-steps .step-card { margin: 2px 0 8px; }
 .side-list.side-steps > li { display: block; }
 .step-kv .step-key::after { content: ':'; }
+/* Thanh tiến độ thật của bước "Hỏi mô hình" (số câu đã hỏi / tổng số câu). */
+.chat-stage-bar { display: block; height: 3px; margin: 0 16px 10px 38px; border-radius: 999px; background: color-mix(in srgb, var(--sh-var) 22%, transparent); overflow: hidden; }
+.chat-stage-bar i { display: block; height: 100%; border-radius: inherit; background: var(--sh-accent); transition: width .3s ease-out; }

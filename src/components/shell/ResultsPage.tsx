@@ -121,7 +121,8 @@ function Steps({ files, byFile, locale, finished }: Common & { finished: boolean
       const style = { '--dd': `${passed && fresh >= 0 ? (index === 0 ? 0 : (fresh + 1) * STEP_S) : 0}s`, '--fd': `${index + 1 < reached && index + 1 - before >= 0 ? (index + 1 - before) * STEP_S : 0}s`, '--gd': `${running && reached > before ? (reached - before) * STEP_S : 0}s` } as React.CSSProperties;
       return <li key={row.id} className={`st ${row.done ? 'done' : passed ? 'pass' : 'wait'} ${index + 1 < reached ? 'link' : running ? 'going' : ''}`} style={style}>
         <span className="mk" aria-hidden="true">{row.done ? '✓' : '–'}</span>
-        <div className="nm"><b>{row.label}{row.code && <code>{row.code}</code>}</b><small title={row.note}>{row.note}</small></div>
+        <div className="nm"><b>{row.label}{row.code && <code>{row.code}</code>}</b><small title={row.note}>{row.progress ? (vi ? `Đang hỏi: ${row.progress.done}/${row.progress.total} câu` : `Asking: ${row.progress.done}/${row.progress.total}`) : row.note}</small>
+          {row.progress && row.progress.total > 0 && <span className="rs-bar" role="progressbar" aria-valuemin={0} aria-valuemax={row.progress.total} aria-valuenow={row.progress.done}><i style={{ width: `${Math.round(100 * row.progress.done / row.progress.total)}%` }} /></span>}</div>
         <div className="ct"><b>{row.count}/{row.total}</b><small>{row.ms === null ? (row.done || row.id === 'read' || row.id === 'conclude' ? '' : (vi ? 'bỏ qua' : 'skipped')) : formatMs(row.ms, locale)}</small></div>
       </li>;
     })}</ol>

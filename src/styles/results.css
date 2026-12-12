@@ -221,3 +221,7 @@ body.theme-light .lib-tile:hover { background: #fffdfb; border-color: var(--sh-o
 .lib-none { color: var(--sh-var); font-size: 12px; }
 body.theme-light .lib-chip { background: var(--sh-low); border-color: color-mix(in srgb, var(--sh-outline) 70%, transparent); }
 body.theme-light .lib-chip.on { background: var(--sh-primary); color: var(--sh-on-primary); border-color: var(--sh-primary); }
+
+/* Thanh tiến độ thật của bước "Hỏi mô hình" trong thẻ "Các bước xử lý". */
+.rs-bar { display: block; height: 3px; margin-top: 6px; border-radius: 999px; background: color-mix(in srgb, var(--sh-var) 22%, transparent); overflow: hidden; }
+.rs-bar i { display: block; height: 100%; border-radius: inherit; background: var(--rs-allow, #58c89a); transition: width .3s ease-out; }

@@ -107,4 +107,10 @@ describe('agent ReAct trong engine', () => {
     expect(rows.map(row => row.file)).toEqual(['a', 'b']);
     expect(seen).toEqual(['a:1', 'b:1']);
   });
+  it('onProgress báo tiến độ hỏi mô hình theo từng tệp', async () => {
+    const seen = [];
+    const run = async (file, opts) => { opts.onProgress({ done: 0, total: 2 }); opts.onProgress({ done: 2, total: 2 }); return { file }; };
+    await runAgentScan(['a'], { run, onProgress: (file, p) => seen.push(`${file}:${p.done}/${p.total}`) });
+    expect(seen).toEqual(['a:0/2', 'a:2/2']);
+  });
 });

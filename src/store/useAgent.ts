@@ -7,7 +7,7 @@ import { useLibrary, type LibraryDoc } from './useLibrary';
 import type { AgentPosition, AgentRun, AgentStep } from '../types';
 
 export type ScanTarget = { filePaths?: string[]; folderPath?: string; text?: string; demo?: boolean };
-export interface AgentFileState { steps: AgentStep[]; run?: AgentRun; positions?: AgentPosition[]; doneAt?: number }
+export interface AgentFileState { steps: AgentStep[]; run?: AgentRun; positions?: AgentPosition[]; doneAt?: number; /** Tiến độ thật của bước "Hỏi mô hình": đã hỏi bao nhiêu trong tổng số câu. */ progress?: { done: number; total: number } }
 export interface AttachCard { key: string; name: string; badge: string; sub?: string }
 /** Tin nhắn của người dùng trong khung chat: thẻ tệp/thư mục và/hoặc văn bản. */
 export interface AgentPrompt { cards: AttachCard[]; text?: string }
@@ -95,7 +95,7 @@ interface AgentState {
   open: (projectId: string, sessionId: string) => void;
   /** Chọn tài liệu để xem chi tiết (dùng chung giữa danh sách gần đây và bảng kết quả). */
   setFocus: (projectId: string, file: string | null) => void;
-  applyEvent: (channel: 'agent:files' | 'agent:step' | 'agent:file', data: unknown) => void;
+  applyEvent: (channel: 'agent:files' | 'agent:step' | 'agent:file' | 'agent:progress', data: unknown) => void;
 }
 
 /** Phần đưa cho mô hình khi chat: tóm tắt kết quả (không kèm câu chữ trong tài liệu) và lịch sử hỏi đáp. */
@@ -314,10 +314,15 @@ export const useAgent = create<AgentState>((set, get) => {
         for (const file of list) if (byFile[file]?.run) byFile[file] = { steps: [] }; // quét lại tệp đã có: bỏ kết quả cũ
         return patchScan({ ...session, byFile, files: [...session.files, ...list.filter(file => !session.files.includes(file))] }, get().scanItem, { files: list, again: list.filter(file => session.files.includes(file)) });
       }
+      if (channel === 'agent:progress') {
+        const { file, done, total } = data as { file: string; done: number; total: number };
+        const current = session.byFile[file] ?? { steps: [] };
+        return { ...session, byFile: { ...session.byFile, [file]: { ...current, progress: { done, total } } } };
+      }
       if (channel === 'agent:step') {
         const { file, step } = data as { file: string; step: AgentStep };
         const current = session.byFile[file] ?? { steps: [] };
-        return { ...session, byFile: { ...session.byFile, [file]: { ...current, steps: [...current.steps, { ...step, at: Date.now() }] } } };
+        return { ...session, byFile: { ...session.byFile, [file]: { ...current, steps: [...current.steps, { ...step, at: Date.now() }], ...(step.action === 'judge_sentence' && { progress: undefined }) } } };
       }
       const { file, row, positions } = data as { file: string; row: AgentRun; positions?: AgentPosition[] };
       const current = session.byFile[file] ?? { steps: [] };

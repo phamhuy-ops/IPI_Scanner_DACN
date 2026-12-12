@@ -265,6 +265,7 @@ ipcMain.handle('ipi:agentScan', async (event, payload) => {
     const rows = await runAgentScan(filePaths, {
       signal: abortController.signal,
       onStep: (file, step) => send('agent:step', { file, step }),
+      onProgress: (file, progress) => send('agent:progress', { file, ...progress }),
       // runAgentScan không chờ callback này; phải chờ ở đây để mọi kết quả tệp được gửi TRƯỚC khi trả lời lượt quét.
       onFileDone: (file, row) => { pendingFileEvents.push(locateEvidence(file, row.evidence ?? []).then(positions => send('agent:file', { file, row, positions }))); },
     });
