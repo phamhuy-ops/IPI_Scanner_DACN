@@ -206,7 +206,7 @@ function Config({ round, locale }: { round: Round; locale: AppLocale }) {
   </Card>;
 }
 
-const LEGEND: Array<[string, string, string]> = [['ok', 'Ổn định', 'Stable'], ['warn', 'Cần xem xét', 'Needs review'], ['bad', 'Có IPI', 'IPI found'], ['err', 'Lỗi', 'Error']];
+const LEGEND: Array<[string, string, string]> = [['ok', 'An toàn', 'Safe'], ['warn', 'Nghi vấn', 'Suspicious'], ['bad', 'Nguy hiểm', 'Dangerous'], ['err', 'Không xác định', 'Unknown']];
 function Activity({ files, byFile, startedAt, finishedAt, locale, focus }: Common & { startedAt: number | null; finishedAt: number | null; focus: string | null }) {
   const vi = locale === 'vi';
   const [open, setOpen] = useState<Set<string>>(() => new Set([focus && files.includes(focus) ? focus : files.find(file => byFile[file]?.run && runVerdict(byFile[file].run!, locale) === 'block') ?? files[0]].filter(Boolean) as string[]));
