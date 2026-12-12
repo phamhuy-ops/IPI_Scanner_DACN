@@ -247,4 +247,13 @@ describe('useAgent', () => {
     useAgent.getState().applyEvent('agent:step', { file: 'a.md', step: { n: 6, action: 'judge_sentence', ms: 5 } });
     expect(useAgent.getState().sessions.p9.byFile['a.md'].progress).toBeUndefined();
   });
+  it('phiên cũ chưa có dấu vân tay: tính bù cho tệp đã quét nên quét lại vẫn được hỏi; văn bản dán thì bỏ qua', async () => {
+    const asked: string[][] = [];
+    (globalThis as { window?: unknown }).window = { owaspWorkbench: { fileStamps: async (paths: string[]) => { asked.push(paths); return Object.fromEntries(paths.map(path => [path, `h:${path}`])); } } };
+    const done = { steps: [], run: row('d/a.md') };
+    useAgent.setState({ sessions: { old1: { ...EMPTY_SESSION, id: 'old1', prompt: { cards: [] }, files: ['d/a.md', 'C:/tmp/sentinel-agent-paste-0123456789abcdef/van-ban-dan.txt', 'd/b.md'], byFile: { 'd/a.md': done, 'C:/tmp/sentinel-agent-paste-0123456789abcdef/van-ban-dan.txt': { steps: [], run: row('x') }, 'd/b.md': { steps: [] } } } } });
+    const found = await useAgent.getState().findScanned('old1', { filePaths: ['d/a.md', 'd/new.md'] });
+    expect(asked[0]).toEqual(['d/a.md']); // chỉ tệp đã quét xong và không phải văn bản dán
+    expect(found.dups).toEqual(['d/a.md']);
+  });
 });
