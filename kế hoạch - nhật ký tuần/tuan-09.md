@@ -3,7 +3,7 @@
 **Thời gian** 07/12/2026 – 13/12/2026
 **Trạng thái** Đã chốt agent hai tầng (K = 16) làm luồng chính của ứng dụng, sau khi đo trên hai tập mới (v11 tiếng Anh, v12 tiếng Việt DOCX) và held-out v13. Kết quả còn sơ bộ vì câu chèn do Claude soạn và mỗi tập chỉ đo một lần.
 
-**Mục tiêu tuần** Chọn luồng xử lý chính của dự án bằng cách đo các luồng trên cùng một tập kiểm tra mới. **Nhận xét của thầy từ tuần 08:** chưa có, sẽ ghi vào đây khi có.
+**Mục tiêu tuần** Chọn luồng xử lý chính của dự án bằng cách đo các luồng trên cùng một tập kiểm tra mới. **Nhận xét của thầy từ tuần 08:** không có nhận xét.
 
 **Demo ứng dụng Electron (Kora.i)**
 
