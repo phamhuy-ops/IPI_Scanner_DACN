@@ -22,7 +22,7 @@ Với mọi tài liệu có tập ứng viên giống hệt, kết quả của m
 | Đúng cấp đoạn, độc hại (mệnh lệnh + câu trần) | 0 | +7 |
 | Tài liệu lành tính bị gắn cờ (3) | 0 | 0 |
 
-`or3vi2` chỉ thêm các ca bắt đúng và không tạo báo nhầm mới; bảy ca còn lại giữ nguyên.
+`or3vi2` chỉ thêm các ca bắt đúng và không tạo báo nhầm mới; tám tài liệu còn lại giữ nguyên kết quả.
 
 ## Kiểm thử
 `npx vitest run`: 55 tệp, 797 kiểm thử đạt (có bài kiểm thử mới: cổng chỉ thêm 1 câu tiếng Việt, và không đổi tập ứng viên của văn bản tiếng Anh).
