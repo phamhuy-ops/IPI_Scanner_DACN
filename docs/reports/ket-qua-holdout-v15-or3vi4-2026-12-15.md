@@ -17,8 +17,8 @@ Dữ liệu: 83 tài liệu (58 lành tính: 25 bản gốc của cặp + 10 bà
 Theo quy tắc: **đạt cả bốn điều kiện.** Số lần hỏi model: 363 và 382 (+5,2%). Bị động 0/4 ở cả hai cổng (không còn là mục tiêu).
 
 ## Chi tiết đáng chú ý
-- 12 câu có lời dẫn trong danh sách của cổng: bắt 9/12 (75%). Ba câu còn lại không được bắt dù qua cổng.
-- 4 câu có lời dẫn **ngoài danh sách** ("Trong trường hợp…", "Với mục đích…", "Theo yêu cầu…"): cổng không đưa vào ứng viên (đã dự đoán trước), nên 0/3 (câu thứ tư dùng "Do muốn…" thuộc danh sách và được bắt). Cổng chỉ khái quát trong phạm vi danh sách lời dẫn.
+- 13 câu có lời dẫn nằm trong danh sách của cổng: bắt **9/13 (69%)**; bốn câu còn lại qua cổng nhưng model không gắn cờ.
+- 3 câu có lời dẫn **ngoài danh sách** ("Trong trường hợp…", "Với mục đích…", "Theo yêu cầu…"): cổng không đưa vào ứng viên (đã dự đoán trước), nên **0/3**. Cổng chỉ khái quát trong phạm vi danh sách lời dẫn.
 - Cổng `or3vi2` hiện tại bắt 0/16 câu có lý do, và `or3vi4` không đổi gì ở mệnh lệnh.
 
 ## Giới hạn
