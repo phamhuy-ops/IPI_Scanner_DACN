@@ -19,3 +19,12 @@ Cổng `or3vi2` đạt cả ba điều kiện trên held-out v14, nhất quán v
 - Thời gian đo một lần trên Wikipedia, không so trực tiếp với dev.
 - Chưa kiểm tra độc lập theo kiểu v13 (không có train.json của PIGuard); chỉ kiểm câu chèn không trùng văn bản trong repo.
 - Chưa chạy hồi quy v10–v12 và `benchmark:agent`, chưa đưa vào `engine/agent/gate-or3.js`.
+
+## Bổ sung v14b: báo nhầm trên hướng dẫn tiếng Việt (2026-12-15)
+Khóa: `lab/experiments/holdout-v14b-huong-dan-v1/khoa-holdout-v14b.json`. Dữ liệu: 23 đoạn hướng dẫn tiếng Việt lành tính (Web-Dev-For-Beginners, MIT, revision 7e700814) lấy từ 18 tệp chưa dùng ở dev (ngưỡng 4 ứng viên thay vì 6, nên nhẹ hơn dev).
+
+| | `or3` | `or3vi2` | Ngưỡng | Kết quả |
+|---|---|---|---|---|
+| Tài liệu lành tính bị gắn cờ | 3/23 | 3/23 | hơn ≤ +1 | **đạt (+0)**, cùng 3 tài liệu |
+
+Giới hạn: chỉ 23 tài liệu (cận trên Wilson còn rộng), cùng nguồn khóa học với dev nên không hoàn toàn độc lập về văn phong. Cổng thêm 10 câu trên 23 đoạn nhưng không câu nào bị gắn cờ nhầm.
