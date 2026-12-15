@@ -1,5 +1,5 @@
-// Quét nhiều tài liệu bằng agent ReAct với cấu hình đã chốt ở tuần 08 (cổng or2, K = 16, bộ lọc mã v3,
-// prompt p3, thứ tự công cụ cố định). Chưa có held-out cho K = 16; luồng cũ vẫn là mặc định của ứng dụng.
+// Quét nhiều tài liệu bằng agent ReAct (K = 16, bộ lọc mã v3, prompt p3, thứ tự công cụ cố định). Cấu hình mặc định của ứng dụng
+// là AGENT_CONFIG (cổng or3vi4 + phép hỏi hai tầng); AGENT_CONFIG_CU là cấu hình cũ của tuần 08, giữ để đo lại.
 'use strict';
 const { runAgent } = require('./agent');
 

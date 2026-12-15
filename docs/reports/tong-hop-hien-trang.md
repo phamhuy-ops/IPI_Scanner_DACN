@@ -1,5 +1,7 @@
 # Tổng hợp hiện trạng dự án
 
+> **Tài liệu lịch sử:** dừng ở 2026-10-28 và nói về luồng cổ điển (Detector + Verifier). Hiện trạng và số liệu của agent Kora.i: [tong-hop-ket-qua-agent-2026-12-15.md](tong-hop-ket-qua-agent-2026-12-15.md).
+
 Cập nhật 2026-10-28. **Ưu tiên 1 chưa hoàn thành. Ưu tiên hiện tại là nâng luồng xử lý Agent, không train; adapter cũ chưa đưa vào Agent.**
 
 Lượt tiếp đã loại phục hồi citation sau kiểm tra hồi quy: v2 qua đối chứng30 ca cùng input path (đúng nhãn10→13/30, lỗi5→0, FP/false clear không tăng, p9513,12→15,18 giây), nhưng tái hiện cùng request ở ca HTML đã biết gây false clear mới. Đã gỡ code/option thử, không bật mặc định hoặc đo full96/holdout cho ứng viên này. Giữ bộ đo hai pha cùng đường dẫn và config JSON để giảm nhiễu phép so sánh, vẫn34 script. [Nhật ký mục7 và toàn bộ bằng chứng](../../kế%20hoạch%20-%20nhật%20ký%20tuần/tuan-03.md#7-đo-phục-hồi-citation-sửa-phép-đối-chứng-và-loại-ứng-viên-sau-kiểm-tra-hồi-quy).
