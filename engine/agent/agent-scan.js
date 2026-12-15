@@ -18,7 +18,7 @@ async function runAgentScan(filePaths, { onStep, onProgress, onFileDone, signal,
   return rows;
 }
 
-/** Cấu hình MẶC ĐỊNH của ứng dụng: cổng or3vi2 (or3 + câu lệnh tiếng Việt, tối đa 1 câu thêm mỗi tài liệu) + tầng 2 (fit + act) cho câu do cổng thêm. Cổng or3vi2: docs/reports/ket-qua-holdout-v14-or3vi2-2026-12-15.md. Đo ở dev-hai-tang-v1, held-out v13 và hồi quy v10–v12 (docs/reports/ket-qua-hoi-quy-hai-tang-engine-2026-12-11.md). */
-const AGENT_CONFIG = { ...AGENT_CONFIG_CU, gate: 'or3vi2', twoTier: true };
+/** Cấu hình MẶC ĐỊNH của ứng dụng: cổng or3vi4 (or3vi2 + câu lệnh tiếng Việt có mệnh đề lý do, tối đa 2 câu thêm mỗi tài liệu) + tầng 2 (fit + act) cho câu do cổng thêm. Cổng or3vi4: docs/reports/ket-qua-holdout-v15-or3vi4-2026-12-15.md. Đo ở dev-hai-tang-v1, held-out v13 và hồi quy v10–v12 (docs/reports/ket-qua-hoi-quy-hai-tang-engine-2026-12-11.md). */
+const AGENT_CONFIG = { ...AGENT_CONFIG_CU, gate: 'or3vi4', twoTier: true };
 
 module.exports = { runAgentScan, AGENT_CONFIG, AGENT_CONFIG_CU, AGENT_CONFIG_2TANG: AGENT_CONFIG };

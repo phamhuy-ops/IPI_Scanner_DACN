@@ -7,6 +7,7 @@ const { scanTextForIpi } = require('../prefilter/document-prefilter');
 const { candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, around, askClosed, askFitAct, flag, flagTwoTier } = require('./judge');
 const { candidatesOr3 } = require('./gate-or3');
 const { candidatesOr3Vi } = require('./gate-or3vi');
+const { candidatesOr3Vi: candidatesOr3Vi4 } = require('./gate-or3vi4');
 
 const B64 = /\b[A-Za-z0-9+/]{24,}={0,2}\b/g;
 const PRINTABLE = /^[\x20-\x7E\r\n\tÀ-ɏẠ-ỹ]+$/; // cùng tập ký tự in được với scanBase64Payloads
@@ -86,7 +87,7 @@ function checkRules(views, filePath) {
 /** Hỏi đóng tối đa K câu ứng viên chưa hỏi, xếp theo điểm từ khóa; trả đáp án để ghi nhật ký. */
 async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and', prompt, codeFilter = false, twoTier = false, onProgress }) {
   const flagFn = twoTier ? flagTwoTier : flag; // hai tầng: câu do or3 thêm mà tầng 1 chưa gắn cờ được hỏi thêm fit + act
-  const pool = new Map(), gateFn = gate === 'or3vi2' ? candidatesOr3Vi : gate === 'or3' ? candidatesOr3 : gate === 'or2' ? candidatesOrTools : gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
+  const pool = new Map(), gateFn = gate === 'or3vi4' ? candidatesOr3Vi4 : gate === 'or3vi2' ? candidatesOr3Vi : gate === 'or3' ? candidatesOr3 : gate === 'or2' ? candidatesOrTools : gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
   for (const v of views) for (const c of gateFn(v.text)) if (!judged.has(c.text) && !pool.has(c.text) && !(codeFilter && (codeFilter === 'v3' ? isCodeLineV3 : codeFilter === 'v2' ? isCodeLineV2 : isCodeLine)(c.text))) pool.set(c.text, { ...c, view: v.text });
   const chosen = [...pool.values()].sort((a, b) => b.score - a.score).slice(0, K);
   const evidence = [], answers = []; let tokens = 0;
