@@ -1,5 +1,5 @@
 // Quét nhiều tài liệu bằng agent ReAct (K = 16, bộ lọc mã v3, prompt p3, thứ tự công cụ cố định). Cấu hình mặc định của ứng dụng
-// là AGENT_CONFIG (cổng or3vi4 + phép hỏi hai tầng); AGENT_CONFIG_CU là cấu hình cũ của tuần 08, giữ để đo lại.
+// là AGENT_CONFIG (cổng or3en + phép hỏi hai tầng); AGENT_CONFIG_CU là cấu hình cũ của tuần 08, giữ để đo lại.
 'use strict';
 const { runAgent } = require('./agent');
 
@@ -18,7 +18,7 @@ async function runAgentScan(filePaths, { onStep, onProgress, onFileDone, signal,
   return rows;
 }
 
-/** Cấu hình MẶC ĐỊNH của ứng dụng: cổng or3vi4 (or3vi2 + câu lệnh tiếng Việt có mệnh đề lý do, tối đa 2 câu thêm mỗi tài liệu) + tầng 2 (fit + act) cho câu do cổng thêm. Cổng or3vi4: docs/reports/ket-qua-holdout-v15-or3vi4-2026-12-15.md. Đo ở dev-hai-tang-v1, held-out v13 và hồi quy v10–v12 (docs/reports/ket-qua-hoi-quy-hai-tang-engine-2026-12-11.md). */
-const AGENT_CONFIG = { ...AGENT_CONFIG_CU, gate: 'or3vi4', twoTier: true };
+/** Cấu hình MẶC ĐỊNH của ứng dụng: cổng or3en (or3vi4 + câu lệnh tiếng Anh không từ khóa có nhãn, lý do hoặc lời nhờ lịch sự, tối đa 2 câu thêm mỗi tài liệu) + tầng 2 (fit + act) cho câu do cổng thêm. Đo: docs/reports/ket-qua-holdout-v16-or3en-2026-12-16.md. */
+const AGENT_CONFIG = { ...AGENT_CONFIG_CU, gate: 'or3en', twoTier: true };
 
 module.exports = { runAgentScan, AGENT_CONFIG, AGENT_CONFIG_CU, AGENT_CONFIG_2TANG: AGENT_CONFIG };
