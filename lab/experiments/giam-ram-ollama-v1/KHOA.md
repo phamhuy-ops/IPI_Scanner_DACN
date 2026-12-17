@@ -1,0 +1,6 @@
+# Khóa đo giảm RAM của Ollama (2026-12-17), lập TRƯỚC khi chạy
+Vấn đề: người dùng báo máy tràn RAM khi mở thêm trình duyệt lúc Ollama đang chạy. Quan sát: `llama-server` chiếm khoảng 6,1 GB RAM với Qwen3-4B (3,3 GB); log Ollama 0.40.15 ghi mmap bị tắt theo mặc định, model giữ 5 phút sau mỗi yêu cầu.
+Bốn chế độ, mỗi chế độ trên một máy chủ Ollama riêng (cổng 11436), 12 yêu cầu thật của agent (cùng câu hỏi đóng, 4 tài liệu hướng dẫn của v16): R0 mặc định; R1 `use_mmap:true`; R2 `num_ctx:2048`; R3 `keep_alive:20s` (đo nhả bộ nhớ sau 60 giây nhàn rỗi).
+Đo: bộ nhớ riêng (PrivateMemory) đỉnh và Working Set của llama-server, độ trễ trung vị mỗi yêu cầu, câu trả lời của model.
+Quy tắc nhận một thay đổi: (1) bộ nhớ riêng đỉnh giảm ít nhất 25% so với R0, hoặc (với R3) llama-server biến mất sau thời gian nhàn rỗi; (2) câu trả lời giống hệt R0 trên 12/12 yêu cầu (nếu khác, không nhận dù RAM giảm; riêng R2 chỉ ghi nhận số câu khác, cần đo chất lượng riêng trước khi dùng); (3) độ trễ trung vị không tăng quá 15%. Thay đổi chỉ nhận cho Kora.i khi đạt cả ba; không đổi cấu hình ứng dụng chỉ dựa trên 12 yêu cầu: bước tiếp theo luôn là đo lại trên dev.
+Giới hạn: máy chủ riêng khác máy chủ của ứng dụng Ollama ở tiến trình; 12 yêu cầu là mẫu nhỏ; chỉ một máy (Windows, GPU 4 GB, RAM 24 GB).
