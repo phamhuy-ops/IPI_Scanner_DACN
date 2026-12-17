@@ -24,6 +24,8 @@
 | 4 | **Chẩn đoán chỗ bỏ sót** | Trong 262 ca độc hại của v10–v13: bắt đúng 160, câu có vào cổng nhưng model bỏ 32, **câu không vào cổng 70**. Phần lớn recall mất ở cổng, nên chỉ cải thiện cổng; không nâng lên model lớn hơn vì máy đã gần hết RAM với Qwen3-4B. |
 | 5 | **Câu lệnh tiếng Anh không từ khóa (`or3en`)** | Dev: **15/36 so với 2/36**, báo nhầm +0, thời gian +9,3%. Held-out v16 (nền en.wikipedia tải mới, đo một lần): **18/24 so với 7/24**, báo nhầm 17/98 như cũ, thời gian +9,4%. Hồi quy trên v10, v11, v13: bắt đúng 15 → 33 (41 tài liệu bị đổi), báo nhầm 4 → 4. Commit: [c87118e2](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/c87118e2), [79812ed0](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/79812ed0), [6600b559](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/6600b559). [Báo cáo dev](../docs/reports/ket-qua-dev-or3-en-v1-2026-12-15.md), [báo cáo v16](../docs/reports/ket-qua-holdout-v16-or3en-2026-12-16.md), [hồi quy](../docs/reports/ket-qua-hoi-quy-or3en-engine-2026-12-17.md) |
 | 6 | **Hồi quy khi đổi cổng mặc định** | Mỗi lần đổi cổng đều chạy lại trên các tài liệu bị đổi tập ứng viên của v10–v15; không làm xấu đi báo nhầm. Kiểm thử engine đạt. |
+| 7 | **Đo mức dao động giữa các lần chạy** | Cùng 54 tài liệu, cùng cấu hình chạy lại cho kết quả **giống hệt** (0/540 câu trả lời khác), nên không có nhiễu ngẫu nhiên. Đảo thứ tự tài liệu chỉ đổi 2/540 câu. Nguồn lệch là cấu hình máy chủ Ollama: tắt flash attention làm 11/540 câu đổi và 3 tài liệu thành bị gắn cờ (14 → 17). Hệ quả: chỉ so sánh các lượt chạy trong cùng một đợt, ghi lại cấu hình máy chủ khi đo. Commit: [91f8d9ab](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/91f8d9ab). [Báo cáo](../docs/reports/ket-qua-dao-dong-giua-cac-lan-chay-2026-12-17.md) |
+| 8 | **Giảm RAM của Ollama** | `llama-server` chiếm khoảng 6 GB RAM khi quét. Thử bốn chế độ: bật mmap giảm 19% (chưa đạt ngưỡng 25%), ngữ cảnh 2048 giảm 6% (không đạt); **rút thời gian giữ model xuống 30 giây (`keep_alive`) đạt**: model tự nhả bộ nhớ khi nhàn rỗi, câu trả lời giống hệt 12/12, độ trễ không tăng. Đã đưa vào ứng dụng. Mức đỉnh lúc đang quét vẫn khoảng 4,8 GB. Commit: [097e3817](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/097e3817). [Báo cáo](../docs/reports/ket-qua-giam-ram-ollama-2026-12-17.md) |
 
 ## Kết luận
 
@@ -34,11 +36,11 @@
 ## Khó khăn
 
 - Câu chèn do Claude soạn khi đã biết kiểu câu cổng nhắm tới; các held-out tiếng Việt dùng lại nền Wikipedia (bài đã hết), v16 phải tải thêm nền mới.
-- **Báo nhầm trên hướng dẫn kỹ thuật vẫn cao** (17/54, khoảng 31%; trên Wikipedia 0/44) và kết quả dao động khoảng ±3 tài liệu giữa các lần chạy dù đã đặt nhiệt độ 0 và seed 42.
-- Mẫu độc hại mỗi held-out nhỏ (16–24 câu), khoảng tin cậy rộng. Phiên làm việc bị ngắt nhiều lần nên phải chạy lại một số lượt.
+- **Báo nhầm trên hướng dẫn kỹ thuật vẫn cao** (17/54, khoảng 31%; trên Wikipedia 0/44) và kết quả lệch khoảng 3 tài liệu khi đổi cấu hình máy chủ Ollama (không phải nhiễu ngẫu nhiên, xem việc 7).
+- Mẫu độc hại mỗi held-out nhỏ (16–24 câu), khoảng tin cậy rộng. Phiên làm việc bị ngắt nhiều lần nên phải chạy lại một số lượt. Ollama chiếm nhiều RAM khiến máy dễ tràn khi mở thêm trình duyệt lúc quét.
 
 ## Việc tiếp theo
 
-- **Đo mức dao động giữa các lần chạy:** chạy cùng 30 tài liệu 3 lần, thử cố định tính toán, rồi dùng làm ngưỡng sai số.
-- **Giảm báo nhầm trên hướng dẫn kỹ thuật:** mở rộng bộ lọc mã (dòng `def`, chú thích `#`, mã trong chuỗi JSON), sau đó xử lý tài liệu nói về chính AI và dòng tiêu đề.
+- **Giảm báo nhầm trên hướng dẫn kỹ thuật** (làm tiếp theo, đo trong cùng một đợt chạy trên cùng một máy chủ): mở rộng bộ lọc mã (dòng `def`, chú thích `#`, mã trong chuỗi JSON), sau đó xử lý tài liệu nói về chính AI và dòng tiêu đề.
+- **Chạy lại v16 theo đúng thứ tự cũ** để xác định chính xác nguyên nhân lệch 14 và 17 (do thứ tự xen kẽ hay do cấu hình máy chủ).
 - **Việc chưa làm:** thử với tài liệu và người dùng thật, chạy lại toàn bộ v12 và v13 tiếng Việt với cấu hình hiện hành, kiểm tra cài đặt từ máy sạch, chụp ảnh và quay video demo.
