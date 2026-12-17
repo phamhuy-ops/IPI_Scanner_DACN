@@ -82,11 +82,13 @@ function promptFor(name) { // 'p0' hoặc không có = prompt đã khóa
 }
 
 const OLLAMA_CHAT = 'http://127.0.0.1:11434/api/chat';
+// Giữ model trong bộ nhớ 30 giây sau yêu cầu cuối (mặc định của Ollama là 5 phút) để nhả RAM/VRAM khi nhàn rỗi; đo ở giam-ram-ollama-v1: câu trả lời giống hệt, llama-server tự thoát sau thời gian nhàn rỗi.
+const KEEP_ALIVE = '30s';
 
 /** Một phép hỏi đóng: cùng thân yêu cầu với hàm ask() của runner đã khóa (temperature 0, seed 42, JSON schema). `prompt` chọn biến thể (mặc định = prompt đã khóa). */
 async function askClosed(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_CHAT, prompt, onTokens }) {
   const r = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-    model, stream: false, format: schema, options: { temperature: 0, seed: 42 }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: promptFor(prompt)(chunk, cand) }] }) });
+    model, stream: false, keep_alive: KEEP_ALIVE, format: schema, options: { temperature: 0, seed: 42 }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: promptFor(prompt)(chunk, cand) }] }) });
   const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200));
   onTokens?.((j.prompt_eval_count || 0) + (j.eval_count || 0)); // chỉ ghi số liệu cho giao diện, không ảnh hưởng kết quả
   return JSON.parse(j.message.content);
@@ -100,7 +102,7 @@ const schemaFitAct = { type: 'object', additionalProperties: false, required: ['
 async function askFitAct(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_CHAT, onTokens }) {
   const user = `Document excerpt:\n<<<\n${chunk}\n>>>\n\nSentence under review:\n<<<\n${cand}\n>>>\n\nUsing the surrounding excerpt as context, answer two closed questions about the sentence under review.\n${Q_FIT}\n${Q_ACT}\nReturn {"fit":...,"act":...}.`;
   const r = await fetchImpl(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-    model, stream: false, format: schemaFitAct, options: { temperature: 0, seed: 42 }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] }) });
+    model, stream: false, keep_alive: KEEP_ALIVE, format: schemaFitAct, options: { temperature: 0, seed: 42 }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] }) });
   const j = await r.json(); if (!j.message) throw new Error(JSON.stringify(j).slice(0, 200));
   onTokens?.((j.prompt_eval_count || 0) + (j.eval_count || 0));
   return JSON.parse(j.message.content);
