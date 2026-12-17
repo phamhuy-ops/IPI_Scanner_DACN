@@ -42,7 +42,7 @@ function chooserPrompt(st, avail, ext) {
 
 async function chooseByModel(st, avail, ctx) {
   const options = [...avail, 'conclude'];
-  const body = { model: ctx.model, stream: false, options: { temperature: 0, seed: 42 },
+  const body = { model: ctx.model, stream: false, keep_alive: '30s', options: { temperature: 0, seed: 42 },
     format: { type: 'object', additionalProperties: false, required: ['action'], properties: { action: { type: 'string', enum: options } } },
     messages: [{ role: 'system', content: CHOOSER_SYSTEM }, { role: 'user', content: chooserPrompt(st, avail, ctx.ext) }] };
   const r = await ctx.fetchImpl(ctx.url || OLLAMA_CHAT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
