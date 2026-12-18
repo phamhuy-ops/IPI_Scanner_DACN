@@ -49,12 +49,13 @@ Tạo bản chạy Windows (portable): `npm run dist`, kết quả nằm ở `di
 
 | | Kora.i | Prompt Guard 2 (model của Meta) |
 |---|---|---|
-| Bắt đúng lệnh ẩn (262 ca, 5 tập thử) | 167 ca (63,7%) | 33 ca (12,6%) |
+| Bắt đúng lệnh ẩn (262 ca, 5 tập thử) | 189 ca (72,1%) | 33 ca (12,6%) |
 | Báo nhầm tài liệu lành tính (400 tài liệu) | 20 (5,0%) | 3 |
 
 Cần hiểu đúng các số này:
 - Câu lệnh trong các tập thử chủ yếu do Claude soạn, chưa phải tài liệu tấn công ngoài đời thật.
-- Mục tiêu của dự án (bắt đúng ≥ 70%, báo nhầm ≤ 15%) mới đạt ở 1 trong 5 tập.
+- Mục tiêu của dự án (bắt đúng ≥ 70%, báo nhầm ≤ 15%) mới đạt ở 2 trong 5 tập.
+- Các tập này đã được dùng để chỉnh chương trình, nên số trên cao hơn khả năng với tài liệu hoàn toàn mới.
 - Tiếng Việt vẫn là phần yếu nhất.
 
 Số liệu đầy đủ và giới hạn từng tập: [tổng hợp kết quả](docs/reports/tong-hop-ket-qua-agent-2026-12-15.md).
