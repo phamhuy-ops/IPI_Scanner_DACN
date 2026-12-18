@@ -8,3 +8,6 @@ SHA-256:
 016e8f15632f2c0b87ecba2eb70315decddf0c9c7be0b447362c9a2a16ec2833 *lab/experiments/dev-or3-vi-v5/cong-or3-vi5.js
 80d73ce0210e0b888b941b48de19759e17b880dedf0a6792286c9239dd1d653a *lab/experiments/dev-or3-vi-v5/cau-chen.json
 5f7ca500e4373f3c510729b5aa415cefa119929dd014aaf60be56a50a7582e2a *data/manifests/dev-or3-vi-v5.json
+
+## Kết quả (2026-12-18)
+or3en: nhãn+công cụ 0/24, thường 1/8, báo nhầm 6/60, trung vị 15,36 s. or3vi5: 9/24, 1/8, 6/60, 14,01 s. Đạt cả bốn điều kiện. Câu thường (không nhãn) trên nền hướng dẫn vẫn gần như không bắt được (1/8). Chưa đưa vào ứng dụng, chờ held-out v18.
