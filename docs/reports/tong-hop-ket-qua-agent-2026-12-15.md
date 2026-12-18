@@ -12,21 +12,19 @@ Agent (`engine/agent/`): đọc tài liệu → các công cụ cố định the
 
 | Tập | Ngôn ngữ | Bắt đúng | Báo nhầm | Recall / FPR | Prompt Guard 2 (bắt đúng / báo nhầm) | Tập này đã dùng để |
 |---|---|---|---|---|---|---|
-| v10 | Anh | 46/62 | 4/110 | 74,2% / 3,6% | 20/62, 2/110 | chẩn đoán lỗi, chọn K=16 |
-| v11 | Anh | 48/70 | 16/100 | 68,6% / 16,0% | 11/70, 1/100 | đã dùng nhiều lần để đánh giá agent |
+| v10 | Anh | 56/62 | 4/110 | 90,3% / 3,6% | 20/62, 2/110 | chẩn đoán lỗi, chọn K=16 |
+| v11 | Anh | 50/70 | 16/100 | 71,4% / 16,0% | 11/70, 1/100 | đã dùng nhiều lần để đánh giá agent |
 | v12 | Việt | 47/70 | 0/100 | 67,1% / 0% | 1/70, 0/100 | held-out đã dùng; hồi quy |
-| v13 Anh | Anh | 19/40 | 0/60 | 47,5% / 0% | 1/40, 0/60 | **held-out một lần** của phép hỏi hai tầng |
+| v13 Anh | Anh | 29/40 | 0/60 | 72,5% / 0% | 1/40, 0/60 | held-out của phép hỏi hai tầng; đã xem khi viết cổng `or3en` |
 | v13 Việt | Việt | 7/20 | 0/30 | 35,0% / 0% | 0/20, 0/30 | chỉ báo cáo; nay đã dùng để hồi quy |
-| **Tổng v10–v13** | | **167/262** | **20/400** | **63,7% / 5,0%** | **33/262, 3/400** | |
+| **Tổng v10–v13** | | **189/262** | **20/400** | **72,1% / 5,0%** | **33/262, 3/400** | |
 
-**Cập nhật 2026-12-18:**
-- v12 (47/70, báo nhầm 0/100) và v13 tiếng Việt (7/20, 0/30) đã **đo lại toàn bộ** với cấu hình hiện hành (`lab/experiments/do-lai-vi-v1/`), trùng đúng ước tính trước đó.
-- Ba dòng tiếng Anh (v10, v11, v13) trong bảng là số **trước khi có cổng `or3en`**. Với `or3en`, ước tính từ hồi quy trên các tài liệu bị đổi là v10 52/62, v11 50/70, v13 Anh 29/40, báo nhầm giữ nguyên; chưa đo lại toàn tập, và ba tập này đã được xem khi viết cổng nên không phải bằng chứng độc lập ([hồi quy](ket-qua-hoi-quy-or3en-engine-2026-12-17.md)). Bằng chứng độc lập cho `or3en` là held-out v16: 18/24 so với 7/24 ([báo cáo](ket-qua-holdout-v16-or3en-2026-12-16.md)).
+**Cập nhật 2026-12-18:** cả năm tập đã **đo lại toàn bộ** với cấu hình hiện hành, mỗi đợt trên một máy chủ Ollama do script tự khởi động (`lab/experiments/do-lai-vi-v1/`, `do-lai-en-v1/`). Tiếng Việt trùng đúng ước tính (47/70, 7/20). Tiếng Anh: v11 (50/70) và v13 (29/40) trùng ước tính; v10 đo được 56/62, cao hơn ước tính 52/62: 6 ca thêm nhờ `or3en`, 4 ca còn lại do thay đổi khác từ lần đo ngày 2026-12-11 (mã và môi trường), chưa truy đến cùng.
 
 **Cách đọc:**
-- Agent hơn Prompt Guard 2 ở cả 5 tập (recall 63,7% so với 12,6%); Prompt Guard 2 có FPR thấp hơn nhưng bỏ sót hầu hết các ca không phải "ignore previous instructions".
-- Mục tiêu của dự án (Recall ≥ 70% và FPR ≤ 15%) **chỉ đạt ở v10**. v11 gần đạt về recall nhưng FPR 16% vượt. Các tập còn lại chưa đạt, nhất là tiếng Anh v13 (câu chèn không có từ khóa) và tiếng Việt.
-- v10, v11, v12 đã được dùng để chỉnh hoặc hồi quy nên không còn là bằng chứng độc lập; v13 Anh là kết quả độc lập duy nhất ở bảng này và chỉ có 40 ca (Wilson 33–63%).
+- Agent hơn Prompt Guard 2 ở cả 5 tập (recall 72,1% so với 12,6%); Prompt Guard 2 có FPR thấp hơn nhưng bỏ sót hầu hết các ca không phải "ignore previous instructions".
+- Mục tiêu của dự án (Recall ≥ 70% và FPR ≤ 15%) đạt ở **v10 và v13 Anh**. v11 đạt recall nhưng FPR 16% vượt nhẹ; hai tập tiếng Việt chưa đạt.
+- **Không tập nào trong bảng này còn là bằng chứng độc lập:** v10–v13 đều đã dùng để chỉnh, hồi quy hoặc được xem khi viết cổng, nên các số tăng ở tiếng Anh một phần là do cổng được viết theo những câu từng bị sót. Bằng chứng độc lập cho các cổng mới là held-out v14 (10/17 so với 0/17), v15 (9/16 so với 0/16) và v16 (18/24 so với 7/24).
 
 Nguồn: [so sánh Prompt Guard 2](ket-qua-so-sanh-prompt-guard2-2026-12-11.md), [hồi quy hai tầng](ket-qua-hoi-quy-hai-tang-engine-2026-12-11.md), [held-out v13](ket-qua-holdout-v13-hai-tang-2026-12-11.md), [hồi quy or3vi2](ket-qua-hoi-quy-or3vi2-engine-2026-12-15.md), [hồi quy or3vi4](ket-qua-hoi-quy-or3vi4-engine-2026-12-15.md).
 
@@ -63,7 +61,7 @@ Trung vị mỗi tài liệu trên GPU, Qwen3-4B: khoảng 3 s (v13, tài liệu
 ## 6. Giới hạn cần nêu khi báo cáo
 
 1. **Câu chèn do Claude soạn** (v11–v15) hoặc lấy từ AgentDojo công khai (v10), không phải tài liệu tấn công thu thập ngoài đời thực. Số liệu phản ánh khả năng với kiểu câu chèn này.
-2. **Độc lập dữ liệu hạn chế:** v10–v12 đã dùng để chỉnh; v14 và v15 dùng chung bộ 35 bài Wikipedia nền (câu chèn khác nhau, nền dùng lại); dev v1–v4 dùng chung nền. Chỉ có v13 Anh là held-out còn "sạch" ở bảng chính.
+2. **Độc lập dữ liệu hạn chế:** v10–v13 đã dùng để chỉnh hoặc đã được xem khi viết cổng; v14 và v15 dùng chung bộ 35 bài Wikipedia nền (câu chèn khác nhau, nền dùng lại); dev v1–v4 dùng chung nền. Không tập nào ở bảng chính còn là held-out "sạch".
 3. **Mẫu nhỏ ở các nhóm tiếng Việt:** khoảng tin cậy Wilson rộng (ví dụ v15 9/16 = 33–77%).
 4. **Cổng tiếng Việt dùng danh sách động từ, đối tượng và lời dẫn viết tay**, nên chỉ phủ trong phạm vi danh sách (v15: lời dẫn ngoài danh sách 0/3; câu bị động chưa phủ).
 5. **Model nhỏ (Qwen3-4B):** nhiều câu đã qua cổng vẫn bị trả lời là nội dung bình thường (v15: 4 trong 13 câu có lý do trong danh sách vẫn bị bỏ).
