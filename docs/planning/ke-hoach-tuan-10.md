@@ -24,6 +24,10 @@ Quyết định: **không nâng lên model lớn hơn** (máy đã gần chạm 
 ### Chẩn đoán việc 2 (2026-12-18, đọc lại kết quả có sẵn, không chạy model)
 Nhận định ở việc 2 rằng khoảng một phần ba báo nhầm là dòng mã là **sai**. Trong 14 tài liệu lành tính bị gắn cờ ở lượt A1 (54 hướng dẫn), lọc dòng mã không gỡ được tài liệu nào (lượt C1: 1/17); loại dòng tiêu đề Markdown gỡ thêm 1. Nhóm lớn nhất là một mẫu đề bài lặp lại ("GitHub Copilot Agent Challenge", "Use the Agent mode to complete the following challenge") có mặt ở 7/14 tài liệu, trong đó 6 tài liệu chỉ bị gắn cờ vì mẫu này. Không tính 6 tài liệu đó thì còn 8/48. Vì vậy **hoãn bộ lọc mã v4**; không viết luật riêng cho mẫu đề bài này (sẽ là chỉnh theo dữ liệu đo).
 
+### Cuối ngày 2026-12-18
+- Lọc mã v4: dev đạt (v11 báo nhầm 16 -> 11/100, v11 50/70 và v12 47/70 giữ nguyên). Cổng or3vi5: dev đạt (nhãn+công cụ 0/24 -> 9/24, báo nhầm 6/60 giữ nguyên). Cả hai CHƯA vào ứng dụng.
+- Đã dựng và khóa held-out v17 (lọc mã v4) và v18 (or3vi5). **Việc tiếp:** chạy `chay-tat-ca.sh` trong hai thư mục `lab/experiments/holdout-v17-loc-ma-v4` và `holdout-v18-or3vi5` (dùng một lần), chấm, rồi mới quyết định đưa vào ứng dụng.
+
 ## Ghi chú còn mở
 - Cổng `or3en` đang là mặc định của ứng dụng; hồi quy trên các tập cũ (59 tài liệu bị đổi tập ứng viên của v10, v11, v13) xem `lab/experiments/hoi-quy-or3en-v1/`.
 - Việc ưu tiên cao chưa làm: thử với tài liệu và người dùng thật, chạy lại toàn bộ v12 và v13 tiếng Việt với cấu hình hiện hành, kiểm tra cài đặt từ máy sạch, chụp ảnh/quay video demo.
