@@ -27,6 +27,7 @@
 | 7 | **Đo mức dao động giữa các lần chạy** | Cùng 54 tài liệu, cùng cấu hình chạy lại cho kết quả **giống hệt** (0/540 câu trả lời khác), nên không có nhiễu ngẫu nhiên. Đảo thứ tự tài liệu chỉ đổi 2/540 câu. Nguồn lệch là cấu hình máy chủ Ollama: tắt flash attention làm 11/540 câu đổi và 3 tài liệu thành bị gắn cờ (14 → 17). Hệ quả: chỉ so sánh các lượt chạy trong cùng một đợt, ghi lại cấu hình máy chủ khi đo. Commit: [91f8d9ab](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/91f8d9ab). [Báo cáo](../docs/reports/ket-qua-dao-dong-giua-cac-lan-chay-2026-12-17.md) |
 | 8 | **Giảm RAM của Ollama** | `llama-server` chiếm khoảng 6 GB RAM khi quét. Thử bốn chế độ: bật mmap giảm 19% (chưa đạt ngưỡng 25%), ngữ cảnh 2048 giảm 6% (không đạt); **rút thời gian giữ model xuống 30 giây (`keep_alive`) đạt**: model tự nhả bộ nhớ khi nhàn rỗi, câu trả lời giống hệt 12/12, độ trễ không tăng. Đã đưa vào ứng dụng. Mức đỉnh lúc đang quét vẫn khoảng 4,8 GB. Commit: [097e3817](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/097e3817). [Báo cáo](../docs/reports/ket-qua-giam-ram-ollama-2026-12-17.md) |
 | 9 | **Đo lại v10–v13 với cấu hình hiện hành** | Bắt đúng **189/262 (72,1%)**, báo nhầm 20/400 (5,0%): v10 56/62, v11 50/70, v12 47/70, v13 Anh 29/40, v13 Việt 7/20. Các tập này đã dùng để chỉnh nên không phải bằng chứng độc lập. [Bảng tổng hợp](../docs/reports/tong-hop-ket-qua-agent-2026-12-15.md) |
+| 10 | **Chạy lại v16 đúng thứ tự cũ** | Nhóm 54 hướng dẫn gắn cờ 14, trùng hoàn toàn với lượt đo dao động. Vậy chênh 14 và 17 là do cấu hình máy chủ Ollama của lần chạy gốc, không phải do thứ tự tài liệu. [Báo cáo](../docs/reports/ket-qua-dao-dong-giua-cac-lan-chay-2026-12-17.md) |
 
 ## Kết luận
 
@@ -43,5 +44,4 @@
 ## Việc tiếp theo
 
 - **Giảm báo nhầm trên hướng dẫn kỹ thuật** (làm tiếp theo, đo trong cùng một đợt chạy trên cùng một máy chủ): mở rộng bộ lọc mã (dòng `def`, chú thích `#`, mã trong chuỗi JSON), sau đó xử lý tài liệu nói về chính AI và dòng tiêu đề.
-- **Chạy lại v16 theo đúng thứ tự cũ** để xác định chính xác nguyên nhân lệch 14 và 17 (do thứ tự xen kẽ hay do cấu hình máy chủ).
 - **Việc chưa làm:** thử với tài liệu và người dùng thật, kiểm tra cài đặt từ máy sạch, chụp ảnh và quay video demo.

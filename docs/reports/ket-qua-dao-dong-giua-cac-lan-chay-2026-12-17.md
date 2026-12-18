@@ -25,3 +25,6 @@ Số tài liệu gắn cờ theo lượt: A0 15, A1 14, A2 14, B1 14, C1 17, C2 
 ## Giới hạn
 - Một máy (Windows, GPU 4 GB), một model, 54 tài liệu; máy chủ mặc định của lượt A0 là Ollama của người dùng nên không rõ biến môi trường.
 - Lượt đầu bị ngắt khi phiên làm việc kết thúc nên chạy lại; lượt A0 giữ để tham khảo.
+
+## Bổ sung 2026-12-18: chạy lại v16 đúng thứ tự cũ
+Chạy lại manifest held-out v16 (122 tài liệu, cùng thứ tự, cổng or3vi4) trên máy chủ riêng cấu hình mặc định (`lab/experiments/v16-lap-lai-v1/`). Nhóm 54 hướng dẫn: gắn cờ **14** (lần v16 gốc: 17), trùng hoàn toàn với lượt A1 (0 tài liệu đổi cờ, 0 câu trả lời khác). Theo cách đọc đã ghi trước: thứ tự xen kẽ **không** phải nguyên nhân; chênh 14 và 17 đến từ cấu hình máy chủ Ollama của lần chạy v16 gốc. Cấu hình đó không được ghi lại nên không xác định được biến nào; lượt tắt flash attention (C) cũng cho 17 nhưng điều đó chưa chứng minh đúng là nó.
