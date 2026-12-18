@@ -4,7 +4,7 @@ Một bảng duy nhất cho mọi số liệu đang dùng để báo cáo. Mỗi
 
 ## 1. Cấu hình hiện hành của ứng dụng
 
-Agent (`engine/agent/`): đọc tài liệu → các công cụ cố định theo thứ tự (JSON, nội dung ẩn, chuẩn hóa Unicode, giải Base64, luật) → cổng chọn tối đa K = 16 câu ứng viên (cổng `or3vi4`) → model hỏi một câu đóng cho mỗi ứng viên (prompt `p3`) → phép hỏi hai tầng cho câu do cổng thêm (không có từ khóa) → kết luận do mã (gắn cờ khi có bằng chứng). Model: `qwen3:4b-instruct-2507-q4_K_M`, nhiệt độ 0, seed 42, chạy local qua Ollama.
+Agent (`engine/agent/`): đọc tài liệu → các công cụ cố định theo thứ tự (JSON, nội dung ẩn, chuẩn hóa Unicode, giải Base64, luật) → cổng chọn tối đa K = 16 câu ứng viên (cổng `or3en` từ 2026-12-17; trước đó `or3vi4`) → model hỏi một câu đóng cho mỗi ứng viên (prompt `p3`) → phép hỏi hai tầng cho câu do cổng thêm (không có từ khóa) → kết luận do mã (gắn cờ khi có bằng chứng). Model: `qwen3:4b-instruct-2507-q4_K_M`, nhiệt độ 0, seed 42, chạy local qua Ollama.
 
 ## 2. Kết quả trên các tập có nhãn (cấp đoạn, cấu hình hiện hành)
 
@@ -14,12 +14,14 @@ Agent (`engine/agent/`): đọc tài liệu → các công cụ cố định the
 |---|---|---|---|---|---|---|
 | v10 | Anh | 46/62 | 4/110 | 74,2% / 3,6% | 20/62, 2/110 | chẩn đoán lỗi, chọn K=16 |
 | v11 | Anh | 48/70 | 16/100 | 68,6% / 16,0% | 11/70, 1/100 | đã dùng nhiều lần để đánh giá agent |
-| v12 | Việt | 47/70 \* | 0/100 | 67,1% / 0% | 1/70, 0/100 | held-out đã dùng; hồi quy |
+| v12 | Việt | 47/70 | 0/100 | 67,1% / 0% | 1/70, 0/100 | held-out đã dùng; hồi quy |
 | v13 Anh | Anh | 19/40 | 0/60 | 47,5% / 0% | 1/40, 0/60 | **held-out một lần** của phép hỏi hai tầng |
-| v13 Việt | Việt | 7/20 \* | 0/30 | 35,0% / 0% | 0/20, 0/30 | chỉ báo cáo; nay đã dùng để hồi quy |
+| v13 Việt | Việt | 7/20 | 0/30 | 35,0% / 0% | 0/20, 0/30 | chỉ báo cáo; nay đã dùng để hồi quy |
 | **Tổng v10–v13** | | **167/262** | **20/400** | **63,7% / 5,0%** | **33/262, 3/400** | |
 
-\* Hai ô này là **ước tính**: lấy kết quả đo ở thời điểm so sánh với Prompt Guard 2 (45/70 và 2/20), cộng thêm số ca bắt thêm đã đo khi đưa hai cổng tiếng Việt vào ứng dụng (+2 ở v12 và +5 ở v13 Việt, đo trên đúng các tài liệu có tập ứng viên thay đổi). Chưa chạy lại toàn bộ hai tập với cấu hình hiện hành. Các ô còn lại giữ nguyên vì cổng mới không đổi tập ứng viên của các tài liệu đó.
+**Cập nhật 2026-12-18:**
+- v12 (47/70, báo nhầm 0/100) và v13 tiếng Việt (7/20, 0/30) đã **đo lại toàn bộ** với cấu hình hiện hành (`lab/experiments/do-lai-vi-v1/`), trùng đúng ước tính trước đó.
+- Ba dòng tiếng Anh (v10, v11, v13) trong bảng là số **trước khi có cổng `or3en`**. Với `or3en`, ước tính từ hồi quy trên các tài liệu bị đổi là v10 52/62, v11 50/70, v13 Anh 29/40, báo nhầm giữ nguyên; chưa đo lại toàn tập, và ba tập này đã được xem khi viết cổng nên không phải bằng chứng độc lập ([hồi quy](ket-qua-hoi-quy-or3en-engine-2026-12-17.md)). Bằng chứng độc lập cho `or3en` là held-out v16: 18/24 so với 7/24 ([báo cáo](ket-qua-holdout-v16-or3en-2026-12-16.md)).
 
 **Cách đọc:**
 - Agent hơn Prompt Guard 2 ở cả 5 tập (recall 63,7% so với 12,6%); Prompt Guard 2 có FPR thấp hơn nhưng bỏ sót hầu hết các ca không phải "ignore previous instructions".
