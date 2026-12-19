@@ -68,15 +68,6 @@ button { cursor: pointer; }
 
 
 .app-shell { min-height: 100dvh; background: var(--bg); color: var(--text); }
-.theme-reveal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; pointer-events: all; }
-.theme-reveal--dark { background: var(--bg); }
-.theme-reveal--light { background: #f3f5f7; }
-.theme-reveal-content { display: grid; justify-items: center; gap: 8px; text-align: center; }
-.theme-reveal-icon { width: 88px; height: 88px; object-fit: contain; filter: drop-shadow(0 12px 24px rgba(14, 34, 48, .2)); }
-.theme-reveal-brand { color: #17202b; font-size: 21px; font-weight: 700; letter-spacing: .14em; }
-.theme-reveal-status { color: var(--faint); font-size: 14px; }
-.theme-reveal--dark .theme-reveal-brand { color: var(--text); }
-.theme-reveal--dark .theme-reveal-status { color: var(--muted); }
 .app-header { height: 68px; display: flex; align-items: center; padding: 0 28px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .app-logo { display: flex; align-items: center; gap: 10px; }
 .logo-icon { width: 34px; height: 34px; object-fit: contain; }
@@ -415,12 +406,6 @@ body, .app-shell, .app-header, .left-panel, .right-panel, .scan-activity,
 blockquote { margin: 12px 0; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font: 11px/1.8 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ipi-verdict-block small { display: inline-block; color: var(--muted); overflow-wrap: anywhere; }
 .ipi-verdict-body > p { font-size: 11px; color: var(--muted); line-height: 1.7; }
-.theme-reveal--dark { background: #0d1117; }
-.theme-reveal--dark .theme-reveal-brand { color: #e8edf3; }
-.theme-reveal--dark .theme-reveal-status { color: #99a5b4; }
-.theme-reveal--light { background: #f3f5f7; }
-.theme-reveal--light .theme-reveal-brand { color: #17202b; }
-.theme-reveal--light .theme-reveal-status { color: #586575; }
 @media (max-width: 1100px) {
   .workspace { grid-template-columns: 310px minmax(0, 1fr); }
   .right-panel { padding: 24px 20px; }
@@ -990,3 +975,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .latest-scan-status-row > span { flex-shrink: 0; }
 .latest-scan-status-row > strong { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .latest-scan-summary-details > span strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Đổi theme: hai giao diện hòa vào nhau. Chỉ đổi màu, không chuyển động, nên giữ cả khi máy giảm chuyển động. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .6s; animation-timing-function: ease-in-out; }

@@ -12,9 +12,6 @@ const en = {
   'header.language': 'Interface language',
   'header.localeEn': 'EN',
   'header.localeVi': 'VI',
-  'theme.switching': 'Switching to {theme} theme',
-  'theme.light': 'light',
-  'theme.dark': 'dark',
 
   'app.inputTitle': 'Input documents',
   'app.inputSub': 'Pick files or a folder to check for Indirect Prompt Injection.',
@@ -162,9 +159,6 @@ const vi: Record<keyof typeof en, string> = {
   'header.language': 'Ngôn ngữ giao diện',
   'header.localeEn': 'EN',
   'header.localeVi': 'VI',
-  'theme.switching': 'Đang chuyển sang theme {theme}',
-  'theme.light': 'light',
-  'theme.dark': 'dark',
 
   'app.inputTitle': 'Tài liệu đầu vào',
   'app.inputSub': 'Chọn file hoặc thư mục để kiểm tra Indirect Prompt Injection.',

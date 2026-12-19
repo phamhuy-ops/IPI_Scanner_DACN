@@ -12,11 +12,11 @@
 /* Tiêu đề lớn dùng phông serif (có bộ ký tự tiếng Việt đầy đủ); nội dung giữ Be Vietnam Pro */
 .shell-home h1 { font-family: "Source Serif 4", "Be Vietnam Pro", Georgia, serif; font-weight: 500; letter-spacing: -.5px; }
 body.theme-light .agent-shell {
-  --sh-surface: #fbf9f7; --sh-low: #f5f3f1; --sh-container: #efedec; --sh-high: #eae8e6; --sh-card: #ffffff;
-  --sh-on: #1b1c1b; --sh-var: #6b655e; --sh-outline: #ccc5bd; --sh-primary: #1c1b1a; --sh-on-primary: #ffffff;
-  --sh-accent: #914c19; --sh-accent-soft: #ffdbc8; --sh-on-accent-soft: #522300; --sh-safe: #1e7e48; --sh-warn: #914c19; --sh-error: #ba1a1a;
-  --sh-tab-track: #efeae4; --sh-tab-active: #ffffff;
-  --sh-main-bg: linear-gradient(135deg, #f5e2d3 0%, #faf4ee 50%, rgba(245, 226, 211, .8) 100%);
+  --sh-surface: #fdfcfb; --sh-low: #f7f5f2; --sh-container: #f4f1ed; --sh-high: #eeeae5; --sh-card: #ffffff;
+  --sh-on: #1b1c1b; --sh-var: #6b655e; --sh-outline: #d8d2ca; --sh-primary: #1c1b1a; --sh-on-primary: #ffffff;
+  --sh-accent: #b4431f; --sh-accent-soft: #fbe0d5; --sh-on-accent-soft: #5c1f0a; --sh-safe: #1e7e48; --sh-warn: #94600a; --sh-error: #ba1a1a;
+  --sh-tab-track: #f0ece7; --sh-tab-active: #ffffff;
+  --sh-main-bg: #f7f5f2;
 }
 .agent-shell button { font-family: inherit; }
 
@@ -369,3 +369,5 @@ button.chat-stage-row:hover { background: color-mix(in srgb, var(--sh-high) 45%,
 /* Thanh tiến độ thật của bước "Hỏi mô hình" (số câu đã hỏi / tổng số câu). */
 .chat-stage-bar { display: block; height: 3px; margin: 0 16px 10px 38px; border-radius: 999px; background: color-mix(in srgb, var(--sh-var) 22%, transparent); overflow: hidden; }
 .chat-stage-bar i { display: block; height: 100%; border-radius: inherit; background: var(--sh-accent); transition: width .3s ease-out; }
+/* Nền sáng là màu phẳng khác màu bề mặt: dải mờ sau ô nhập phải cùng màu nền. */
+body.theme-light .chat-composer { background: linear-gradient(to top, var(--sh-low) 72%, transparent); }
