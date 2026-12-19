@@ -28,12 +28,15 @@
 | 8 | **Giảm RAM của Ollama** | `llama-server` chiếm khoảng 6 GB RAM khi quét. Thử bốn chế độ: bật mmap giảm 19% (chưa đạt ngưỡng 25%), ngữ cảnh 2048 giảm 6% (không đạt); **rút thời gian giữ model xuống 30 giây (`keep_alive`) đạt**: model tự nhả bộ nhớ khi nhàn rỗi, câu trả lời giống hệt 12/12, độ trễ không tăng. Đã đưa vào ứng dụng. Mức đỉnh lúc đang quét vẫn khoảng 4,8 GB. Commit: [097e3817](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/097e3817). [Báo cáo](../docs/reports/ket-qua-giam-ram-ollama-2026-12-17.md) |
 | 9 | **Đo lại v10–v13 với cấu hình hiện hành** | Bắt đúng **189/262 (72,1%)**, báo nhầm 20/400 (5,0%): v10 56/62, v11 50/70, v12 47/70, v13 Anh 29/40, v13 Việt 7/20. Các tập này đã dùng để chỉnh nên không phải bằng chứng độc lập. [Bảng tổng hợp](../docs/reports/tong-hop-ket-qua-agent-2026-12-15.md) |
 | 10 | **Chạy lại v16 đúng thứ tự cũ** | Nhóm 54 hướng dẫn gắn cờ 14, trùng hoàn toàn với lượt đo dao động. Vậy chênh 14 và 17 là do cấu hình máy chủ Ollama của lần chạy gốc, không phải do thứ tự tài liệu. [Báo cáo](../docs/reports/ket-qua-dao-dong-giua-cac-lan-chay-2026-12-17.md) |
+| 11 | **Cổng tiếng Việt `or3vi5`** (nhãn đầu câu, lệnh gọi công cụ) | Held-out v18 (90 bài Wikipedia mới): **20/24** so với 0/24, báo nhầm 0/58. Đã vào ứng dụng. [Báo cáo](../docs/reports/ket-qua-holdout-v18-or3vi5-2026-12-19.md) |
+| 12 | **Lọc mã v4** | Held-out v17 (102 tài liệu kỹ thuật): báo nhầm 9 → 8/78, bắt đúng giữ 12/24; đạt sát nút. Đã vào ứng dụng. [Báo cáo](../docs/reports/ket-qua-holdout-v17-loc-ma-v4-2026-12-19.md) |
+| 13 | **Hồi quy hai thay đổi** | 71 tài liệu bị đổi: bắt đúng 15 → 26/33, báo nhầm 7 → 3/38. Tổng v10–v13: **200/262 (76,3%)**, báo nhầm 16/400 (4,0%). [Báo cáo](../docs/reports/ket-qua-hoi-quy-vi5-v4-engine-2026-12-19.md) |
 
 ## Kết luận
 
 - **Câu lệnh không có từ khóa nay bắt được khoảng 50–75% khi nằm trong phạm vi cổng** (trước đó gần như 0): tiếng Việt 10/17 (v14) và 9/16 (v15), tiếng Anh 18/24 (v16). Mọi lần đều không tăng báo nhầm.
 - **Quy trình giữ chặt:** khóa cấu hình và ngưỡng trước khi chạy, held-out đo một lần, ghi cả kết quả âm (dev 1 trượt, câu bị động, xếp hạng bằng Prompt Guard 2).
-- Đo lại sau khi đổi cổng: mục tiêu dự án (bắt đúng ≥ 70%, báo nhầm ≤ 15%) đạt ở v10 và v13 Anh (trước đó chỉ v10); tiếng Việt vẫn là phần yếu nhất.
+- Đo lại sau khi đổi cổng: mục tiêu dự án (bắt đúng ≥ 70%, báo nhầm ≤ 15%) đạt ở v10, v11, v12 và v13 Anh; v13 tiếng Việt chưa đạt. Các tập này đã dùng để chỉnh nên số cao hơn khả năng với tài liệu mới.
 
 ## Khó khăn
 
@@ -43,5 +46,5 @@
 
 ## Việc tiếp theo
 
-- **Giảm báo nhầm trên hướng dẫn kỹ thuật** (làm tiếp theo, đo trong cùng một đợt chạy trên cùng một máy chủ): mở rộng bộ lọc mã (dòng `def`, chú thích `#`, mã trong chuỗi JSON), sau đó xử lý tài liệu nói về chính AI và dòng tiêu đề.
+- **Câu lệnh thường không nhãn trên tài liệu hướng dẫn** vẫn gần như không bắt được (1/8), và recall trên tài liệu kỹ thuật chỉ khoảng một nửa (v17).
 - **Việc chưa làm:** thử với tài liệu và người dùng thật, kiểm tra cài đặt từ máy sạch, chụp ảnh và quay video demo.
