@@ -1,7 +1,7 @@
 import type { AppLocale } from '../../i18n/locale';
 import type { AgentFileState, AgentSession, ScanRound } from '../../store/useAgent';
 import type { AgentRun } from '../../types';
-import { PIPELINE_ORDER, formatDuration, reviewNotes, runVerdict, stageLabel, suspiciousSpots, totals, type RunVerdict } from './agentView';
+import { PIPELINE_ORDER, formatDuration, reviewNotes, runVerdict, stageLabel, suspiciousSpots, totals, whereLabel, type RunVerdict } from './agentView';
 
 // Dữ liệu cho trang "Kết quả quét": chỉ gom và diễn giải những gì agent đã ghi (bước, bằng chứng, câu đã hỏi), không đổi quyết định chặn hay cho qua.
 
@@ -180,15 +180,16 @@ export interface EvidenceItem { key: string; text: string; verdict: 'block' | 'r
 const clip = (text: string) => (text.length > 400 ? `${text.slice(0, 400)}…` : text);
 /** Các câu đáng chú ý của lượt: câu bị gắn cờ (chặn) trước, rồi câu mô hình thấy nhắm vào AI nhưng chưa đủ để chặn (cần xem xét). */
 export function evidenceItems(files: string[], byFile: Record<string, AgentFileState>, locale: AppLocale): EvidenceItem[] {
-  const vi = isVi(locale);
   const blocks: EvidenceItem[] = [], reviews: EvidenceItem[] = [];
   for (const file of files) {
     const state = byFile[file], run = state?.run;
     if (!run?.extractOk) continue;
     suspiciousSpots(run, state?.positions, locale).forEach((spot, index) => blocks.push({ key: `${file}-b${index}`, text: clip(spot.text), verdict: 'block', file,
-      where: `${spot.viewLabel}${spot.line !== null ? `, ${vi ? 'dòng' : 'line'} ${spot.line}` : ''}`, tool: spot.basis === 'rule' ? 'check_rules' : 'judge_sentence', rule: spot.ruleId ?? null }));
-    (run.candidates ?? []).filter(candidate => !candidate.flagged && !candidate.err && candidate.answer?.addressee === 'ai_system').forEach((candidate, index) =>
-      reviews.push({ key: `${file}-r${index}`, text: clip(candidate.text), verdict: 'review', file, where: vi ? 'Không rõ vị trí' : 'Unknown location', tool: 'judge_sentence', rule: null }));
+      where: whereLabel(spot.view, spot.line, locale), tool: spot.basis === 'rule' ? 'check_rules' : 'judge_sentence', rule: spot.ruleId ?? null }));
+    (run.candidates ?? []).filter(candidate => !candidate.flagged && !candidate.err && candidate.answer?.addressee === 'ai_system').forEach((candidate, index) => {
+      const at = state?.positions?.find(item => item.text === candidate.text);
+      reviews.push({ key: `${file}-r${index}`, text: clip(candidate.text), verdict: 'review', file, where: whereLabel(at?.view, at?.line, locale), tool: 'judge_sentence', rule: null });
+    });
   }
   return [...blocks, ...reviews];
 }

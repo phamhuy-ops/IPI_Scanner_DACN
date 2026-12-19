@@ -28,6 +28,7 @@ import './styles/glass.css';
 import './styles/agent-dashboard.css';
 import './styles/shell.css';
 import './styles/results.css';
+import './styles/export.css';
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>

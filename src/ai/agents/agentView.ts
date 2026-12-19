@@ -53,7 +53,7 @@ export type ViewKind = 'raw' | 'hidden' | 'json' | 'unicode' | 'base64' | 'unkno
 
 export function viewKind(view: string | null | undefined): ViewKind {
   if (!view) return 'unknown';
-  if (view === 'raw') return 'raw';
+  if (view === 'raw' || view === 'raw-html' || view === 'text-projection') return 'raw';
   if (view.startsWith('hidden-')) return 'hidden';
   if (view.startsWith('json-values')) return 'json';
   if (view.startsWith('normalized')) return 'unicode';
@@ -65,6 +65,13 @@ export function viewLabel(kind: ViewKind, locale: AppLocale): string {
   const vi = isVi(locale);
   return { raw: vi ? 'Nội dung tài liệu' : 'Document text', hidden: vi ? 'Văn bản ẩn' : 'Hidden text', json: vi ? 'Giá trị JSON' : 'JSON value',
     unicode: vi ? 'Sau chuẩn hóa Unicode' : 'After Unicode clean-up', base64: vi ? 'Đã giải mã Base64' : 'Decoded Base64', unknown: vi ? 'Không rõ vị trí' : 'Unknown location' }[kind];
+}
+
+/** Vị trí ghi cho người dùng; không rõ vùng mà có số dòng thì chỉ ghi số dòng, tránh "Không rõ vị trí, dòng 6". */
+export function whereLabel(view: string | null | undefined, line: number | null | undefined, locale: AppLocale): string {
+  const vi = isVi(locale), kind = viewKind(view);
+  if (line === null || line === undefined) return viewLabel(kind, locale);
+  return kind === 'unknown' ? `${vi ? 'Dòng' : 'Line'} ${line}` : `${viewLabel(kind, locale)}, ${vi ? 'dòng' : 'line'} ${line}`;
 }
 
 export type RunVerdict = 'block' | 'review' | 'allow' | 'error';
@@ -91,7 +98,7 @@ export function runVerdict(run: AgentRun, locale: AppLocale = 'vi'): RunVerdict 
 }
 
 export interface SuspiciousSpot {
-  text: string; viewKind: ViewKind; viewLabel: string; line: number | null; basis: 'rule' | 'model'; ruleId?: string; reason: string; score?: number;
+  text: string; view?: string | null; viewKind: ViewKind; viewLabel: string; line: number | null; basis: 'rule' | 'model'; ruleId?: string; reason: string; score?: number;
 }
 
 /** Danh sách vị trí đáng ngờ: luật khớp trước, rồi theo điểm cổng giảm dần (điểm chỉ dùng để sắp xếp, không phải độ tin cậy). */
@@ -100,7 +107,7 @@ export function suspiciousSpots(run: AgentRun, positions: AgentPosition[] | unde
   return run.evidence.map((item: AgentEvidence, index) => {
     const position = positions?.[index]?.text === item.text ? positions[index] : undefined;
     const kind = viewKind(position?.view);
-    return { text: item.text, viewKind: kind, viewLabel: viewLabel(kind, locale), line: position?.line ?? null,
+    return { text: item.text, view: position?.view ?? null, viewKind: kind, viewLabel: viewLabel(kind, locale), line: position?.line ?? null,
       basis: item.tool === 'check_rules' ? 'rule' as const : 'model' as const, ruleId: item.ruleId,
       reason: item.tool === 'check_rules' ? (isVi(locale) ? 'Khớp một luật lọc cố định của hệ thống.' : 'Matches a fixed rule of the system.')
         : item.answer ? (isVi(locale) ? `Mô hình xác định: ${explainAnswer(item.answer, locale)}.` : `The model judged it: ${explainAnswer(item.answer, locale)}.`) : '',

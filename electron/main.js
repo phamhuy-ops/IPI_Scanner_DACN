@@ -9,6 +9,7 @@ const { runIpiDocScan, SUPPORTED_DOC_EXTENSIONS } = require('../engine/scanner/i
 const { runAgentScan } = require('../engine/agent/agent-scan');
 const { locateEvidence } = require('./agent-locate');
 const DEMO_SAMPLES = require('./demo-samples');
+const { saveReport } = require('./report-save');
 const { DOCUMENT_COLLECTION_CONFIG } = require('../engine/config/document-scan-config');
 
 const OLLAMA_TAGS_URL = 'http://127.0.0.1:11434/api/tags';
@@ -267,7 +268,7 @@ ipcMain.handle('ipi:agentScan', async (event, payload) => {
       onStep: (file, step) => send('agent:step', { file, step }),
       onProgress: (file, progress) => send('agent:progress', { file, ...progress }),
       // runAgentScan không chờ callback này; phải chờ ở đây để mọi kết quả tệp được gửi TRƯỚC khi trả lời lượt quét.
-      onFileDone: (file, row) => { pendingFileEvents.push(locateEvidence(file, row.evidence ?? []).then(positions => send('agent:file', { file, row, positions }))); },
+      onFileDone: (file, row) => { pendingFileEvents.push(locateEvidence(file, [...(row.evidence ?? []), ...(row.candidates ?? []).filter(item => !item.flagged && item.answer?.addressee === 'ai_system')]).then(positions => send('agent:file', { file, row, positions }))); },
     });
     await Promise.all(pendingFileEvents);
     return { ok: true, rows, cancelled: abortController.signal.aborted };
@@ -332,6 +333,8 @@ ipcMain.handle('file:saveClean', async (_event, payload) => {
     return { ok: false, error: error?.message || 'Could not save file.' };
   }
 });
+
+ipcMain.handle('report:save', (event, payload) => saveReport(BrowserWindow.fromWebContents(event.sender), payload));
 
 app.whenReady().then(() => {
   app.setName('Kora.i');

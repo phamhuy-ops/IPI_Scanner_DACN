@@ -1,0 +1,48 @@
+/* Hộp thoại Xuất báo cáo và nút mở nó. */
+.btn-header.shell-export:disabled { opacity: .3; cursor: default; pointer-events: none; }
+/* Khoảng cách nhìn thấy giữa các nút góc phải đều nhau (~20px). */
+.shell-actions .shell-export { margin-right: -7px; }
+.shell-actions .header-actions-compact .locale-toggle { margin-right: 7px; }
+.shell-actions .header-actions-compact .window-controls { margin-left: 0; }
+
+.xbc { width: 720px; max-width: calc(100vw - 48px); max-height: calc(100vh - 32px); margin: auto; padding: 0; border: 1px solid var(--sh-outline); border-radius: 16px; background: var(--sh-surface); color: var(--sh-on); font: inherit; font-size: 12px; box-shadow: 0 24px 64px rgba(0, 0, 0, .45); -webkit-app-region: no-drag; }
+.xbc::backdrop { background: rgba(0, 0, 0, .62); backdrop-filter: blur(3px); }
+.xbc header, .xbc footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 48px; box-sizing: border-box; padding: 0 16px; background: none; }
+.xbc header { border-bottom: 1px solid var(--sh-outline); }
+.xbc footer { border-top: 1px solid var(--sh-outline); }
+.xbc footer small { margin-right: auto; color: var(--sh-var); font-size: 11px; }
+.xbc footer small.xbc-loi { color: var(--sh-error); }
+.xbc h2 { margin: 0; font-size: 14px; line-height: 1.4; }
+.xbc h3 { margin: 0 0 4px; font-size: 10px; line-height: 1.4; letter-spacing: .08em; color: var(--sh-var); }
+.xbc button { display: inline-flex; align-items: center; justify-content: center; min-width: 92px; height: 30px; margin: 0; padding: 0 14px; border: 1px solid var(--sh-outline); border-radius: 999px; background: none; color: var(--sh-on); font: inherit; cursor: pointer; }
+.xbc button.chinh { border-color: var(--sh-accent); background: var(--sh-accent); color: var(--sh-surface); font-weight: 600; }
+.xbc button:disabled { opacity: .5; cursor: default; }
+.xbc button.xbc-x { min-width: 28px; width: 28px; height: 28px; margin-right: -7px; padding: 0; border: 0; color: var(--sh-var); }
+.xbc-than { display: grid; grid-template-columns: 200px 1fr; height: min(392px, calc(100vh - 140px)); }
+.xbc-chon { min-height: 0; overflow: auto; padding: 12px 8px; border-right: 1px solid var(--sh-outline); scrollbar-width: none; }
+.xbc-chon h3 { padding: 0 8px; }
+.xbc fieldset { display: flex; flex-direction: column; gap: 2px; margin: 0 0 12px; padding: 0; border: 0; min-width: 0; }
+.xbc label { display: flex; flex: none; align-items: center; gap: 8px; height: 28px; box-sizing: border-box; margin: 0; padding: 0 8px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+.xbc label:hover, .xbc label:has(:checked) { background: var(--sh-container); }
+.xbc input { appearance: auto; flex: none; width: 13px; height: 13px; min-width: 0; min-height: 0; margin: 0; padding: 0; accent-color: var(--sh-accent); }
+.xbc-xem { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 12px 16px; background: var(--sh-low); }
+.xbc-xem iframe { flex: 1; width: 100%; min-height: 0; border: 0; border-radius: 6px; }
+
+.xbc-luot { position: relative; }
+.xbc-luot summary { display: flex; align-items: center; justify-content: space-between; height: 30px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--sh-outline); border-radius: 8px; background: var(--sh-container); list-style: none; cursor: pointer; }
+.xbc-luot summary::-webkit-details-marker { display: none; }
+.xbc-luot summary::after { content: ""; width: 5px; height: 5px; margin: -3px 2px 0 0; border: solid var(--sh-var); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.xbc-luot[open] summary::after { margin-top: 3px; transform: rotate(225deg); }
+.xbc-luot > div { position: absolute; z-index: 2; top: 34px; right: 0; left: 0; display: flex; flex-direction: column; gap: 2px; max-height: 190px; overflow: auto; padding: 4px; border: 1px solid var(--sh-outline); border-radius: 10px; background: var(--sh-surface); box-shadow: 0 10px 28px rgba(0, 0, 0, .4); scrollbar-width: none; }
+.xbc .xbc-luot label { position: relative; justify-content: space-between; }
+.xbc .xbc-luot input { position: absolute; opacity: 0; pointer-events: none; }
+.xbc-luot span { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.xbc-luot b { font-weight: 600; }
+.xbc-luot small { color: var(--sh-var); font-size: 11px; }
+.xbc-luot label:has(:checked)::after { content: "✓"; color: var(--sh-accent); font-weight: 700; }
+.xbc-luot label:has(:focus-visible) { outline: 2px solid var(--sh-accent); }
+
+/* Không có viền xanh khi bấm chuột; dùng bàn phím vẫn thấy viền màu nhấn. */
+dialog.xbc :focus { outline: none !important; box-shadow: none !important; }
+dialog.xbc :focus-visible { outline: 2px solid var(--sh-accent) !important; outline-offset: 2px; }
+.xbc:focus, .xbc:focus-visible { outline: none; }

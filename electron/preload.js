@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('owaspWorkbench', {
   aiFetch: (payload) => ipcRenderer.invoke('ai:fetch', payload),
   aiAbort: (requestId) => ipcRenderer.invoke('ai:abort', requestId),
   saveCleanFile: (payload) => ipcRenderer.invoke('file:saveClean', payload),
+  saveReport: (payload) => ipcRenderer.invoke('report:save', payload),
   onScanProgress: (callback) => {
     const listener = (_event, message) => callback(message);
     ipcRenderer.on('scan:progress', listener);
