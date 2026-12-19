@@ -116,6 +116,18 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-typing::after { content: ''; display: inline-block; width: 2px; height: .9em; margin-left: 4px; vertical-align: -.08em; background: var(--sh-accent); animation: typing-caret 1s step-end infinite !important; } /* nháy tắt/bật như con trỏ gõ chữ, giữ cả khi máy giảm chuyển động */
 @keyframes typing-caret { 50% { opacity: 0; } }
 .shell-home.is-dragging .shell-composer { border-color: var(--sh-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sh-accent) 30%, transparent); }
+.shell-setup { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; width: 100%; padding: 16px 20px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 18px; background: var(--sh-card); text-align: left; }
+.shell-setup > div:first-child { flex: 1; min-width: 220px; }
+.shell-setup p { margin: 4px 0 0; font-size: 13px; color: var(--sh-var); }
+.shell-setup button { border: 1px solid var(--sh-outline); border-radius: 999px; padding: 7px 18px; background: transparent; color: var(--sh-on); font: inherit; cursor: pointer; }
+.shell-setup button.primary { border-color: var(--sh-accent); background: var(--sh-accent); color: #1a0d07; font-weight: 600; }
+body.theme-light .shell-setup button.primary { color: #fff; }
+.shell-setup.is-running { flex-direction: column; align-items: stretch; gap: 10px; }
+.shell-setup-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.shell-setup-row span { font-size: 13px; color: var(--sh-var); }
+.shell-setup progress { appearance: none; width: 100%; height: 6px; border: 0; border-radius: 99px; overflow: hidden; background: var(--sh-container); }
+.shell-setup progress::-webkit-progress-bar { background: var(--sh-container); }
+.shell-setup progress::-webkit-progress-value { background: var(--sh-accent); }
 .shell-chip { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--sh-card) 85%, transparent); color: var(--sh-var); font-size: 11px; font-weight: 500; letter-spacing: .01em; }
 .shell-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-outline); } .shell-chip i.ok { background: var(--sh-safe); animation: shell-pulse 1s ease-in-out infinite !important; /* !important: quy tắc giảm chuyển động toàn cục của index.css đang tắt mọi animation */ }
 @keyframes shell-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }

@@ -22,6 +22,13 @@ contextBridge.exposeInMainWorld('owaspWorkbench', {
   docPreview: (filePath) => ipcRenderer.invoke('ipi:docPreview', filePath),
   stopScan: () => ipcRenderer.invoke('scan:stop'),
   checkOllama: () => ipcRenderer.invoke('ai:ollama:check'),
+  pullModel: () => ipcRenderer.invoke('model:pull'),
+  stopPull: () => ipcRenderer.invoke('model:stopPull'),
+  onModelProgress: (callback) => {
+    const listener = (_event, state) => callback(state);
+    ipcRenderer.on('model:progress', listener);
+    return () => ipcRenderer.removeListener('model:progress', listener);
+  },
   aiFetch: (payload) => ipcRenderer.invoke('ai:fetch', payload),
   aiAbort: (requestId) => ipcRenderer.invoke('ai:abort', requestId),
   saveCleanFile: (payload) => ipcRenderer.invoke('file:saveClean', payload),

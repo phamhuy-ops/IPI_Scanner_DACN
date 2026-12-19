@@ -38,7 +38,7 @@
     "training:python": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/data/python-verifier.ps1",
     "training:verifier:inspect:e": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/data/python-verifier.ps1 scripts/data/inspect-verifier-training.py",
     "training:storage:check": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/data/python-verifier.ps1 scripts/data/verify-training-storage.py",
-    "dist": "npm run build && electron-builder --win portable",
+    "dist": "node scripts/dev/chuan-bi-ollama.js && npm run build && electron-builder --win nsis",
     "clean": "rimraf dist dist-electron",
     "data:verifier:prepare": "node scripts/data/prepare-verifier-batch.cjs",
     "data:verifier:check": "node scripts/data/prepare-verifier-batch.cjs --check"
@@ -95,14 +95,30 @@
     ],
     "win": {
       "target": [
-        "portable"
+        "nsis"
       ],
       "icon": "build/icon.ico",
-      "artifactName": "Kora.i.${ext}",
-      "signAndEditExecutable": false
+      "artifactName": "Kora.i-Setup.${ext}",
+      "signAndEditExecutable": true
     },
-    "portable": {
-      "artifactName": "Kora.i.${ext}"
+    "extraResources": [
+      {
+        "from": "build/ollama",
+        "to": "ollama"
+      }
+    ],
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "installerSidebar": "build/installerSidebar.bmp",
+      "installerHeader": "build/installerHeader.bmp",
+      "uninstallerSidebar": "build/installerSidebar.bmp",
+      "include": "build/installer.nsh",
+      "installerLanguages": [
+        "vi_VN"
+      ],
+      "language": "1066"
     }
   }
 }
