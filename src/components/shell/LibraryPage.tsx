@@ -33,17 +33,26 @@ function FileIcon({ format }: { format: string }) {
 const folderOf = (doc: LibraryDoc, vi: boolean) => (doc.key.startsWith('text:') ? (vi ? 'Văn bản dán' : 'Pasted text') : doc.file.split(/[/\\]/).filter(Boolean).slice(-2, -1)[0] ?? '—');
 const labelOf = (doc: LibraryDoc, vi: boolean) => (doc.key.startsWith('text:') ? (vi ? 'Văn bản dán' : 'Pasted text') : doc.name);
 
-/** "Tìm kiếm tài liệu": mọi tài liệu đã quét, mỗi tài liệu một ô (tên, định dạng, ngày quét, kết luận). Xóa bằng chuột phải. */
+type Option = { value: string; text: string; count?: number };
+/** Ô chọn theo màu dự án (thay cho <select> của hệ điều hành); đóng khi chọn xong, nhấn Esc hoặc rời đi. */
+function Dropdown({ label, text, value, options, onPick }: { label: string; text: string; value: string; options: Option[]; onPick: (value: string) => void }) {
+  return <details className="lib-dd" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) event.currentTarget.open = false; }}
+    onKeyDown={event => { if (event.key === 'Escape') { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); } }}>
+    <summary aria-label={`${label}: ${text}`}>{text}</summary>
+    <div role="menu">{options.map(option => <button key={option.value} type="button" role="menuitemradio" aria-checked={option.value === value}
+      onClick={event => { onPick(option.value); const box = event.currentTarget.closest('details')!; box.open = false; box.querySelector('summary')?.focus(); }}>
+      {option.text}{option.count !== undefined && <b>{option.count}</b>}</button>)}</div>
+  </details>;
+}
+
+/** "Tìm kiếm tài liệu": mọi tài liệu đã quét, mỗi tài liệu một ô (tên, thư mục, kết luận, giờ quét). Xóa bằng nút ⋯ hoặc chuột phải. */
 export function LibraryPage({ onOpen }: { onOpen: (doc: LibraryDoc) => void }) {
   const vi = useStore(state => state.locale) === 'vi';
   const docs = useLibrary(state => state.docs);
   const [filter, setFilter] = useState<LibraryFilter>(NO_FILTER);
   const { query } = filter;
   const setQuery = (value: string) => setFilter(current => ({ ...current, query: value }));
-  const toggle = <K extends 'verdicts' | 'formats'>(key: K, value: LibraryFilter[K][number]) => setFilter(current => {
-    const list = current[key] as string[];
-    return { ...current, [key]: list.includes(value) ? list.filter(item => item !== value) : [...list, value] };
-  });
+  const toggle = (value: RunVerdict) => setFilter(current => ({ ...current, verdicts: current.verdicts.includes(value) ? current.verdicts.filter(item => item !== value) : [...current.verdicts, value] }));
   const [menu, setMenu] = useState<{ x: number; y: number; doc: LibraryDoc } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const closeMenu = () => { setMenu(null); setConfirm(false); };
@@ -51,38 +60,46 @@ export function LibraryPage({ onOpen }: { onOpen: (doc: LibraryDoc) => void }) {
   const formats = useMemo(() => [...docs.reduce((map, doc) => map.set(doc.format, (map.get(doc.format) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), [docs]);
   const ranges: Array<[TimeRange, string, string]> = [['all', 'Tất cả', 'All'], ['today', 'Hôm nay', 'Today'], ['7d', '7 ngày qua', 'Last 7 days'], ['30d', '30 ngày qua', 'Last 30 days']];
   const sorts: Array<[SortKey, string, string]> = [['newest', 'Mới nhất', 'Newest'], ['oldest', 'Cũ nhất', 'Oldest'], ['name', 'Tên A–Z', 'Name A–Z']];
-  const chip = (on: boolean, onClick: () => void, text: string, count?: number) => <button key={text} type="button" className={`lib-chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={onClick}>{text}{count !== undefined && <b>{count}</b>}</button>;
+  const chip = (on: boolean, onClick: () => void, text: string, count: number, dot?: RunVerdict) => <button key={text} type="button" className={`lib-chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={onClick}>{dot && <i className={`lib-v-${dot}`} aria-hidden="true" />}{text}<b>{count}</b></button>;
+  const picked = (list: Array<[string, string, string]>, id: string) => { const found = list.find(item => item[0] === id)!; return vi ? found[1] : found[2]; };
+  const openMenu = (doc: LibraryDoc, x: number, y: number) => { setConfirm(false); setMenu({ x, y, doc }); };
   const when = (time: number) => new Date(time).toLocaleString(vi ? 'vi-VN' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
   const remove = (doc: LibraryDoc) => { useLibrary.getState().remove(doc.key); useAgent.getState().forgetStamp(doc.key); closeMenu(); };
   return <section className="lib" aria-label={vi ? 'Tìm kiếm tài liệu' : 'Search documents'}>
-    <div className="lib-main">
-    <div className="lib-head">
-      <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={vi ? 'Tìm tài liệu theo tên…' : 'Search documents by name…'} aria-label={vi ? 'Tìm tài liệu theo tên' : 'Search documents by name'} />
-      <span>{vi ? `${shown.length}/${docs.length} tài liệu` : `${shown.length}/${docs.length} documents`}</span>
+    <h1>{vi ? 'Tìm kiếm tài liệu' : 'Search documents'}</h1>
+    <input type="search" className="lib-search" value={query} onChange={event => setQuery(event.target.value)} placeholder={vi ? 'Tìm tài liệu theo tên…' : 'Search documents by name…'} aria-label={vi ? 'Tìm tài liệu theo tên' : 'Search documents by name'} />
+    <div className="lib-filters" role="group" aria-label={vi ? 'Lọc tài liệu' : 'Filter documents'}>
+      {chip(!filter.verdicts.length, () => setFilter(current => ({ ...current, verdicts: [] })), vi ? 'Tất cả' : 'All', docs.length)}
+      {(Object.keys(VERDICT) as RunVerdict[]).map(kind => {
+        const count = docs.filter(doc => doc.verdict === kind).length;
+        // "Không xác định" hiếm gặp: chỉ hiện khi có tài liệu như vậy.
+        return kind === 'error' && !count && !filter.verdicts.includes(kind) ? null : chip(filter.verdicts.includes(kind), () => toggle(kind), VERDICT[kind][vi ? 0 : 1], count, kind);
+      })}
+      <span className="lib-selects">
+        <Dropdown label={vi ? 'Định dạng' : 'Format'} value={filter.formats[0] ?? ''} text={filter.formats[0] ?? (vi ? 'Định dạng: tất cả' : 'Format: all')}
+          options={[{ value: '', text: vi ? 'Tất cả định dạng' : 'All formats' }, ...formats.map(([format, count]) => ({ value: format, text: format, count }))]}
+          onPick={format => setFilter(current => ({ ...current, formats: format ? [format] : [] }))} />
+        <Dropdown label={vi ? 'Thời gian quét' : 'Scanned'} value={filter.range} text={filter.range === 'all' ? (vi ? 'Thời gian: tất cả' : 'Time: all') : picked(ranges, filter.range)}
+          options={ranges.map(([id, viText, enText]) => ({ value: id, text: vi ? viText : enText }))} onPick={range => setFilter(current => ({ ...current, range: range as TimeRange }))} />
+        <Dropdown label={vi ? 'Sắp xếp' : 'Sort'} value={filter.sort} text={picked(sorts, filter.sort)}
+          options={sorts.map(([id, viText, enText]) => ({ value: id, text: vi ? viText : enText }))} onPick={sort => setFilter(current => ({ ...current, sort: sort as SortKey }))} />
+      </span>
     </div>
     {shown.length ? <ul className="lib-grid">{shown.map(doc => <li key={doc.key}>
-      <button type="button" className="lib-tile" title={labelOf(doc, vi)} onClick={() => onOpen(doc)} onContextMenu={event => { event.preventDefault(); setConfirm(false); setMenu({ x: event.clientX, y: event.clientY, doc }); }}>
+      <button type="button" className="lib-tile" title={labelOf(doc, vi)} onClick={() => onOpen(doc)} onContextMenu={event => { event.preventDefault(); openMenu(doc, event.clientX, event.clientY); }}>
         <FileIcon format={doc.format} />
-        <span className="lib-info">
-          <strong>{labelOf(doc, vi)}</strong>
-          <span className="lib-meta" title={doc.file}>{folderOf(doc, vi)}</span>
-          <span className="lib-meta">{when(doc.scannedAt)}</span>
-          <span className={`lib-verdict lib-v-${doc.verdict}`}>{VERDICT[doc.verdict][vi ? 0 : 1]}</span>
-        </span>
+        <strong>{labelOf(doc, vi)}</strong>
+        <span className="lib-meta lib-folder" title={doc.file}>{folderOf(doc, vi)}</span>
+        <span className={`lib-verdict lib-v-${doc.verdict}`}>{VERDICT[doc.verdict][vi ? 0 : 1]}{doc.flagged && doc.verdict !== 'allow' ? ` - ${doc.flagged} ${vi ? 'câu' : doc.flagged === 1 ? 'sentence' : 'sentences'}` : ''}</span>
+        <span className="lib-meta lib-when">{when(doc.scannedAt)}</span>
       </button>
-    </li>)}</ul> : <p className="lib-empty">{docs.length ? (vi ? 'Không có tài liệu nào khớp.' : 'No matching documents.') : (vi ? 'Chưa có tài liệu nào được quét. Tài liệu đã quét sẽ nằm ở đây.' : 'No documents scanned yet. Scanned documents will appear here.')}</p>}
-    </div>
-    <aside className="lib-filter" aria-label={vi ? 'Lọc tài liệu' : 'Filter documents'}>
-      <h3>{vi ? 'Lọc kết quả' : 'Filter results'}</h3>
-      <h4>{vi ? 'Kết quả' : 'Result'}</h4>
-      <div className="lib-chips">{(Object.keys(VERDICT) as RunVerdict[]).map(kind => chip(filter.verdicts.includes(kind), () => toggle('verdicts', kind), VERDICT[kind][vi ? 0 : 1], docs.filter(doc => doc.verdict === kind).length))}</div>
-      <h4>{vi ? 'Định dạng' : 'Format'}</h4>
-      <div className="lib-chips">{formats.length ? formats.map(([format, count]) => chip(filter.formats.includes(format), () => toggle('formats', format), format, count)) : <span className="lib-none">—</span>}</div>
-      <h4>{vi ? 'Thời gian quét' : 'Scanned'}</h4>
-      <div className="lib-chips">{ranges.map(([id, viText, enText]) => chip(filter.range === id, () => setFilter(current => ({ ...current, range: current.range === id ? 'all' : id })), vi ? viText : enText))}</div>
-      <h4>{vi ? 'Sắp xếp' : 'Sort'}</h4>
-      <div className="lib-chips">{sorts.map(([id, viText, enText]) => chip(filter.sort === id, () => setFilter(current => ({ ...current, sort: current.sort === id ? 'newest' : id })), vi ? viText : enText))}</div>
-    </aside>
+      <button type="button" className="lib-more" aria-label={vi ? `Tùy chọn cho ${labelOf(doc, vi)}` : `Options for ${labelOf(doc, vi)}`} aria-haspopup="menu"
+        onClick={event => { const box = event.currentTarget.getBoundingClientRect(); openMenu(doc, box.left, box.bottom + 4); }}>⋯</button>
+    </li>)}</ul> : <div className="lib-empty" role="status">
+      {docs.length === 0 && <span className="lib-empty-icon"><Icon d={ICONS.file} size={56} /></span>}
+      <h2>{docs.length ? (vi ? 'Không có tài liệu nào khớp' : 'No matching documents') : (vi ? 'Chưa có tài liệu nào' : 'No documents yet')}</h2>
+      <p>{docs.length ? (vi ? 'Thử tên khác hoặc bỏ bớt điều kiện lọc.' : 'Try another name or remove some filters.') : (vi ? 'Tài liệu đã quét sẽ nằm ở đây.' : 'Scanned documents will appear here.')}</p>
+    </div>}
     {menu && <ContextMenu x={menu.x} y={menu.y} label={vi ? 'Tùy chọn tài liệu' : 'Document options'} onClose={closeMenu} items={[
       { id: 'delete', label: confirm ? (vi ? 'Bấm lại để xóa' : 'Click again to delete') : (vi ? 'Xóa tài liệu' : 'Delete document'), icon: <Icon d={ICONS.trash} size={15} />, danger: true, keepOpen: !confirm, onSelect: () => { if (confirm) remove(menu.doc); else setConfirm(true); } }]} />}
   </section>;

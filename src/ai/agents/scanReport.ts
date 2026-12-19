@@ -76,7 +76,7 @@ export function reportBlocks(report: Report, options: ReportOptions, locale: App
   const badge = (verdict: RunVerdict) => `<span class="nhan ${verdict}">${esc(label(verdict, vi).toUpperCase())}</span>`;
   const cell = (k: string, v: unknown) => `<div class="cap"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
   const meta = [cell(t('Lượt quét', 'Round'), report.round), cell(t('Thời gian', 'Time'), reportTime(report.startedAt)), cell(t('Số tài liệu', 'Documents'), report.files.length), cell(t('Thời lượng', 'Duration'), formatDuration(report.durationMs, locale)),
-    ...(options.config ? [cell('Model', REPORT_CONFIG.model), cell('Agent', REPORT_CONFIG.agent), cell('K', REPORT_CONFIG.k)] : [])].join('');
+    ...(options.config ? [cell(t('Mô hình', 'Model'), REPORT_CONFIG.model), cell('Agent', REPORT_CONFIG.agent), cell('K', REPORT_CONFIG.k)] : [])].join('');
   const blocks = [
     `<header><b>Kora.i</b><h1>${t('BÁO CÁO QUÉT TÀI LIỆU', 'DOCUMENT SCAN REPORT')}</h1><div class="meta">${meta}</div></header>`,
     `<div class="so">${ORDER.map(verdict => `<div class="o ${verdict}"><b>${count(report, verdict)}</b><span>${esc(label(verdict, vi))}</span></div>`).join('')}</div>`,

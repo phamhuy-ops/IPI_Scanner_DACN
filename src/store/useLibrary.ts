@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import type { RunVerdict } from '../ai/agents/agentView';
 
 /** Một tài liệu đã quét trong "Tìm kiếm tài liệu". `key` là dấu vân tay nội dung (đường dẫn tệp, hoặc `text:` + mã băm cho văn bản dán). */
-export interface LibraryDoc { key: string; file: string; name: string; format: string; scannedAt: number; verdict: RunVerdict; sessionId: string }
+export interface LibraryDoc { key: string; file: string; name: string; format: string; scannedAt: number; verdict: RunVerdict; sessionId: string; /** Số câu bị gắn cờ; mục ghi từ trước khi có trường này thì không có. */ flagged?: number }
 
 const KEY = 'kora-library-v1';
 const load = (): LibraryDoc[] | null => { try { const raw = globalThis.localStorage?.getItem(KEY); return raw ? (JSON.parse(raw) as LibraryDoc[]) : null; } catch { return null; } };

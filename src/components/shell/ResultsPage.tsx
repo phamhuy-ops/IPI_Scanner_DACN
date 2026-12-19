@@ -75,8 +75,8 @@ export function ResultsPage({ roundIndex }: { roundIndex?: number }) {
       <img className="shell-logo shell-logo-dark" src="./logo-dark.png" alt="" aria-hidden="true" />
       <img className="shell-logo shell-logo-light" src="./logo-light.png" alt="" aria-hidden="true" />
       <h2 aria-label={vi ? 'Chưa có kết quả quét' : 'No scan results yet'}><Typewriter key={locale} phrases={vi
-        ? ['Chưa có kết quả quét', 'Bắt đầu quét tài liệu ngay', 'Không rò rỉ dữ liệu', 'Bảo mật tối đa']
-        : ['No scan results yet', 'Start scanning your documents', 'No data leaks', 'Maximum security']} /></h2>
+        ? ['Chưa có kết quả quét', 'Bắt đầu quét tài liệu ngay', 'Tài liệu ở lại trên máy bạn', 'Xem bằng chứng từng câu']
+        : ['No scan results yet', 'Start scanning your documents', 'Your files stay on your computer', 'See the evidence sentence by sentence']} /></h2>
       <p>{vi ? 'Quét một tài liệu để xem kết luận và bằng chứng tại đây.' : 'Scan a document to see the verdict and evidence here.'}</p>
       <ul>{steps.map(([d, label]) => <li key={label}><Icon d={d} size={22} />{label}</li>)}</ul>
       {session.error && <div className="error-bar" role="alert">{session.error}</div>}
@@ -193,7 +193,7 @@ function Tokens({ files, byFile, locale }: Common) {
 function Config({ round, locale }: { round: Round; locale: AppLocale }) {
   const vi = locale === 'vi';
   // shortcut: tên model và K ghi cứng như dòng chân thanh bên; chuyển sang đọc từ cấu hình lượt khi agent ghi lại thiết lập từng lượt.
-  const rows: Array<[string, string]> = [[vi ? 'Model' : 'Model', 'Qwen3-4B'], [vi ? 'Chế độ' : 'Mode', 'Agent ReAct, K = 16'], [vi ? 'Ngữ cảnh' : 'Context', `${fmtNumber(CHAT_CONTEXT_TOKENS, locale)} tokens`],
+  const rows: Array<[string, string]> = [[vi ? 'Mô hình' : 'Model', 'Qwen3-4B'], [vi ? 'Chế độ' : 'Mode', 'Agent ReAct, K = 16'], [vi ? 'Ngữ cảnh' : 'Context', `${fmtNumber(CHAT_CONTEXT_TOKENS, locale)} tokens`],
     [vi ? 'Bắt đầu' : 'Started', formatClock(round.startedAt)], [vi ? 'Kết thúc' : 'Finished', round.finishedAt ? formatClock(round.finishedAt) : '-'],
     [vi ? 'Thời gian' : 'Duration', round.startedAt && round.finishedAt ? formatDuration(round.finishedAt - round.startedAt, locale) : '-']];
   return <Card area="cfg" label={vi ? 'Cấu hình của lượt' : 'Round settings'}>

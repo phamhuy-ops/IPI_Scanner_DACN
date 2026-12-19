@@ -147,7 +147,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
           <button type="button" className={tab === 'library' ? 'active' : ''} onClick={() => setTab('library')}><Icon d={ICONS.search} />{vi ? 'Tìm kiếm tài liệu' : 'Search documents'}</button>
         </nav>
         <nav className="shell-nav shell-nav-main">
-          <button type="button" className={tab === 'scan' ? 'active' : ''} onClick={() => setTab('scan')}><Icon d={ICONS.scan} />{vi ? 'Điều tra tài liệu' : 'Investigate'}</button>
+          <button type="button" className={tab === 'scan' ? 'active' : ''} onClick={() => setTab('scan')}><Icon d={ICONS.scan} />{vi ? 'Quét tài liệu' : 'Scan documents'}</button>
         </nav>
         <ProjectList onOpen={() => setTab('scan')} />
         <h2 className="shell-label">{vi ? 'GẦN ĐÂY' : 'RECENT'}</h2>
@@ -162,7 +162,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
           }}>
             <span><strong title={title}>{title}</strong></span>{pinned && <span className="pin" aria-label={vi ? 'Đã ghim' : 'Pinned'}><Icon d={ICONS.pin} size={13} /></span>}<i className={`dot dot-${verdict}`} aria-hidden="true" />
           </button>}
-        </li>) : <li className="shell-empty">{vi ? 'Chưa có lượt điều tra nào.' : 'No investigations yet.'}</li>}</ul>
+        </li>) : <li className="shell-empty">{vi ? 'Chưa có lượt quét nào.' : 'No scans yet.'}</li>}</ul>
         {menu && (() => { const target = recent.find(item => item.id === menu.id); return target ? <ContextMenu x={menu.x} y={menu.y} label={vi ? 'Tùy chọn lượt quét' : 'Scan options'} items={menuItems(target.id, target.title, target.pinned)} onClose={closeMenu} /> : null; })()}
         <div className="shell-sidebar-foot">
           <span>Agent ReAct · Qwen3-4B · K = 16</span>
