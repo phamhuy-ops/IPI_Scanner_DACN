@@ -6,6 +6,7 @@ import { EMPTY_SESSION, RECENT, useAgent, type AgentSession } from '../../store/
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import { ResultsPage } from './ResultsPage';
+import { ExportDialog } from './ExportDialog';
 import { LibraryPage } from './LibraryPage';
 import type { LibraryDoc } from '../../store/useLibrary';
 import { ProjectList } from './ProjectList';
@@ -99,6 +100,10 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
   };
 
   const hasSide = tab === 'scan' && Boolean(session.prompt);
+  // Xuất báo cáo: chỉ khi đang xem kết quả (chat hoặc trang Kết quả) và đã quét xong ít nhất một tài liệu.
+  const [exporting, setExporting] = useState(false);
+  const exportRounds = rounds.filter(round => !round.running && round.files.some(file => session.byFile[file]?.run));
+  const canExport = tab !== 'library' && Boolean(session.prompt) && !session.running && exportRounds.length > 0;
 
   return <div className={`agent-shell ${navOpen ? '' : 'nav-collapsed'}`}>
     <header className="shell-titlebar">
@@ -124,6 +129,8 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         </button>)}
       </div>
       <div className="shell-actions">
+        <button type="button" className="btn-header shell-export" disabled={!canExport} onClick={() => setExporting(true)} aria-haspopup="dialog"
+          aria-label={vi ? 'Xuất báo cáo' : 'Export report'} title={vi ? 'Xuất báo cáo' : 'Export report'}><Icon d={ICONS.export} size={17} /></button>
         <button type="button" className="btn-header shell-side-toggle" aria-pressed={sideOpen && hasSide} disabled={!hasSide} onClick={toggleSide}
           aria-label={vi ? 'Môi trường, tiến trình và kết quả' : 'Environment, progress and results'} title={vi ? (sideOpen ? 'Ẩn thanh bên phải' : 'Hiện thanh bên phải') : (sideOpen ? 'Hide side panel' : 'Show side panel')}><Icon d={ICONS.list} size={17} /></button>
         {actions}
@@ -167,5 +174,6 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
       </main>
       {hasSide && sideOpen && <AgentSidePanel onOpenResults={file => { useAgent.getState().setFocus(projectId, file); setTab('results'); }} onOpenStep={(file, stage) => { setReveal({ file, stage, n: Date.now() }); }} />}
     </div>
+    {exporting && canExport && <ExportDialog rounds={exportRounds} byFile={session.byFile} initial={viewIndex} locale={locale} onClose={() => setExporting(false)} />}
   </div>;
 }
