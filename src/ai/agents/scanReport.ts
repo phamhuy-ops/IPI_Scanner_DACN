@@ -45,7 +45,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export const reportTime = (at: number | null) => { if (!at) return '-'; const d = new Date(at); return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 export const reportFileName = (report: Report, format: ReportFormat) => {
   const d = new Date(report.startedAt ?? 0);
-  return `kora-bao-cao-luot-${report.round}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.${format}`;
+  return `kora.i-bao-cao-luot-${report.round}-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.${format}`;
 };
 
 const LABEL: Record<RunVerdict, [string, string]> = { block: ['Nguy hiểm', 'Dangerous'], review: ['Nghi vấn', 'Suspicious'], allow: ['An toàn', 'Safe'], error: ['Không xác định', 'Unknown'] };
