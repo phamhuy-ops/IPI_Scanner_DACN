@@ -63,7 +63,15 @@ function Viewer({ doc, ext, pdf, blocks, locale, onClose }: { doc: Doc; ext: str
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     box.current?.focus();
-    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.stopPropagation(); onClose(); }
+      if (event.key !== 'Tab') return;
+      // Giữ phím Tab trong hộp thoại, không cho nhảy ra trang phía sau.
+      const items = [...box.current!.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]')];
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      event.preventDefault();
+      items[at < 0 ? (event.shiftKey ? items.length - 1 : 0) : (at + (event.shiftKey ? -1 : 1) + items.length) % items.length]?.focus();
+    };
     window.addEventListener('keydown', key, true);
     return () => { window.removeEventListener('keydown', key, true); before?.focus(); };
   }, []);
