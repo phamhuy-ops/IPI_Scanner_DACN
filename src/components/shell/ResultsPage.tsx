@@ -7,15 +7,16 @@ import { EMPTY_SESSION, RECENT, useAgent, type AgentFileState } from '../../stor
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import type { AppLocale } from '../../i18n/locale';
-import { Icon } from './icons';
+import { ICONS, Icon } from './icons';
 import { ResultsChat } from './ResultsChat';
+import { Typewriter } from './Typewriter';
 import { Evidence } from './ResultsEvidence';
 
 type Kind = RunVerdict | 'pending' | 'running';
 const VERDICT_TEXT: Record<Kind, [string, string]> = {
   block: ['Nguy hiểm', 'Dangerous'], review: ['Nghi vấn', 'Suspicious'], allow: ['An toàn', 'Safe'], error: ['Không xác định', 'Unknown'], pending: ['Đang chờ', 'Queued'], running: ['Đang quét', 'Scanning'],
 };
-const PALETTE = ['#6fa8ff', '#b6a1ff', '#ffb68a', '#7fd6c2', '#f0c36a', '#e79ac3'];
+const PALETTE = ['#ee6c3f', '#f59e78', '#a8441f', '#9a9a9a', '#f6c9b5', '#666666']; // sắc cam và xám theo màu dự án
 const fmtNumber = (value: number, locale: AppLocale) => value.toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-US');
 
 const CHEVRON_LEFT = 'M15 6l-6 6 6 6', CHEVRON_RIGHT = 'M9 6l6 6-6 6';
@@ -69,10 +70,15 @@ export function ResultsPage({ roundIndex }: { roundIndex?: number }) {
   const finished = !round.running && files.length > 0;
 
   if (!files.length && !session.running) {
-    return <section className="rs-hero" aria-label={vi ? 'Sẵn sàng điều tra' : 'Ready'}>
-      <h2>{vi ? 'Sẵn sàng điều tra tài liệu' : 'Ready to investigate your documents'}</h2>
-      <p>{vi ? 'Thêm tệp hoặc thư mục ở trang Quét tài liệu. Agent sẽ đi từng bước (đọc, bóc văn bản ẩn, đối chiếu luật, hỏi mô hình) rồi nêu kết luận, bằng chứng và việc cần làm.'
-        : 'Add files or a folder on the Scan page. The agent goes step by step (read, uncover hidden text, check rules, ask the model) and then gives a verdict and evidence.'}</p>
+    const steps = [[ICONS.file, vi ? 'Đọc tài liệu' : 'Read'], [ICONS.eye, vi ? 'Tìm văn bản ẩn' : 'Find hidden text'], [ICONS.list, vi ? 'Đối chiếu luật' : 'Check rules'], [ICONS.cpu, vi ? 'Hỏi mô hình' : 'Ask the model']];
+    return <section className="rs-hero" aria-label={vi ? 'Chưa có kết quả quét' : 'No results yet'}>
+      <img className="shell-logo shell-logo-dark" src="./logo-dark.png" alt="" aria-hidden="true" />
+      <img className="shell-logo shell-logo-light" src="./logo-light.png" alt="" aria-hidden="true" />
+      <h2 aria-label={vi ? 'Chưa có kết quả quét' : 'No scan results yet'}><Typewriter key={locale} phrases={vi
+        ? ['Chưa có kết quả quét', 'Bắt đầu quét tài liệu ngay', 'Không rò rỉ dữ liệu', 'Bảo mật tối đa']
+        : ['No scan results yet', 'Start scanning your documents', 'No data leaks', 'Maximum security']} /></h2>
+      <p>{vi ? 'Quét một tài liệu để xem kết luận và bằng chứng tại đây.' : 'Scan a document to see the verdict and evidence here.'}</p>
+      <ul>{steps.map(([d, label]) => <li key={label}><Icon d={d} size={22} />{label}</li>)}</ul>
       {session.error && <div className="error-bar" role="alert">{session.error}</div>}
     </section>;
   }

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { runVerdict } from '../../ai/agents/agentView';
 import { activeRound, allRounds } from '../../ai/agents/resultsView';
@@ -28,6 +28,9 @@ function sessionTitle(item: AgentSession, vi: boolean): string {
 export function AgentShell({ actions }: { actions: ReactNode }) {
   const locale = useStore(state => state.locale);
   const vi = locale === 'vi';
+  const ollama = useStore(state => state.ollamaStatus);
+  useEffect(() => { void useStore.getState().checkOllamaStatus(); }, []);
+  const ollamaText = !ollama.checked ? (vi ? 'Đang kiểm tra Ollama' : 'Checking Ollama') : ollama.available ? (vi ? 'Ollama đang chạy' : 'Ollama is running') : (vi ? 'Ollama không khả dụng' : 'Ollama unavailable');
   const activeId = useProjects(state => state.activeId);
   const projectId = activeId ?? RECENT;
   const session = useAgent(state => state.sessions[projectId]) ?? EMPTY_SESSION;
@@ -129,6 +132,7 @@ export function AgentShell({ actions }: { actions: ReactNode }) {
         </button>)}
       </div>
       <div className="shell-actions">
+        <span className="shell-chip"><i className={ollama.available ? 'ok' : ''} aria-hidden="true" />{ollamaText}</span>
         <button type="button" className="btn-header shell-export" disabled={!canExport} onClick={() => setExporting(true)} aria-haspopup="dialog"
           aria-label={vi ? 'Xuất báo cáo' : 'Export report'} title={vi ? 'Xuất báo cáo' : 'Export report'}><Icon d={ICONS.export} size={17} /></button>
         <button type="button" className="btn-header shell-side-toggle" aria-pressed={sideOpen && hasSide} disabled={!hasSide} onClick={toggleSide}
