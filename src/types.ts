@@ -261,6 +261,9 @@ declare global {
       onAgentEvent?: (callback: (channel: 'agent:files' | 'agent:step' | 'agent:file', data: unknown) => void) => () => void;
       stopScan: () => Promise<{ ok: boolean; error?: string }>;
       checkOllama: () => Promise<{ ok: boolean; models?: string[]; error?: string }>;
+      pullModel?: () => Promise<{ ok: boolean; canceled?: boolean; error?: string }>;
+      stopPull?: () => Promise<{ ok: boolean }>;
+      onModelProgress?: (callback: (state: { completed: number; total: number; done: boolean }) => void) => () => void;
       aiFetch: (payload: {
         providerId: 'ollama';
         url: string;

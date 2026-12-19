@@ -4,18 +4,21 @@ const os = require('os');
 const fs = require('fs/promises');
 const crypto = require('crypto');
 const { createReadStream } = require('fs');
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const { runIpiDocScan, SUPPORTED_DOC_EXTENSIONS } = require('../engine/scanner/ipi-doc-scan');
 const { runAgentScan } = require('../engine/agent/agent-scan');
 const { locateEvidence } = require('./agent-locate');
 const { extractDocumentText } = require('../engine/document/extractors/document-text-extractor');
 const DEMO_SAMPLES = require('./demo-samples');
+const { bundledOllama, pullModel } = require('./ollama-setup');
 const { saveReport } = require('./report-save');
 const { DOCUMENT_COLLECTION_CONFIG } = require('../engine/config/document-scan-config');
 
 const OLLAMA_TAGS_URL = 'http://127.0.0.1:11434/api/tags';
 let currentScanAbort = null;
 let ollamaLaunchAttempt = null;
+// Chỉ giữ tiến trình Ollama đóng kèm do chính ứng dụng bật, để tắt nó khi thoát.
+let ownOllama = null;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -39,6 +42,14 @@ async function launchOllama() {
     ? path.join(process.env.LOCALAPPDATA, 'Programs', 'Ollama', 'ollama app.exe')
     : null;
   const trayInstalled = trayPath && await fs.access(trayPath).then(() => true, () => false);
+  const bundled = trayInstalled ? null : bundledOllama();
+  if (bundled) {
+    const own = spawn(bundled, ['serve'], { stdio: 'ignore', windowsHide: true, env: { ...process.env, OLLAMA_NO_CLOUD: '1' } });
+    await new Promise((resolve, reject) => { own.once('error', reject); own.once('spawn', resolve); });
+    ownOllama = own;
+    own.once('exit', () => { if (ownOllama === own) ownOllama = null; });
+    return;
+  }
   // Ưu tiên ứng dụng nền của Ollama trên Windows. Với CLI, tránh DETACHED_PROCESS
   // để Windows có thể áp dụng CREATE_NO_WINDOW từ windowsHide.
   const child = trayInstalled
@@ -327,6 +338,22 @@ ipcMain.handle('ai:ollama:check', async () => {
   }
 });
 
+let currentPull = null;
+ipcMain.handle('model:stopPull', () => { currentPull?.abort(); return { ok: true }; });
+ipcMain.handle('model:pull', async event => {
+  if (currentPull) return { ok: false, error: 'A download is already running.' };
+  const controller = currentPull = new AbortController();
+  try {
+    await ensureOllamaReady();
+    await pullModel({ signal: controller.signal, onProgress: state => { if (!event.sender.isDestroyed()) event.sender.send('model:progress', state); } });
+    return { ok: true };
+  } catch (error) {
+    return controller.signal.aborted ? { ok: false, canceled: true } : { ok: false, error: error?.message || 'Download failed.' };
+  } finally {
+    currentPull = null;
+  }
+});
+
 // Các yêu cầu Ollama đang chờ, theo mã do giao diện đặt, để nút Dừng hủy được giữa chừng.
 const aiRequests = new Map();
 ipcMain.handle('ai:abort', (_event, requestId) => { aiRequests.get(String(requestId))?.abort(); return { ok: true }; });
@@ -378,6 +405,11 @@ app.whenReady().then(() => {
   app.setName('Kora.i');
   createWindow();
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });
+});
+
+// Tắt cả cây tiến trình: Ollama chạy model trong một tiến trình con.
+app.on('will-quit', () => {
+  if (ownOllama?.pid) spawnSync('taskkill', ['/pid', String(ownOllama.pid), '/T', '/F'], { windowsHide: true });
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

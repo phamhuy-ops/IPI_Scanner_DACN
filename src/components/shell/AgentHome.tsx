@@ -1,4 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react';
+import { ModelSetup, useNeedsSetup } from './ModelSetup';
 import { greeting } from '../../ai/agents/agentView';
 import { Icon, ICONS } from './icons';
 import { RECENT, useAgent, type AgentPrompt } from '../../store/useAgent';
@@ -17,7 +18,9 @@ export function scanScope(): string {
 export function AgentHome() {
   const locale = useStore(state => state.locale);
   const vi = locale === 'vi';
-  const busy = useAgent(state => state.runningProject !== null);
+  // Chưa đủ Ollama và model thì khóa các nút quét, thẻ cài đặt lo phần còn lại.
+  const needsSetup = useNeedsSetup();
+  const busy = useAgent(state => state.runningProject !== null) || needsSetup;
   const [text, setText] = useState('');
   const [dragging, setDragging] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -59,6 +62,7 @@ export function AgentHome() {
         : ['Ready to scan documents', 'Detect hidden instructions', 'Check before you send it to AI'])]} /></h1>
       <p className="shell-intro">{vi ? 'Thêm tài liệu để kiểm tra chỉ dẫn ẩn trước khi đưa cho AI.' : 'Add a document to check for hidden instructions before giving it to an AI.'}</p>
     </div>
+    <ModelSetup />
     <div className="shell-composer">
       {staged && <AttachCards cards={staged.cards} onRemove={unstage} label={vi ? 'Mục đã chọn' : 'Selected items'} removeLabel={name => (vi ? `Bỏ ${name}` : `Remove ${name}`)} />}
       <textarea ref={box} rows={1} value={text} disabled={busy} onChange={event => setText(event.target.value)}
