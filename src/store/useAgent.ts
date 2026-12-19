@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { askQuickQuestion, type ChatTurn } from '../ai/agents/askQuestion';
 import { resultsContext, runVerdict } from '../ai/agents/agentView';
+import { quickAnswer, resultIntent } from '../ai/agents/quickAnswer';
 import { useStore } from './useStore';
 import { useProjects } from './useProjects';
 import { useLibrary, type LibraryDoc } from './useLibrary';
@@ -17,7 +18,7 @@ export interface AgentAnswer { status: 'asking' | 'done' | 'error' | 'stopped'; 
 /** Một lượt quét thêm trong cùng cuộc trò chuyện (tệp gửi sau tin đầu tiên). */
 export interface ScanRound { files: string[]; startedAt: number; finishedAt: number | null; cancelled: boolean; /** Tệp/văn bản đã quét trước đó và được quét lại ở lượt này (người dùng đồng ý), để báo "đã cập nhật kết quả". */ rescanned?: string[]; /** Tệp của lượt này đã có trong phiên từ trước (quét lại): kết quả mới ghi đè, không tính là lượt mới. */ again?: string[] }
 /** Một tin nhắn sau lượt quét đầu: hỏi thêm (người dùng/trợ lý), tin gửi thêm tệp (`cards`), hoặc khối tiến trình của lượt quét thêm (`scan`, kèm `answer` nếu có câu hỏi chung). */
-export interface FollowUp { id: string; role: 'user' | 'assistant'; text: string; status?: 'asking' | 'done' | 'error' | 'stopped'; cards?: AttachCard[]; scan?: ScanRound; answer?: AgentAnswer }
+export interface FollowUp { id: string; role: 'user' | 'assistant'; text: string; status?: 'asking' | 'done' | 'error' | 'stopped'; cards?: AttachCard[]; scan?: ScanRound; answer?: AgentAnswer; /** Ứng dụng tự trả lời, có trích nguyên văn câu trong tài liệu: không bao giờ đưa lại cho mô hình. */ local?: boolean; /** Hỏi đáp quét lại tệp: chỉ hiện ở trang Quét tài liệu. */ rescan?: boolean }
 /** Tệp gửi lại mà chưa sửa kể từ lần quét trước: giữ lại hàng chờ để quét khi người dùng đồng ý. */
 export interface PendingRescan { target: ScanTarget; dups: string[]; text?: string }
 export interface AgentSession {
@@ -100,11 +101,14 @@ interface AgentState {
 
 /** Phần đưa cho mô hình khi chat: tóm tắt kết quả (không kèm câu chữ trong tài liệu) và lịch sử hỏi đáp. */
 export function chatInputs(session: AgentSession, locale: 'vi' | 'en'): { context?: string; history: ChatTurn[] } {
-  const history = session.followups.filter(item => item.status !== 'error' && item.text && !item.cards && !item.scan).map(item => ({ role: item.role, text: item.text }));
+  const history = session.followups.filter(item => item.status !== 'error' && item.text && !item.cards && !item.scan && !item.local).map(item => ({ role: item.role, text: item.text }));
   const runs = Object.fromEntries(session.files.map(file => [file, session.byFile[file]?.run]));
   const positions = Object.fromEntries(session.files.map(file => [file, session.byFile[file]?.positions]));
   return { context: session.files.length ? resultsContext(session.files, runs, positions, locale) : undefined, history };
 }
+
+/** Tin hiện ở khung hỏi của trang Kết quả: chỉ hỏi đáp, không có việc thêm tệp hay quét. */
+export const questionTurns = (followups: FollowUp[]) => followups.filter(item => !item.cards && !item.scan && !item.rescan);
 
 const patchScan = (session: AgentSession, itemId: string | null, change: Partial<ScanRound>): AgentSession => (itemId
   ? { ...session, followups: session.followups.map(item => (item.id === itemId && item.scan ? { ...item, scan: { ...item.scan, ...change } } : item)) } : session);
@@ -143,8 +147,10 @@ export const useAgent = create<AgentState>((set, get) => {
   const execute = async (projectId: string, target: ScanTarget, question: string | undefined, itemId: string | null) => {
     const api = window.owaspWorkbench;
     if (!api?.agentScan) return;
+    // Câu hỏi về kết quả gửi kèm tệp thì phải quét xong mới trả lời được.
+    const afterScan = question && resultIntent(question) ? question : undefined;
     try {
-      if (question) {
+      if (question && !afterScan) {
         // Trả lời trước rồi mới quét; lỗi ở đây không được làm hỏng lượt quét.
         const requestId = askId();
         pendingAsk.set(projectId, requestId);
@@ -164,7 +170,14 @@ export const useAgent = create<AgentState>((set, get) => {
         const cancelled = Boolean(result.cancelled);
         return patchScan({ ...session, byFile, running: false, finishedAt: Date.now(), cancelled, error: result.ok ? '' : result.error || 'Agent scan failed.' }, itemId, { finishedAt: Date.now(), cancelled });
       }));
+      if (afterScan) {
+        const session = get().sessions[projectId]!;
+        const files = itemId ? session.followups.find(item => item.id === itemId)?.scan?.files ?? [] : session.files;
+        const text = quickAnswer(afterScan, files, session.byFile, useStore.getState().locale);
+        setAnswer(projectId, itemId, text === null ? { status: 'stopped', text: '' } : { status: 'done', text });
+      }
     } catch (cause) {
+      if (afterScan) setAnswer(projectId, itemId, { status: 'stopped', text: '' });
       set(state => update(state, projectId, session => patchScan({ ...session, running: false, finishedAt: Date.now(), error: cause instanceof Error ? cause.message : String(cause) }, itemId, { finishedAt: Date.now() })));
     } finally {
       set({ runningProject: null, scanItem: null });
@@ -215,7 +228,7 @@ export const useAgent = create<AgentState>((set, get) => {
       ? `${dups.length > 1 ? `Các tài liệu ${names} đã được quét` : dups[0].startsWith(TEXT_KEY) ? `${names} đã được quét` : `Tài liệu ${names} đã được quét`} trong cuộc trò chuyện này và chưa thay đổi kể từ lần quét trước. Bạn có muốn quét lại không?`
       : `${names} ${dups.length > 1 ? 'were' : 'was'} already scanned in this conversation and has not changed since. Do you want to scan again?`;
     set(state => update(state, projectId, current => ({ ...current, pendingRescan: { target, dups, text },
-      followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text: text ?? '', status: 'done', cards }, { id: `${stamp}-a`, role: 'assistant', text: question, status: 'done' }] })));
+      followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text: text ?? '', status: 'done', cards }, { id: `${stamp}-a`, role: 'assistant', text: question, status: 'done', rescan: true }] })));
   },
   answerRescan: async (projectId, answer, choice) => {
     const pending = get().sessions[projectId]?.pendingRescan;
@@ -228,7 +241,7 @@ export const useAgent = create<AgentState>((set, get) => {
     const left = pending.target.filePaths?.filter(path => !pending.dups.includes(path)) ?? [];
     const next: ScanTarget | null = decision === 'yes' ? pending.target : left.length ? { filePaths: left } : null;
     const reply = decision === 'yes' ? (vi ? 'Mình quét lại ngay.' : 'Scanning again now.') : next ? (vi ? 'Mình giữ kết quả cũ và chỉ quét các tài liệu còn lại.' : 'Keeping the old results and scanning only the other documents.') : (vi ? 'Mình giữ nguyên kết quả cũ.' : 'Keeping the previous results.');
-    set(state => update(state, projectId, current => ({ ...current, followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text, status: 'done' }, { id: `${stamp}-a`, role: 'assistant', text: reply, status: 'done' }] })));
+    set(state => update(state, projectId, current => ({ ...current, followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text, status: 'done', rescan: true }, { id: `${stamp}-a`, role: 'assistant', text: reply, status: 'done', rescan: true }] })));
     if (next) await get().add(projectId, next, { cards: [] }, pending.text, decision === 'yes' ? pending.dups : undefined);
   },
   stop: projectId => {
@@ -241,6 +254,11 @@ export const useAgent = create<AgentState>((set, get) => {
     const text = question.trim();
     if (!session || !text || session.running || session.followups.some(item => item.status === 'asking')) return;
     const stamp = Date.now(), reply = `${stamp}-a`;
+    const own = quickAnswer(text, session.files, session.byFile, useStore.getState().locale);
+    if (own !== null) {
+      set(state => update(state, projectId, current => ({ ...current, followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text, status: 'done', local: true }, { id: reply, role: 'assistant', text: own, status: 'done', local: true }] })));
+      return;
+    }
     const { context, history } = chatInputs(session, useStore.getState().locale);
     const patch = (change: Partial<FollowUp>) => set(state => update(state, projectId, current => ({ ...current, followups: current.followups.map(item => (item.id === reply ? { ...item, ...change } : item)) })));
     set(state => update(state, projectId, current => ({ ...current, followups: [...current.followups, { id: `${stamp}-u`, role: 'user', text, status: 'done' }, { id: reply, role: 'assistant', text: '', status: 'asking' }] })));

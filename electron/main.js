@@ -8,6 +8,7 @@ const { spawn } = require('child_process');
 const { runIpiDocScan, SUPPORTED_DOC_EXTENSIONS } = require('../engine/scanner/ipi-doc-scan');
 const { runAgentScan } = require('../engine/agent/agent-scan');
 const { locateEvidence } = require('./agent-locate');
+const { extractDocumentText } = require('../engine/document/extractors/document-text-extractor');
 const DEMO_SAMPLES = require('./demo-samples');
 const { saveReport } = require('./report-save');
 const { DOCUMENT_COLLECTION_CONFIG } = require('../engine/config/document-scan-config');
@@ -233,6 +234,43 @@ ipcMain.handle('scan:stop', () => {
   return { ok: true };
 });
 
+// Nội dung để xem lại tài liệu đã quét (chỉ giữ trong bộ nhớ, không ghi ra đĩa): tài liệu mẫu và văn bản dán bị xóa khỏi thư mục tạm ngay sau khi quét.
+const docPreviews = new Map();
+async function readPreview(file) {
+  const ext = path.extname(file).toLowerCase();
+  if (ext === '.docx') {
+    // HTML của mammoth giữ tiêu đề, bảng, chữ đậm; bỏ ảnh và không đọc tệp ngoài. Giao diện chỉ tách chữ từ đây.
+    const mammoth = require('mammoth');
+    // Mammoth bỏ qua ngắt trang nên thay bằng ký tự đánh dấu trong bản sao ở bộ nhớ (tệp gốc không đổi).
+    const zip = await require('mammoth/lib/unzip').openZip({ path: file });
+    const xml = await zip.read('word/document.xml', 'utf-8');
+    zip.write('word/document.xml', xml
+      .replace(/<w:lastRenderedPageBreak\s*\/>/g, '<w:t>\uE000</w:t>')
+      .replace(/<w:br\b[^>]*\bw:type="page"[^>]*\/>/g, '<w:t>\uE001</w:t>'));
+    const html = await mammoth.convertToHtml({ buffer: Buffer.from(await zip.toArrayBuffer()) }, { externalFileAccess: false, convertImage: mammoth.images.imgElement(async () => ({ src: '' })) });
+    return { ext, text: html.value.slice(0, 1_000_000) };
+  }
+  const extracted = await extractDocumentText(file);
+  if (!extracted.ok) return null;
+  const source = (extracted.views || []).find(view => view.id === 'raw-html' || view.id === 'raw');
+  return { ext, text: String(source?.text ?? extracted.text ?? '').slice(0, 200_000) };
+}
+async function rememberPreview(file) {
+  const preview = await readPreview(file).catch(() => null);
+  docPreviews.delete(file);
+  if (preview) docPreviews.set(file, preview);
+  if (docPreviews.size > 100) docPreviews.delete(docPreviews.keys().next().value);
+}
+ipcMain.handle('ipi:docPreview', async (_event, filePath) => {
+  const file = String(filePath || ''), ext = path.extname(file).toLowerCase();
+  if (!SUPPORTED_DOC_EXTENSIONS.has(ext)) return null;
+  const preview = docPreviews.get(file) ?? await readPreview(file).catch(() => null);
+  if (ext !== '.pdf' || !preview) return preview;
+  // PDF được vẽ lại đúng trang ở giao diện nên gửi kèm nội dung tệp (không giữ trong bộ nhớ đệm, tối đa 30 MB).
+  const data = await fs.stat(file).then(info => (info.size <= 30 * 1024 * 1024 ? fs.readFile(file) : null)).catch(() => null);
+  return data ? { ...preview, data } : preview;
+});
+
 // Quét bằng agent ReAct (chế độ tùy chọn; luồng quét cũ vẫn là mặc định). Dừng được bằng 'scan:stop'.
 ipcMain.handle('ipi:agentScan', async (event, payload) => {
   currentScanAbort?.abort('New scan started');
@@ -268,7 +306,7 @@ ipcMain.handle('ipi:agentScan', async (event, payload) => {
       onStep: (file, step) => send('agent:step', { file, step }),
       onProgress: (file, progress) => send('agent:progress', { file, ...progress }),
       // runAgentScan không chờ callback này; phải chờ ở đây để mọi kết quả tệp được gửi TRƯỚC khi trả lời lượt quét.
-      onFileDone: (file, row) => { pendingFileEvents.push(locateEvidence(file, [...(row.evidence ?? []), ...(row.candidates ?? []).filter(item => !item.flagged && item.answer?.addressee === 'ai_system')]).then(positions => send('agent:file', { file, row, positions }))); },
+      onFileDone: (file, row) => { pendingFileEvents.push(rememberPreview(file)); pendingFileEvents.push(locateEvidence(file, [...(row.evidence ?? []), ...(row.candidates ?? []).filter(item => !item.flagged && item.answer?.addressee === 'ai_system')]).then(positions => send('agent:file', { file, row, positions }))); },
     });
     await Promise.all(pendingFileEvents);
     return { ok: true, rows, cancelled: abortController.signal.aborted };
