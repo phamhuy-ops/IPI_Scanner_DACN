@@ -1,16 +1,14 @@
 /* Khung chính kiểu chatbot (phía agent). Bảng màu và bo góc theo bản thiết kế Stitch của người dùng; dùng phông có sẵn của ứng dụng. */
 .agent-shell {
-  --sh-surface: #131413; --sh-low: #1b1c1b; --sh-container: #1f201f; --sh-high: #292a29; --sh-card: #1b1c1b;
-  --sh-on: #e4e2e0; --sh-var: #a8a29a; --sh-outline: #4a4640; --sh-primary: #cac6c4; --sh-on-primary: #31302f;
-  --sh-accent: #ffb68a; --sh-accent-soft: #743501; --sh-on-accent-soft: #faa066; --sh-safe: #58c89a; --sh-warn: #e9ad53; --sh-error: #ffb4ab;
-  --sh-tab-track: #1f201f; --sh-tab-active: #343534;
-  --sh-main-bg: linear-gradient(135deg, #20170f 0%, #131413 55%, #1d140d 100%);
+  --sh-surface: #141414; --sh-low: #171717; --sh-container: #1f1f1f; --sh-high: #262626; --sh-card: #1a1a1a;
+  --sh-on: #f2f2f2; --sh-var: #a3a3a3; --sh-outline: #454545; --sh-primary: #cccccc; --sh-on-primary: #262626;
+  --sh-accent: #ee6c3f; --sh-accent-soft: #4a2113; --sh-on-accent-soft: #ffb59a; --sh-safe: #58c89a; --sh-warn: #e9ad53; --sh-error: #ffb4ab;
+  --sh-tab-track: #1f1f1f; --sh-tab-active: #303030;
+  --sh-main-bg: #0f0f0f;
   display: flex; flex-direction: column; height: 100dvh; background: var(--sh-surface); color: var(--sh-on);
   font-family: Inter, "Be Vietnam Pro", "Segoe UI", sans-serif;
   font-feature-settings: "cv11", "ss03";
 }
-/* Tiêu đề lớn dùng phông serif (có bộ ký tự tiếng Việt đầy đủ); nội dung giữ Be Vietnam Pro */
-.shell-home h1 { font-family: "Source Serif 4", "Be Vietnam Pro", Georgia, serif; font-weight: 500; letter-spacing: -.5px; }
 body.theme-light .agent-shell {
   --sh-surface: #fdfcfb; --sh-low: #f7f5f2; --sh-container: #f4f1ed; --sh-high: #eeeae5; --sh-card: #ffffff;
   --sh-on: #1b1c1b; --sh-var: #6b655e; --sh-outline: #d8d2ca; --sh-primary: #1c1b1a; --sh-on-primary: #ffffff;
@@ -112,12 +110,16 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-page > * { flex: 1 0 auto; width: 100%; }
 
 /* Trang chủ */
-.shell-home { min-height: 100%; max-width: 640px; margin: 0 auto; padding: 40px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
+.shell-home { box-sizing: border-box; min-height: 100%; max-width: 640px; margin: 0 auto; padding: max(24px, calc(50vh - 240px)) 24px 24px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+.shell-home .shell-logo { width: 72px; height: 72px; flex-basis: 72px; }
+.shell-intro { margin: 6px 0 0; color: var(--sh-var); line-height: 1.6; }
+.shell-typing::after { content: ''; display: inline-block; width: 2px; height: .9em; margin-left: 4px; vertical-align: -.08em; background: var(--sh-accent); animation: typing-caret 1s step-end infinite !important; } /* nháy tắt/bật như con trỏ gõ chữ, giữ cả khi máy giảm chuyển động */
+@keyframes typing-caret { 50% { opacity: 0; } }
 .shell-home.is-dragging .shell-composer { border-color: var(--sh-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sh-accent) 30%, transparent); }
 .shell-chip { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--sh-card) 85%, transparent); color: var(--sh-var); font-size: 11px; font-weight: 500; letter-spacing: .01em; }
 .shell-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-outline); } .shell-chip i.ok { background: var(--sh-safe); animation: shell-pulse 1s ease-in-out infinite !important; /* !important: quy tắc giảm chuyển động toàn cục của index.css đang tắt mọi animation */ }
 @keyframes shell-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
-.shell-home h1 { margin: 0; font-size: 34px; line-height: 42px; letter-spacing: -.6px; font-weight: 500; text-wrap: balance; }
+.shell-home h1 { margin: 0; font-size: 26px; line-height: 34px; font-weight: 600; text-wrap: balance; }
 .shell-composer { width: 100%; padding: 18px 22px 12px; border: 1px solid color-mix(in srgb, var(--sh-outline) 70%, transparent); border-radius: 22px; background: var(--sh-card); box-shadow: 0 8px 30px rgba(28, 27, 26, .08); text-align: left; transition: border-color .15s, box-shadow .15s; }
 .shell-composer textarea { display: block; width: 100%; min-height: 24px; max-height: 200px; resize: none; border: 0; outline: 0; padding: 0; background: transparent; color: var(--sh-on); font: inherit; font-size: 13.5px; line-height: 20px; }
 .shell-composer textarea::placeholder { color: var(--sh-var); }
@@ -133,19 +135,18 @@ body.theme-light .shell-logo-light { display: block; }
 .shell-composer-tools { display: flex; align-items: center; gap: 4px; margin: 0 auto 0 -7px; }
 .shell-composer-tools button, .shell-send { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); cursor: pointer; transition: background .15s ease-out, color .15s ease-out; }
 .shell-composer-tools button:hover:not(:disabled) { background: var(--sh-container); color: var(--sh-on); }
-.shell-send { flex: 0 0 auto; background: var(--sh-primary); color: var(--sh-on-primary); }
+.shell-send { flex: 0 0 auto; background: var(--sh-accent); color: #141414; }
+body.theme-light .shell-send { color: #fff; }
+.shell-send:disabled { background: var(--sh-primary); color: var(--sh-on-primary); }
 .shell-send svg { width: 18px; height: 18px; }
 .shell-send.is-stop path { fill: currentColor; }
 .shell-send:disabled, .shell-composer-tools button:disabled, .shell-card:disabled { opacity: .45; cursor: default; }
 .shell-model { display: inline-flex; align-items: center; height: 32px; color: var(--sh-var); font-size: 12px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
 .shell-notice { margin: -12px 0 0; color: var(--sh-error); font-size: 12px; }
-.shell-home .shell-label { align-self: flex-start; padding: 0; margin-bottom: -12px; }
-.shell-cards { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.shell-card { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid color-mix(in srgb, var(--sh-outline) 60%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--sh-card) 90%, transparent); color: var(--sh-on); text-align: left; cursor: pointer; transition: background .15s ease-out, border-color .15s ease-out; }
-.shell-card:hover:not(:disabled) { background: var(--sh-card); border-color: var(--sh-outline); }
-.shell-card-icon { flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; background: color-mix(in srgb, var(--sh-accent-soft) 70%, transparent); color: var(--sh-on-accent-soft); }
-.shell-card strong { display: block; font-size: 13.5px; font-weight: 500; line-height: 20px; }
-.shell-card small { display: block; color: var(--sh-var); font-size: 12px; line-height: 18px; }
+.shell-cards { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.shell-card { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 14px 6px; border: 1px solid color-mix(in srgb, var(--sh-outline) 50%, transparent); border-radius: 14px; background: var(--sh-card); color: var(--sh-on); font-size: 13px; cursor: pointer; transition: border-color .15s ease-out; }
+.shell-card:hover:not(:disabled) { border-color: var(--sh-accent); }
+.shell-card svg { color: var(--sh-accent); }
 .shell-foot { margin: 0; color: var(--sh-var); font-size: 11.5px; }
 
 /* Khung chat: người dùng căn phải, trợ lý căn trái không khung */
@@ -254,8 +255,8 @@ body.theme-light .shell-logo-light { display: block; }
 @media (max-width: 900px) {
   .shell-tabs { left: 50%; }
   .shell-sidebar { display: none; }
-  .shell-cards { grid-template-columns: 1fr; }
-  .shell-home h1 { font-size: 28px; line-height: 36px; }
+  .shell-actions .shell-chip { display: none; }
+  .shell-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* Chấm Ollama chớp dịu 1 giây/lần giữ nguyên cả khi hệ điều hành bật giảm chuyển động (theo yêu cầu; chỉ đổi độ mờ, không di chuyển). */
 @media (prefers-reduced-motion: reduce) { .dot-running { animation: none; } }
@@ -369,5 +370,5 @@ button.chat-stage-row:hover { background: color-mix(in srgb, var(--sh-high) 45%,
 /* Thanh tiến độ thật của bước "Hỏi mô hình" (số câu đã hỏi / tổng số câu). */
 .chat-stage-bar { display: block; height: 3px; margin: 0 16px 10px 38px; border-radius: 999px; background: color-mix(in srgb, var(--sh-var) 22%, transparent); overflow: hidden; }
 .chat-stage-bar i { display: block; height: 100%; border-radius: inherit; background: var(--sh-accent); transition: width .3s ease-out; }
-/* Nền sáng là màu phẳng khác màu bề mặt: dải mờ sau ô nhập phải cùng màu nền. */
-body.theme-light .chat-composer { background: linear-gradient(to top, var(--sh-low) 72%, transparent); }
+/* Nền chính là màu phẳng khác màu bề mặt: dải mờ sau ô nhập phải cùng màu nền. */
+.agent-shell .chat-composer { background: linear-gradient(to top, var(--sh-main-bg) 72%, transparent); }

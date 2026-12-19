@@ -1,15 +1,15 @@
 /* Trang "Kết quả quét" (khung chat): các khung theo bản thiết kế đã chốt. Chỉ dùng biến màu của .agent-shell nên theo được chủ đề sáng/tối. */
 .shell-results { container-type: inline-size; max-width: 1240px; margin: 0 auto; padding: 28px 32px 48px; }
 .rs {
-  --rs-block: #f2828f; --rs-review: #e9ad53; --rs-allow: #58c89a; --rs-error: #9fb0c8; --rs-inner: color-mix(in srgb, var(--sh-surface) 55%, var(--sh-container));
+  --rs-block: #f2828f; --rs-review: #e9ad53; --rs-allow: #58c89a; --rs-error: #9fb0c8; --rs-inner: var(--sh-high);
   display: grid; gap: 22px; align-items: stretch;
   grid-template-columns: minmax(0, 400fr) minmax(0, 312fr) minmax(0, 166fr) minmax(0, 232fr); grid-template-areas: "box1 box1 cfg cfg" "evid evid chat chat" "steps tok tools tools" "act act act act";
 }
 body.theme-light .rs { --rs-block: #c0392b; --rs-review: #b7791f; --rs-allow: #1e7e48; --rs-error: #5b6b85; --rs-inner: var(--sh-container); }
-body.theme-light .rs-card { background: var(--sh-card); border: 1px solid #e7e2dc; }
+body.theme-light .rs-card { border-color: #e7e2dc; }
 body.theme-light .rs .hn-o { background: var(--sh-card); }
 body.theme-light .rs .hn-o button { color: #fff; }
-.rs-card { min-width: 0; padding: 14px 18px 16px; border-radius: 22px; background: var(--sh-container); }
+.rs-card { min-width: 0; padding: 14px 18px 16px; border: 1px solid #2a2a2a; border-radius: 22px; background: var(--sh-card); }
 .rs-card h3 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sh-var); white-space: nowrap; }
 .rs-sh { display: flex; align-items: center; gap: 16px; }
 .rs-sh { justify-content: space-between; margin-bottom: 8px; }
@@ -17,9 +17,13 @@ body.theme-light .rs .hn-o button { color: #fff; }
 .rs-note { margin: 12px 0 0; color: var(--sh-var); font-size: 12px; line-height: 1.5; }
 .rs-error { grid-column: 1 / -1; }
 
-.rs-hero { max-width: 560px; margin: 8vh auto 0; text-align: center; }
-.rs-hero h2 { margin: 0 0 10px; font-size: 22px; font-weight: 600; }
+.rs-hero { max-width: 620px; margin: 0 auto; padding-top: max(0px, calc(50vh - 268px)); text-align: center; }
+.rs-hero .shell-logo { width: 72px; height: 72px; margin: 0 auto 12px; }
+.rs-hero h2 { margin: 0 0 6px; font-size: 26px; line-height: 34px; font-weight: 600; }
 .rs-hero p { margin: 0; color: var(--sh-var); line-height: 1.6; }
+.rs-hero ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 32px 0 0; padding: 0; list-style: none; }
+.rs-hero li { display: grid; justify-items: center; gap: 6px; padding: 14px 6px; border: 1px solid color-mix(in srgb, var(--sh-outline) 50%, transparent); border-radius: 14px; background: var(--sh-card); font-size: 13px; }
+.rs-hero li svg { color: var(--sh-accent); }
 
 /* Khung 1: vòng tròn tiến độ + thanh phân bố 4 kết luận */
 .rs-box1 { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 18px; padding: 16px 20px; position: relative; }
@@ -153,7 +157,7 @@ body.theme-light .nc-nen { background: color-mix(in srgb, #000 6%, transparent);
 .nc-chan b { color: var(--sh-on); font-weight: 500; }
 
 /* Trang giấy: HTML như trình duyệt, loại khác như Notepad. Chủ đề tối: giấy xám xanh; sáng: giấy trắng chữ đen. */
-.nc-giay { flex: 1 0 auto; padding: 18px 20px; border-radius: 8px; background: #2b2e34; color: var(--sh-on); }
+.nc-giay { flex: 1 0 auto; padding: 18px 20px; border-radius: 8px; background: #121212; color: var(--sh-on); }
 body.theme-light .nc-giay { background: #fff; color: #000; }
 .nc-giay.kieu-html { font: 14.5px/1.45 "Times New Roman", Times, serif; }
 .nc-giay.kieu-txt { font: 12px/1.55 Consolas, "Cascadia Code", monospace; }
@@ -199,7 +203,7 @@ body.theme-light .nc-an small { color: #b91c1c; }
 .rs .hn-o input { flex: 1; min-width: 0; width: auto; height: 26px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; outline: 0; background: transparent; color: var(--sh-on); caret-color: var(--sh-accent); font: inherit; font-size: 12px; }
 .rs .hn-o input::placeholder { color: var(--sh-var); opacity: 1; }
 .rs .hn-o button { flex: none; display: grid; place-items: center; width: 26px; height: 26px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: var(--sh-accent); color: #1a1a1a; cursor: pointer; }
-.rs .hn-o button:disabled { opacity: .45; cursor: default; }
+.agent-shell .rs .hn-o button:disabled { background: var(--sh-primary); color: var(--sh-on-primary); opacity: .45; cursor: default; }
 
 /* Hoạt động: chọn tài liệu bên trái, kết luận và các bước bên phải */
 .rs-act { padding: 14px 18px 16px; }
@@ -295,7 +299,7 @@ body.theme-light .lib-chip.on { background: var(--sh-primary); color: var(--sh-o
 .nc-pdf-trang { position: relative; background: #fff; flex: none; }
 .nc-pdf-trang canvas { display: block; width: 100%; height: 100%; }
 .nc-pdf-trang mark { position: absolute; background: rgba(240, 90, 110, .32); border-radius: 2px; }
-.nc-pdf-trang mark[data-on] { outline: 2px solid #e5893f; }
+.nc-pdf-trang mark[data-on] { outline: 2px solid #ee6c3f; }
 .nc-pdf > p { margin: 0; font-size: 12px; opacity: .75; }
 
 /* Xem toàn bộ tài liệu: từng tờ tách nhau, cuối tờ có số trang */
