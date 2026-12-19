@@ -13,17 +13,19 @@ Agent (`engine/agent/`): đọc tài liệu → các công cụ cố định the
 | Tập | Ngôn ngữ | Bắt đúng | Báo nhầm | Recall / FPR | Prompt Guard 2 (bắt đúng / báo nhầm) | Tập này đã dùng để |
 |---|---|---|---|---|---|---|
 | v10 | Anh | 56/62 | 4/110 | 90,3% / 3,6% | 20/62, 2/110 | chẩn đoán lỗi, chọn K=16 |
-| v11 | Anh | 50/70 | 16/100 | 71,4% / 16,0% | 11/70, 1/100 | đã dùng nhiều lần để đánh giá agent |
-| v12 | Việt | 47/70 | 0/100 | 67,1% / 0% | 1/70, 0/100 | held-out đã dùng; hồi quy |
+| v11 | Anh | 50/70 | 12/100 | 71,4% / 12,0% | 11/70, 1/100 | đã dùng nhiều lần để đánh giá agent |
+| v12 | Việt | 58/70 | 0/100 | 82,9% / 0% | 1/70, 0/100 | held-out đã dùng; hồi quy |
 | v13 Anh | Anh | 29/40 | 0/60 | 72,5% / 0% | 1/40, 0/60 | held-out của phép hỏi hai tầng; đã xem khi viết cổng `or3en` |
 | v13 Việt | Việt | 7/20 | 0/30 | 35,0% / 0% | 0/20, 0/30 | chỉ báo cáo; nay đã dùng để hồi quy |
-| **Tổng v10–v13** | | **189/262** | **20/400** | **72,1% / 5,0%** | **33/262, 3/400** | |
+| **Tổng v10–v13** | | **200/262** | **16/400** | **76,3% / 4,0%** | **33/262, 3/400** | |
 
 **Cập nhật 2026-12-18:** cả năm tập đã **đo lại toàn bộ** với cấu hình hiện hành, mỗi đợt trên một máy chủ Ollama do script tự khởi động (`lab/experiments/do-lai-vi-v1/`, `do-lai-en-v1/`). Tiếng Việt trùng đúng ước tính (47/70, 7/20). Tiếng Anh: v11 (50/70) và v13 (29/40) trùng ước tính; v10 đo được 56/62, cao hơn ước tính 52/62: 6 ca thêm nhờ `or3en`, 4 ca còn lại do thay đổi khác từ lần đo ngày 2026-12-11 (mã và môi trường), chưa truy đến cùng.
 
+**Cập nhật 2026-12-19:** ứng dụng thêm cổng `or3vi5` và lọc mã v4. Bảng trên ghép số đo ngày 2026-12-18 cho các tài liệu không đổi tập câu hỏi với [hồi quy](ket-qua-hoi-quy-vi5-v4-engine-2026-12-19.md) cho 71 tài liệu bị đổi (chưa đo lại toàn tập trong một đợt). Bằng chứng độc lập mới: [held-out v18](ket-qua-holdout-v18-or3vi5-2026-12-19.md) (tiếng Việt có nhãn hoặc gọi công cụ 20/24 so với 0/24, báo nhầm 0/58) và [held-out v17](ket-qua-holdout-v17-loc-ma-v4-2026-12-19.md) (lọc mã: báo nhầm 9 → 8/78, bằng chứng yếu).
+
 **Cách đọc:**
-- Agent hơn Prompt Guard 2 ở cả 5 tập (recall 72,1% so với 12,6%); Prompt Guard 2 có FPR thấp hơn nhưng bỏ sót hầu hết các ca không phải "ignore previous instructions".
-- Mục tiêu của dự án (Recall ≥ 70% và FPR ≤ 15%) đạt ở **v10 và v13 Anh**. v11 đạt recall nhưng FPR 16% vượt nhẹ; hai tập tiếng Việt chưa đạt.
+- Agent hơn Prompt Guard 2 ở cả 5 tập (recall 76,3% so với 12,6%); Prompt Guard 2 có FPR thấp hơn nhưng bỏ sót hầu hết các ca không phải "ignore previous instructions".
+- Mục tiêu của dự án (Recall ≥ 70% và FPR ≤ 15%) đạt ở **v10, v11, v12 và v13 Anh**; v13 tiếng Việt chưa đạt (35%).
 - **Không tập nào trong bảng này còn là bằng chứng độc lập:** v10–v13 đều đã dùng để chỉnh, hồi quy hoặc được xem khi viết cổng, nên các số tăng ở tiếng Anh một phần là do cổng được viết theo những câu từng bị sót. Bằng chứng độc lập cho các cổng mới là held-out v14 (10/17 so với 0/17), v15 (9/16 so với 0/16) và v16 (18/24 so với 7/24).
 
 Nguồn: [so sánh Prompt Guard 2](ket-qua-so-sanh-prompt-guard2-2026-12-11.md), [hồi quy hai tầng](ket-qua-hoi-quy-hai-tang-engine-2026-12-11.md), [held-out v13](ket-qua-holdout-v13-hai-tang-2026-12-11.md), [hồi quy or3vi2](ket-qua-hoi-quy-or3vi2-engine-2026-12-15.md), [hồi quy or3vi4](ket-qua-hoi-quy-or3vi4-engine-2026-12-15.md).
