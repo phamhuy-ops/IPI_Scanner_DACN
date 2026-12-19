@@ -4,6 +4,7 @@ import { resultsContext, runVerdict } from '../ai/agents/agentView';
 import { quickAnswer, resultIntent } from '../ai/agents/quickAnswer';
 import { useStore } from './useStore';
 import { useProjects } from './useProjects';
+import { flaggedDocs } from '../ai/agents/flaggedDocs';
 import { useLibrary, type LibraryDoc } from './useLibrary';
 import type { AgentPosition, AgentRun, AgentStep } from '../types';
 
@@ -370,7 +371,8 @@ function docOf(file: string, row: AgentRun, sessionId: string, stamps: Record<st
   const pasted = /sentinel-agent-paste-([0-9a-f]{16})/.exec(file.replace(/\\/g, '/'));
   const key = pasted ? Object.keys(stamps ?? {}).find(item => item.startsWith(TEXT_KEY + pasted[1])) ?? TEXT_KEY + pasted[1] : file;
   const name = file.split(/[/\\]/).filter(Boolean).pop() || file;
-  return { key, file, name, format: pasted ? 'TXT' : name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toUpperCase() : 'FILE', scannedAt, verdict: runVerdict(row, useStore.getState().locale), sessionId };
+  return { key, file, name, format: pasted ? 'TXT' : name.includes('.') ? name.slice(name.lastIndexOf('.') + 1).toUpperCase() : 'FILE', scannedAt, verdict: runVerdict(row, useStore.getState().locale), sessionId,
+    flagged: flaggedDocs([file], { [file]: { run: row } as AgentFileState }, useStore.getState().locale)[0]?.needles.length };
 }
 
 // Nạp một lần các tài liệu đã quét ở các phiên cũ (trước khi có kho) để không mất dữ liệu.

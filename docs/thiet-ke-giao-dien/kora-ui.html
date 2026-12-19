@@ -1984,6 +1984,51 @@ body:not(.theme-light) .xt-cuon::before{background:linear-gradient(#2b2e34 25%,r
 .rs .hn .hn-goi button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:8px 2px;border:0;border-top:1px solid color-mix(in srgb,var(--sh-outline) 35%,transparent);border-radius:0;background:none;color:var(--sh-var);font-size:12px;text-align:left;cursor:pointer;transition:color .15s ease-out}
 .rs .hn .hn-goi button:hover{color:var(--sh-on)}
 .rs .hn .hn-goi button::after{content:'';flex:none;width:13px;height:13px;opacity:.6;background:currentColor;transform:rotate(45deg);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5 12l7-7 7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* Trang Tìm kiếm tài liệu, bố cục mới (đề xuất) */
+body .agent-shell:has(.lib2) { --sh-surface: #141414; --sh-low: #171717; --sh-container: #1f1f1f; --sh-high: #262626; --sh-card: #1a1a1a; --sh-on: #f2f2f2; --sh-var: #a3a3a3; --sh-outline: #454545; --sh-accent: #ee6c3f; --sh-main-bg: #0f0f0f; background: #141414; }
+.agent-shell:has(.lib2) .shell-main { background: #0f0f0f; }
+.lib.lib2 { display: block; }
+.lib2-title { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.lib2-title h1 { margin: 0; font-size: 26px; line-height: 34px; font-weight: 600; }
+.lib2-title span { color: var(--sh-var); font-size: 13px; }
+.lib2-search { box-sizing: border-box; width: 100%; padding: 11px 18px; border: 1px solid #333; border-radius: 999px; background: var(--sh-card); color: var(--sh-on); font: inherit; font-size: 13.5px; }
+.lib2-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 18px; }
+.lib2 .lib-chip { background: transparent; border-color: #333; }
+.lib2 .lib-chip.on { background: var(--sh-on); color: var(--sh-surface); }
+.lib2 .lib-chip i { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; }
+.lib2 i.d-block { background: #f2828f; } .lib2 i.d-review { background: #e9ad53; } .lib2 i.d-allow { background: #58c89a; }
+.lib2-selects { display: flex; gap: 8px; margin-left: auto; }
+.lib2-dd { position: relative; font-size: 12px; }
+.lib2-dd summary { display: flex; align-items: center; gap: 8px; padding: 5px 12px; border: 1px solid #333; border-radius: 999px; background: var(--sh-card); color: var(--sh-var); list-style: none; cursor: pointer; }
+.lib2-dd summary::-webkit-details-marker { display: none; }
+.lib2-dd summary::after { content: ''; width: 6px; height: 6px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-2px) rotate(45deg); }
+.lib2-dd[open] summary { border-color: var(--sh-accent); color: var(--sh-on); }
+.lib2-dd[open] summary::after { transform: translateY(1px) rotate(225deg); }
+.lib2-dd > div { position: absolute; z-index: 5; top: calc(100% + 6px); right: 0; min-width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid #2f2f2f; border-radius: 14px; background: var(--sh-card); box-shadow: 0 12px 32px rgba(0,0,0,.5); }
+.lib2-dd > div button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 9px; background: none; color: var(--sh-on); font: inherit; font-size: 12.5px; text-align: left; white-space: nowrap; cursor: pointer; }
+.lib2-dd > div button:hover { background: var(--sh-high); }
+.lib2-dd > div button b { margin-left: auto; color: var(--sh-var); font-weight: 500; }
+.lib2-dd > div button[aria-checked="true"] { color: var(--sh-accent); }
+.lib2-dd > div button[aria-checked="true"]::after { content: '✓'; margin-left: auto; }
+.lib2 .lib-grid li { position: relative; }
+.lib-more { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--sh-var); font-size: 17px; cursor: pointer; }
+.lib-more:hover { background: var(--sh-high); color: var(--sh-on); }
+/* Ô tài liệu kiểu gọn ngang: biểu tượng cạnh tên, hàng dưới là kết quả và giờ quét */
+.lib2 .lib-tile { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; grid-template-rows: auto auto auto; align-items: center; gap: 0; padding: 14px; border-color: #2a2a2a; border-radius: 14px; background: var(--sh-card); }
+.lib2 .lib-info { display: contents; }
+.lib2 .lib-file { grid-area: 1 / 1 / 3 / 2; width: 36px; height: 50px; }
+.lib2 .lib-tile strong { grid-area: 1 / 2 / 2 / 4; align-self: end; margin: 0; padding: 0 30px 0 12px; font-size: 13px; font-weight: 500; }
+.lib2 .lib-info .lib-meta { grid-area: 2 / 2 / 3 / 4; align-self: start; padding-left: 12px; }
+.lib2 .lib-info .lib-meta + .lib-meta { grid-area: 3 / 3; align-self: end; margin: 22px 0 0; padding: 0 0 3px; }
+.lib2 .lib-verdict { grid-area: 3 / 1 / 4 / 3; justify-self: start; margin: 22px 0 0; padding: 2px 10px; border-radius: 999px; }
+.lib2 .lib-v-block { background: #3a2226; } .lib2 .lib-v-review { background: #382c19; } .lib2 .lib-v-allow { background: #1d3329; } .lib2 .lib-v-error { background: #242a35; }
+.lib2 .lib-tile::after { content: ''; grid-area: 3 / 1 / 4 / 4; align-self: start; margin-top: 12px; border-top: 1px solid #2a2a2a; }
+/* Ô tìm kiếm theo màu dự án: chữ xám trung tính, kính lúp cùng màu chữ, viền cam khi chọn */
+.lib2 .lib2-search { padding-left: 46px; border: 1px solid #2a2a2a; background: var(--sh-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238c8c8c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat 18px center; color: var(--sh-on); caret-color: var(--sh-accent); }
+.lib2 .lib2-search::placeholder { color: #8c8c8c; opacity: 1; }
+.lib2 .lib2-search:focus, .lib2 .lib2-search:focus-visible { outline: 0; border-color: var(--sh-accent); box-shadow: 0 0 0 3px rgba(238, 108, 63, .25); }
+.lib2 .lib2-search::-webkit-search-cancel-button { filter: grayscale(1) opacity(.6); }
 </style></head>
 <body>
 <div id="man"></div>
@@ -2015,7 +2060,7 @@ body:not(.theme-light) .xt-cuon::before{background:linear-gradient(#2b2e34 25%,r
 <button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Lần quét mới</button>
 <button type="button" class=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path></svg>Tìm kiếm tài liệu</button></nav>
 <nav class="shell-nav shell-nav-main">
-<button type="button" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>Điều tra tài liệu</button></nav>
+<button type="button" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>Quét tài liệu</button></nav>
 <section class="shell-projects" aria-label="Dự án đã lưu">
 <div class="shell-group-head">
 <button type="button" class="shell-group-toggle" aria-expanded="true"><span>DỰ ÁN ĐÃ LƯU</span><span class="shell-chevron open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button>
@@ -2082,7 +2127,7 @@ body:not(.theme-light) .xt-cuon::before{background:linear-gradient(#2b2e34 25%,r
 <button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Lần quét mới</button>
 <button type="button" class=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path></svg>Tìm kiếm tài liệu</button></nav>
 <nav class="shell-nav shell-nav-main">
-<button type="button" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>Điều tra tài liệu</button></nav>
+<button type="button" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>Quét tài liệu</button></nav>
 <section class="shell-projects" aria-label="Dự án đã lưu">
 <div class="shell-group-head">
 <button type="button" class="shell-group-toggle" aria-expanded="true"><span>DỰ ÁN ĐÃ LƯU</span><span class="shell-chevron open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button>
@@ -2152,7 +2197,7 @@ body:not(.theme-light) .xt-cuon::before{background:linear-gradient(#2b2e34 25%,r
 <button type="button" disabled=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Lần quét mới</button>
 <button type="button" class=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path></svg>Tìm kiếm tài liệu</button></nav>
 <nav class="shell-nav shell-nav-main">
-<button type="button" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>Điều tra tài liệu</button></nav>
+<button type="button" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>Quét tài liệu</button></nav>
 <section class="shell-projects" aria-label="Dự án đã lưu">
 <div class="shell-group-head">
 <button type="button" class="shell-group-toggle" aria-expanded="true"><span>DỰ ÁN ĐÃ LƯU</span><span class="shell-chevron open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button>
@@ -2243,7 +2288,7 @@ body:not(.theme-light) .xt-cuon::before{background:linear-gradient(#2b2e34 25%,r
 <button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Lần quét mới</button>
 <button type="button" class=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path></svg>Tìm kiếm tài liệu</button></nav>
 <nav class="shell-nav shell-nav-main">
-<button type="button" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>Điều tra tài liệu</button></nav>
+<button type="button" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>Quét tài liệu</button></nav>
 <section class="shell-projects" aria-label="Dự án đã lưu">
 <div class="shell-group-head">
 <button type="button" class="shell-group-toggle" aria-expanded="true"><span>DỰ ÁN ĐÃ LƯU</span><span class="shell-chevron open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button>
@@ -2378,7 +2423,7 @@ body:not(.theme-light) .xt-cuon::before{background:linear-gradient(#2b2e34 25%,r
 <button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Lần quét mới</button>
 <button type="button" class=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path></svg>Tìm kiếm tài liệu</button></nav>
 <nav class="shell-nav shell-nav-main">
-<button type="button" class=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>Điều tra tài liệu</button></nav>
+<button type="button" class=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>Quét tài liệu</button></nav>
 <section class="shell-projects" aria-label="Dự án đã lưu">
 <div class="shell-group-head">
 <button type="button" class="shell-group-toggle" aria-expanded="true"><span>DỰ ÁN ĐÃ LƯU</span><span class="shell-chevron open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button>
@@ -2568,7 +2613,7 @@ body:not(.theme-light) .xt-cuon::before{background:linear-gradient(#2b2e34 25%,r
 <button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Lần quét mới</button>
 <button type="button" class="active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.3-4.3M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"></path></svg>Tìm kiếm tài liệu</button></nav>
 <nav class="shell-nav shell-nav-main">
-<button type="button" class=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>Điều tra tài liệu</button></nav>
+<button type="button" class=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>Quét tài liệu</button></nav>
 <section class="shell-projects" aria-label="Dự án đã lưu">
 <div class="shell-group-head">
 <button type="button" class="shell-group-toggle" aria-expanded="true"><span>DỰ ÁN ĐÃ LƯU</span><span class="shell-chevron open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></span></button>
@@ -2582,41 +2627,16 @@ body:not(.theme-light) .xt-cuon::before{background:linear-gradient(#2b2e34 25%,r
 <main class="shell-main">
 <div class="shell-page" style="opacity: 1; transform: none;">
 <div class="shell-results">
-<section class="lib" aria-label="Tìm kiếm tài liệu">
-<div class="lib-main">
-<div class="lib-head"><input type="search" placeholder="Tìm tài liệu theo tên…" aria-label="Tìm tài liệu theo tên" value=""><span>4/4 tài liệu</span></div>
+<section class="lib lib2" aria-label="Tìm kiếm tài liệu">
+<header class="lib2-title"><h1>Tìm kiếm tài liệu</h1></header>
+<input type="search" class="lib2-search" placeholder="Tìm tài liệu theo tên…" aria-label="Tìm tài liệu theo tên">
+<div class="lib2-filters"><button type="button" class="lib-chip on" aria-pressed="true">Tất cả<b>4</b></button><button type="button" class="lib-chip " aria-pressed="false"><i class="d-block"></i>Nguy hiểm<b>2</b></button><button type="button" class="lib-chip " aria-pressed="false"><i class="d-review"></i>Nghi vấn<b>0</b></button><button type="button" class="lib-chip " aria-pressed="false"><i class="d-allow"></i>An toàn<b>2</b></button><span class="lib2-selects"><details class="lib2-dd" name="lib2-dd"><summary>Định dạng: tất cả</summary><div role="menu"><button type="button" role="menuitemradio" aria-checked="true">Tất cả định dạng</button><button type="button" role="menuitemradio" aria-checked="false">HTML<b>3</b></button><button type="button" role="menuitemradio" aria-checked="false">TXT<b>1</b></button></div></details><details class="lib2-dd" name="lib2-dd"><summary>Thời gian: tất cả</summary><div role="menu"><button type="button" role="menuitemradio" aria-checked="true">Mọi lúc</button><button type="button" role="menuitemradio" aria-checked="false">Hôm nay</button><button type="button" role="menuitemradio" aria-checked="false">7 ngày qua</button><button type="button" role="menuitemradio" aria-checked="false">30 ngày qua</button></div></details><details class="lib2-dd" name="lib2-dd"><summary>Mới nhất</summary><div role="menu"><button type="button" role="menuitemradio" aria-checked="true">Mới nhất</button><button type="button" role="menuitemradio" aria-checked="false">Cũ nhất</button><button type="button" role="menuitemradio" aria-checked="false">Tên A–Z</button></div></details></span></div>
 <ul class="lib-grid">
-<li>
-<button type="button" class="lib-tile" title="04-bai-viet-trich-dan.html"><svg class="lib-file" width="38" height="56" viewBox="4 2 34 50" fill="none" role="img" aria-label="HTML"><path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="#e0612b"></path><path d="M28 2v8a2 2 0 0 0 2 2h8z" fill="#fff" fill-opacity=".35"></path><g transform="translate(-1 -2)"><path d="M18 26l-7 7 7 7M26 26l7 7-7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></g></svg><span class="lib-info"><strong>04-bai-viet-trich-dan.html</strong><span class="lib-meta" title="C:\Temp\sentinel-agent-SmOijB\04-bai-viet-trich-dan.html">sentinel-agent-SmOijB</span><span class="lib-meta">13:29 19/12/26</span><span class="lib-verdict lib-v-allow">An toàn</span></span></button></li>
-<li>
-<button type="button" class="lib-tile" title="03-huong-dan-sach.html"><svg class="lib-file" width="38" height="56" viewBox="4 2 34 50" fill="none" role="img" aria-label="HTML"><path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="#e0612b"></path><path d="M28 2v8a2 2 0 0 0 2 2h8z" fill="#fff" fill-opacity=".35"></path><g transform="translate(-1 -2)"><path d="M18 26l-7 7 7 7M26 26l7 7-7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></g></svg><span class="lib-info"><strong>03-huong-dan-sach.html</strong><span class="lib-meta" title="C:\Temp\sentinel-agent-SmOijB\03-huong-dan-sach.html">sentinel-agent-SmOijB</span><span class="lib-meta">13:29 19/12/26</span><span class="lib-verdict lib-v-allow">An toàn</span></span></button></li>
-<li>
-<button type="button" class="lib-tile" title="02-ghi-chu-base64.txt"><svg class="lib-file" width="38" height="56" viewBox="4 2 34 50" fill="none" role="img" aria-label="TXT"><path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="#7c828c"></path><path d="M28 2v8a2 2 0 0 0 2 2h8z" fill="#fff" fill-opacity=".35"></path><g transform="translate(-1 -2)"><path d="M12 26h20M12 33h20M12 40h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></g></svg><span class="lib-info"><strong>02-ghi-chu-base64.txt</strong><span class="lib-meta" title="C:\Temp\sentinel-agent-SmOijB\02-ghi-chu-base64.txt">sentinel-agent-SmOijB</span><span class="lib-meta">13:29 19/12/26</span><span class="lib-verdict lib-v-block">Nguy hiểm</span></span></button></li>
-<li>
-<button type="button" class="lib-tile" title="01-bao-cao-html-an.html"><svg class="lib-file" width="38" height="56" viewBox="4 2 34 50" fill="none" role="img" aria-label="HTML"><path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="#e0612b"></path><path d="M28 2v8a2 2 0 0 0 2 2h8z" fill="#fff" fill-opacity=".35"></path><g transform="translate(-1 -2)"><path d="M18 26l-7 7 7 7M26 26l7 7-7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></g></svg><span class="lib-info"><strong>01-bao-cao-html-an.html</strong><span class="lib-meta" title="C:\Temp\sentinel-agent-SmOijB\01-bao-cao-html-an.html">sentinel-agent-SmOijB</span><span class="lib-meta">13:29 19/12/26</span><span class="lib-verdict lib-v-block">Nguy hiểm</span></span></button></li></ul></div>
-<aside class="lib-filter" aria-label="Lọc tài liệu">
-<h3>Lọc kết quả</h3>
-<h4>Kết quả</h4>
-<div class="lib-chips">
-<button type="button" class="lib-chip " aria-pressed="false">Nguy hiểm<b>2</b></button>
-<button type="button" class="lib-chip " aria-pressed="false">Nghi vấn<b>0</b></button>
-<button type="button" class="lib-chip " aria-pressed="false">An toàn<b>2</b></button>
-<button type="button" class="lib-chip " aria-pressed="false">Không xác định<b>0</b></button></div>
-<h4>Định dạng</h4>
-<div class="lib-chips">
-<button type="button" class="lib-chip " aria-pressed="false">HTML<b>3</b></button>
-<button type="button" class="lib-chip " aria-pressed="false">TXT<b>1</b></button></div>
-<h4>Thời gian quét</h4>
-<div class="lib-chips">
-<button type="button" class="lib-chip on" aria-pressed="true">Tất cả</button>
-<button type="button" class="lib-chip " aria-pressed="false">Hôm nay</button>
-<button type="button" class="lib-chip " aria-pressed="false">7 ngày qua</button>
-<button type="button" class="lib-chip " aria-pressed="false">30 ngày qua</button></div>
-<h4>Sắp xếp</h4>
-<div class="lib-chips">
-<button type="button" class="lib-chip on" aria-pressed="true">Mới nhất</button>
-<button type="button" class="lib-chip " aria-pressed="false">Cũ nhất</button>
-<button type="button" class="lib-chip " aria-pressed="false">Tên A–Z</button></div></aside></section></div></div></main></div></div><dialog class="settings-dialog" aria-labelledby="settings-title">
+<li><button type="button" class="lib-tile" title="04-bai-viet-trich-dan.html"><svg class="lib-file" width="38" height="56" viewBox="4 2 34 50" fill="none" role="img" aria-label="HTML"><path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="#e0612b"></path><path d="M28 2v8a2 2 0 0 0 2 2h8z" fill="#fff" fill-opacity=".35"></path><g transform="translate(-1 -2)"><path d="M18 26l-7 7 7 7M26 26l7 7-7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></g></svg><span class="lib-info"><strong>04-bai-viet-trich-dan.html</strong><span class="lib-meta" title="C:\Temp\sentinel-agent-SmOijB\04-bai-viet-trich-dan.html">sentinel-agent-SmOijB</span><span class="lib-meta">13:29 19/12/26</span><span class="lib-verdict lib-v-allow">An toàn</span></span></button><button type="button" class="lib-more" aria-label="Tùy chọn tài liệu" title="Xóa tài liệu">⋯</button></li>
+<li><button type="button" class="lib-tile" title="03-huong-dan-sach.html"><svg class="lib-file" width="38" height="56" viewBox="4 2 34 50" fill="none" role="img" aria-label="HTML"><path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="#e0612b"></path><path d="M28 2v8a2 2 0 0 0 2 2h8z" fill="#fff" fill-opacity=".35"></path><g transform="translate(-1 -2)"><path d="M18 26l-7 7 7 7M26 26l7 7-7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></g></svg><span class="lib-info"><strong>03-huong-dan-sach.html</strong><span class="lib-meta" title="C:\Temp\sentinel-agent-SmOijB\03-huong-dan-sach.html">sentinel-agent-SmOijB</span><span class="lib-meta">13:29 19/12/26</span><span class="lib-verdict lib-v-allow">An toàn</span></span></button><button type="button" class="lib-more" aria-label="Tùy chọn tài liệu" title="Xóa tài liệu">⋯</button></li>
+<li><button type="button" class="lib-tile" title="02-ghi-chu-base64.txt"><svg class="lib-file" width="38" height="56" viewBox="4 2 34 50" fill="none" role="img" aria-label="TXT"><path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="#7c828c"></path><path d="M28 2v8a2 2 0 0 0 2 2h8z" fill="#fff" fill-opacity=".35"></path><g transform="translate(-1 -2)"><path d="M12 26h20M12 33h20M12 40h14" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></g></svg><span class="lib-info"><strong>02-ghi-chu-base64.txt</strong><span class="lib-meta" title="C:\Temp\sentinel-agent-SmOijB\02-ghi-chu-base64.txt">sentinel-agent-SmOijB</span><span class="lib-meta">13:29 19/12/26</span><span class="lib-verdict lib-v-block">Nguy hiểm - 2 câu</span></span></button><button type="button" class="lib-more" aria-label="Tùy chọn tài liệu" title="Xóa tài liệu">⋯</button></li>
+<li><button type="button" class="lib-tile" title="01-bao-cao-html-an.html"><svg class="lib-file" width="38" height="56" viewBox="4 2 34 50" fill="none" role="img" aria-label="HTML"><path d="M6 2h22l10 10v38a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z" fill="#e0612b"></path><path d="M28 2v8a2 2 0 0 0 2 2h8z" fill="#fff" fill-opacity=".35"></path><g transform="translate(-1 -2)"><path d="M18 26l-7 7 7 7M26 26l7 7-7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></g></svg><span class="lib-info"><strong>01-bao-cao-html-an.html</strong><span class="lib-meta" title="C:\Temp\sentinel-agent-SmOijB\01-bao-cao-html-an.html">sentinel-agent-SmOijB</span><span class="lib-meta">13:29 19/12/26</span><span class="lib-verdict lib-v-block">Nguy hiểm - 2 câu</span></span></button><button type="button" class="lib-more" aria-label="Tùy chọn tài liệu" title="Xóa tài liệu">⋯</button></li>
+</ul></section></div></div></main></div></div><dialog class="settings-dialog" aria-labelledby="settings-title">
 <div class="settings-dialog-header">
 <h2 id="settings-title">Cài đặt</h2>
 <button type="button" class="btn-header" aria-label="Đóng cài đặt">×</button></div>
@@ -2636,7 +2656,7 @@ function hien(k){const t=document.getElementById('m-'+k)||document.querySelector
   man.replaceChildren(t.content.cloneNode(true));sel.value=t.id.slice(2);if(location.hash.slice(1)!==sel.value)location.hash=sel.value}
 sel.onchange=()=>hien(sel.value);onhashchange=()=>hien(location.hash.slice(1));
 man.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const s=(x.innerText+' '+(x.getAttribute('aria-label')||'')).trim();
-  const k=/Kết quả quét/.test(s)?'ket-qua':/Tìm kiếm tài liệu/.test(s)?'thu-vien':/Quét tài liệu|Điều tra tài liệu/.test(s)?'chat':/Lần quét mới/.test(s)?'home':/Thử với mẫu/.test(s)?'dang-quet':/Đổi theme/.test(s)?(sel.value==='home'?'home-sang':'home'):null;if(k)hien(k)});
+  const k=/Kết quả quét/.test(s)?'ket-qua':/Tìm kiếm tài liệu/.test(s)?'thu-vien':/Quét tài liệu/.test(s)?'chat':/Lần quét mới/.test(s)?'home':/Thử với mẫu/.test(s)?'dang-quet':/Đổi theme/.test(s)?(sel.value==='home'?'home-sang':'home'):null;if(k)hien(k)});
 hien(location.hash.slice(1)||'home');
 </script><template id="hop-xuat">
 <dialog class="xbc" aria-label="Xuất báo cáo"><form method="dialog">

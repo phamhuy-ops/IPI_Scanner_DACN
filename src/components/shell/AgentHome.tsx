@@ -55,8 +55,8 @@ export function AgentHome() {
     <img className="shell-logo shell-logo-light" src="./logo-light.png" alt="" aria-hidden="true" />
     <div>
       <h1 aria-label={greeting(new Date().getHours(), vi)}><Typewriter key={locale} phrases={[greeting(new Date().getHours(), vi), ...(vi
-        ? ['Sẵn sàng quét tài liệu', 'Phát hiện chỉ dẫn ẩn', 'An toàn trước khi gửi AI']
-        : ['Ready to scan documents', 'Detect hidden instructions', 'Safe before you send it to AI'])]} /></h1>
+        ? ['Sẵn sàng quét tài liệu', 'Phát hiện chỉ dẫn ẩn', 'Kiểm tra trước khi gửi AI']
+        : ['Ready to scan documents', 'Detect hidden instructions', 'Check before you send it to AI'])]} /></h1>
       <p className="shell-intro">{vi ? 'Thêm tài liệu để kiểm tra chỉ dẫn ẩn trước khi đưa cho AI.' : 'Add a document to check for hidden instructions before giving it to an AI.'}</p>
     </div>
     <div className="shell-composer">
