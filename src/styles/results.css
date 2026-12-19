@@ -5,7 +5,10 @@
   display: grid; gap: 22px; align-items: stretch;
   grid-template-columns: minmax(0, 400fr) minmax(0, 312fr) minmax(0, 166fr) minmax(0, 232fr); grid-template-areas: "box1 box1 cfg cfg" "evid evid chat chat" "steps tok tools tools" "act act act act";
 }
-body.theme-light .rs { --rs-block: #c0392b; --rs-review: #b7791f; --rs-allow: #1e7e48; --rs-error: #5b6b85; --rs-inner: var(--sh-high); }
+body.theme-light .rs { --rs-block: #c0392b; --rs-review: #b7791f; --rs-allow: #1e7e48; --rs-error: #5b6b85; --rs-inner: var(--sh-container); }
+body.theme-light .rs-card { background: var(--sh-card); border: 1px solid #e7e2dc; }
+body.theme-light .rs .hn-o { background: var(--sh-card); }
+body.theme-light .rs .hn-o button { color: #fff; }
 .rs-card { min-width: 0; padding: 14px 18px 16px; border-radius: 22px; background: var(--sh-container); }
 .rs-card h3 { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sh-var); white-space: nowrap; }
 .rs-sh { display: flex; align-items: center; gap: 16px; }

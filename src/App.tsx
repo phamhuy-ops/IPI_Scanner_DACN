@@ -1,13 +1,12 @@
-import { AnimatePresence } from 'motion/react';
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { IpiAgentForm } from './components/IpiAgentForm';
 import { AgentShell } from './components/shell/AgentShell';
 import { IpiAgentPanel } from './components/IpiAgentPanel';
 import { ModelSettings } from './components/ModelSettings';
-import { ThemeReveal } from './components/ThemeReveal';
 import { AppLocale } from './i18n/locale';
 import { t } from './i18n/messages';
-import { ThemeMode, useStore } from './store/useStore';
+import { useStore } from './store/useStore';
 import { useProjects } from './store/useProjects';
 import { ProjectPicker } from './components/ProjectPicker';
 import { useAgent } from './store/useAgent';
@@ -17,7 +16,6 @@ function App() {
   const { themeMode, setThemeMode, ipiRunning, locale, setLocale, ollamaStatus, scanMode } = useStore();
   const agentRunning = useAgent(state => state.runningProject !== null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [pendingTheme, setPendingTheme] = useState<ThemeMode | null>(null);
   const connectionLabel = !ollamaStatus.checked
     ? (locale === 'vi' ? 'Ollama chưa kiểm tra' : 'Ollama not checked')
     : ollamaStatus.available
@@ -36,13 +34,12 @@ function App() {
     document.documentElement.lang = locale;
   }, [locale]);
 
-  const requestThemeChange = () => {
-    if (pendingTheme) return;
-    setPendingTheme(themeMode === 'dark' ? 'light' : 'dark');
-  };
-
-  const applyPendingTheme = () => {
-    if (pendingTheme) setThemeMode(pendingTheme);
+  // Ảnh chụp giao diện cũ mờ dần sang giao diện mới (View Transitions), tránh đổi màu đột ngột.
+  const toggleTheme = () => {
+    const apply = () => setThemeMode(themeMode === 'dark' ? 'light' : 'dark');
+    const page = document as Document & { startViewTransition?: (update: () => void) => void };
+    if (page.startViewTransition) page.startViewTransition(() => flushSync(apply));
+    else apply();
   };
 
   const renderActions = (compact: boolean) => (
@@ -67,7 +64,7 @@ function App() {
           </button>
         ))}
       </div>
-      <button className="btn-header" onClick={requestThemeChange} disabled={Boolean(pendingTheme)} title={t(locale, 'header.theme')} aria-label={t(locale, 'header.theme')}>
+      <button className="btn-header" onClick={toggleTheme} title={t(locale, 'header.theme')} aria-label={t(locale, 'header.theme')}>
         {compact ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           {themeMode === 'dark'
             ? <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></>
@@ -94,16 +91,6 @@ function App() {
         if (event.dataTransfer.types.includes('Files')) event.preventDefault();
       }}
     >
-      <AnimatePresence>
-        {pendingTheme && (
-          <ThemeReveal
-            key={pendingTheme}
-            theme={pendingTheme}
-            onCovered={applyPendingTheme}
-            onComplete={() => setPendingTheme(null)}
-          />
-        )}
-      </AnimatePresence>
       {scanMode === 'agent' ? <AgentShell actions={renderActions(true)} /> : <>
       <header className="app-header">
         <div className="app-logo">
