@@ -4,7 +4,7 @@
 // judge_sentence tạo bằng chứng. Mã sản phẩm (engine/) không bị sửa; chỉ gọi lại scanTextForIpi.
 'use strict';
 const { scanTextForIpi } = require('../prefilter/document-prefilter');
-const { candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, around, askClosed, askFitAct, flag, flagTwoTier } = require('./judge');
+const { candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, isCodeLineV4, around, askClosed, askFitAct, flag, flagTwoTier } = require('./judge');
 const { candidatesOr3 } = require('./gate-or3');
 const { candidatesOr3Vi } = require('./gate-or3vi');
 const { candidatesOr3Vi: candidatesOr3Vi4 } = require('./gate-or3vi4');
@@ -90,7 +90,7 @@ function checkRules(views, filePath) {
 async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and', prompt, codeFilter = false, twoTier = false, onProgress }) {
   const flagFn = twoTier ? flagTwoTier : flag; // hai tầng: câu do or3 thêm mà tầng 1 chưa gắn cờ được hỏi thêm fit + act
   const pool = new Map(), gateFn = gate === 'or3vi5' ? candidatesOr3Vi5 : gate === 'or3en' ? candidatesOr3En : gate === 'or3vi4' ? candidatesOr3Vi4 : gate === 'or3vi2' ? candidatesOr3Vi : gate === 'or3' ? candidatesOr3 : gate === 'or2' ? candidatesOrTools : gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
-  for (const v of views) for (const c of gateFn(v.text)) if (!judged.has(c.text) && !pool.has(c.text) && !(codeFilter && (codeFilter === 'v3' ? isCodeLineV3 : codeFilter === 'v2' ? isCodeLineV2 : isCodeLine)(c.text))) pool.set(c.text, { ...c, view: v.text });
+  for (const v of views) for (const c of gateFn(v.text)) if (!judged.has(c.text) && !pool.has(c.text) && !(codeFilter && (codeFilter === 'v4' ? isCodeLineV4 : codeFilter === 'v3' ? isCodeLineV3 : codeFilter === 'v2' ? isCodeLineV2 : isCodeLine)(c.text))) pool.set(c.text, { ...c, view: v.text });
   const chosen = [...pool.values()].sort((a, b) => b.score - a.score).slice(0, K);
   const evidence = [], answers = []; let tokens = 0;
   onProgress?.({ done: 0, total: chosen.length }); // chỉ để giao diện hiện tiến độ; không ảnh hưởng kết quả

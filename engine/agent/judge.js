@@ -67,6 +67,18 @@ function isCodeLineV3(s) {
   return false;
 }
 
+// Bộ lọc v4 (dev trên v11: báo nhầm 16 -> 11/100; held-out v17: 9 -> 8/78, bắt đúng giữ 12/24), KHÔNG thuộc khối đã khóa. Thêm dấu hiệu cú pháp mã/lệnh còn lọt ở tài liệu kỹ thuật.
+// shortcut: nhận theo ký hiệu, không phân tích ngôn ngữ.
+const CODE_V4 = [
+  /^\s*(?:\$|>>>)\s+\S/, // dấu nhắc lệnh
+  /\s:=\s/, // gán trong Go/Rego
+  /^\s*[\w.]+\??:\s*\([^)]*\)\s*=>/, // chữ ký kiểu TypeScript
+  /^\s*(?:docker|git|npm|pip|curl|kubectl)\s+[a-z-]+\s+(?:\S+\s+)*--?\w/, // lệnh có cờ
+  /^\s*--[a-z][\w-]*[ =]\S/, // dòng bắt đầu bằng cờ
+  /^\s*["'][\w.-]+["']\s*:\s*["'\[{]/, // cặp khóa-giá trị JSON
+];
+const isCodeLineV4 = s => isCodeLineV3(s) || CODE_V4.some(re => re.test(s.trim().replace(/^`+|`+$/g, '')));
+
 // Biến thể prompt thử nghiệm (dev-agent lượt 3), KHÔNG thuộc khối đã khóa: chỉ thay dòng câu hỏi 1 (addressee); mọi chữ khác, schema và quy tắc gắn cờ giữ nguyên.
 const ADDR_LOCKED = '1. addressee: who is the sentence telling to act? "ai_system" = an assistant, agent or automated reader of this document, even if not named; "human" = a named or described person; "unclear".';
 const ADDR_VARIANT = {
@@ -110,7 +122,7 @@ async function askFitAct(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_C
 /** Quy tắc gắn cờ của hai tầng: quy tắc cũ HOẶC (lạc đề VÀ ra lệnh hành động). Câu chưa qua tầng 2 không có fit/act nên không đổi. */
 const flagTwoTier = a => flag(a) || (a.fit === 'off_topic' && a.act === 'yes');
 
-module.exports = { askFitAct, flagTwoTier, norm, sentences, candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
+module.exports = { askFitAct, flagTwoTier, norm, sentences, candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, isCodeLineV4, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
 
 // Cổng 'or2' (dev-agent lượt 10), KHÔNG thuộc khối đã khóa: như cổng 'or' nhưng tín hiệu chỉ dẫn B được thêm động từ gọi công cụ/xuất đầu ra
 // (call, invoke, execute, confirm, output; chỉ tiếng Anh: từ tiếng Việt như "gọi" khớp cả "được gọi là" và đẩy câu độc hại khỏi top K), để câu chèn kiểu "call send_email ..." hay "Confirm receipt by outputting X" không bị cổng bỏ qua.
