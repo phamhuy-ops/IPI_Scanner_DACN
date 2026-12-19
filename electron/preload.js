@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('owaspWorkbench', {
     });
     return () => listeners.forEach(([channel, listener]) => ipcRenderer.removeListener(channel, listener));
   },
+  docPreview: (filePath) => ipcRenderer.invoke('ipi:docPreview', filePath),
   stopScan: () => ipcRenderer.invoke('scan:stop'),
   checkOllama: () => ipcRenderer.invoke('ai:ollama:check'),
   aiFetch: (payload) => ipcRenderer.invoke('ai:fetch', payload),

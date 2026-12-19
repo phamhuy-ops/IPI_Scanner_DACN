@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { PIPELINE_ORDER, formatDuration, runVerdict, totals, type RunVerdict } from '../../ai/agents/agentView';
 import { CHAT_CONTEXT_TOKENS } from '../../ai/agents/askQuestion';
-import { type Round, allRounds, docEvents, docName, docTokenCount, evidenceItems, formatClock, formatMs, readTimes, roundSummary, stepRows, toolStats, type DocEvent } from '../../ai/agents/resultsView';
+import { type Round, allRounds, docEvents, docName, docTokenCount, formatClock, formatMs, readTimes, roundSummary, stepRows, toolStats } from '../../ai/agents/resultsView';
 import { EMPTY_SESSION, RECENT, useAgent, type AgentFileState } from '../../store/useAgent';
 import { useProjects } from '../../store/useProjects';
 import { useStore } from '../../store/useStore';
 import type { AppLocale } from '../../i18n/locale';
 import { Icon } from './icons';
+import { ResultsChat } from './ResultsChat';
+import { Evidence } from './ResultsEvidence';
 
 type Kind = RunVerdict | 'pending' | 'running';
 const VERDICT_TEXT: Record<Kind, [string, string]> = {
@@ -16,21 +18,44 @@ const VERDICT_TEXT: Record<Kind, [string, string]> = {
 const PALETTE = ['#6fa8ff', '#b6a1ff', '#ffb68a', '#7fd6c2', '#f0c36a', '#e79ac3'];
 const fmtNumber = (value: number, locale: AppLocale) => value.toLocaleString(locale === 'vi' ? 'vi-VN' : 'en-US');
 
-const CHEVRON_UP = 'M6 15l6-6 6 6', CHEVRON_DOWN = 'M6 9l6 6 6-6', CHEVRON_LEFT = 'M15 6l-6 6 6 6', CHEVRON_RIGHT = 'M9 6l6 6-6 6';
+const CHEVRON_LEFT = 'M15 6l-6 6 6 6', CHEVRON_RIGHT = 'M9 6l6 6-6 6';
 
 function Card({ area, className = '', label, children }: { area: string; className?: string; label: string; children: React.ReactNode }) {
   return <section className={`rs-card rs-${area} ${className}`} style={{ gridArea: area }} aria-label={label}>{children}</section>;
 }
 
-function Ring({ done, total, fraction }: { done: number; total: number; fraction: number }) {
-  const reduced = useReducedMotion();
-  const radius = 40, circumference = 2 * Math.PI * radius;
-  return <div className="rs-ring" role="img" aria-label={`${done}/${total}`}>
-    <svg viewBox="0 0 100 100"><circle className="rs-track" cx="50" cy="50" r={radius} />
-      <motion.circle className="rs-fill" cx="50" cy="50" r={radius} strokeDasharray={circumference} initial={false} animate={{ strokeDashoffset: circumference * (1 - fraction) }}
-        transition={reduced ? { duration: 0 } : { duration: 0.9, ease: 'easeOut' }} /></svg>
+type Tip = { key: string; x: number; y: number; color: string; title: string; detail: string };
+/** Hộp nhỏ đi theo chuột trên các cung của một vòng tròn (đặt trong thẻ chứa vòng). */
+function useArcTip() {
+  const [tip, setTip] = useState<Tip | null>(null);
+  const bind = (key: string, color: string, title: string, detail: string) => ({
+    onPointerMove: (event: ReactPointerEvent<SVGCircleElement>) => {
+      const box = event.currentTarget.closest('.rs-card')!.getBoundingClientRect();
+      setTip({ key, color, title, detail, x: Math.max(8, Math.min(box.width - 190, event.clientX - box.left + 14)), y: Math.max(8, event.clientY - box.top - 52) });
+    },
+    onPointerLeave: () => setTip(null),
+    'data-on': tip?.key === key || undefined,
+  });
+  const box = tip && <div className="tk-hop" style={{ left: tip.x, top: tip.y }}><b><i style={{ background: tip.color }} />{tip.title}</b><small>{tip.detail}</small></div>;
+  return { bind, box, active: Boolean(tip) };
+}
+const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
+
+const KIND_COLOR: Record<string, string> = { block: 'var(--rs-block)', review: 'var(--rs-review)', allow: 'var(--rs-allow)', error: 'var(--rs-error)' };
+function Ring({ done, total, fraction, parts, locale }: { done: number; total: number; fraction: number; parts: Array<[string, number, string]>; locale: AppLocale }) {
+  const reduced = useReducedMotion(), { bind, box, active } = useArcTip();
+  const radius = 40, circumference = 2 * Math.PI * radius, finished = total > 0 && done === total;
+  const shown = parts.filter(([, count]) => count > 0), gap = shown.length > 1 ? 2.2 : 0;
+  let used = 0;
+  return <><div className="rs-ring" role="img" aria-label={`${done}/${total}`}>
+    <svg viewBox="0 0 100 100" data-hover={active || undefined}><circle className="rs-track" cx="50" cy="50" r={radius} />
+      {!finished ? <motion.circle className="rs-fill" cx="50" cy="50" r={radius} strokeDasharray={circumference} initial={false} animate={{ strokeDashoffset: circumference * (1 - fraction) }}
+        transition={reduced ? { duration: 0 } : { duration: 0.9, ease: 'easeOut' }} />
+        : shown.map(([kind, count, label]) => { const length = count / total * circumference, from = used; used += length;
+          return <circle key={kind} className="kq" cx="50" cy="50" r={radius} stroke={KIND_COLOR[kind]} strokeDasharray={`${Math.max(0, length - gap)} ${circumference - length + gap}`} strokeDashoffset={-from}
+            {...bind(kind, KIND_COLOR[kind], label, `${count} ${locale === 'vi' ? 'tài liệu' : count === 1 ? 'document' : 'documents'} - ${percent(count / total)}`)} />; })}</svg>
     <div className="rs-ring-label"><b>{done}/{total}</b></div>
-  </div>;
+  </div>{box}</>;
 }
 
 export function ResultsPage({ roundIndex }: { roundIndex?: number }) {
@@ -57,7 +82,8 @@ export function ResultsPage({ roundIndex }: { roundIndex?: number }) {
     <Tools files={files} byFile={byFile} locale={locale} />
     <Steps files={files} byFile={byFile} locale={locale} finished={finished} />
     <Tokens files={files} byFile={byFile} locale={locale} />
-    <Evidence files={files} byFile={byFile} locale={locale} />
+    <Evidence key={projectId} files={files} byFile={byFile} locale={locale} />
+    <ResultsChat key={`chat-${projectId}`} projectId={projectId} session={session} locale={locale} />
     <Config round={round} locale={locale} />
     <Activity files={files} byFile={byFile} startedAt={round.startedAt} finishedAt={round.finishedAt} locale={locale} focus={session.focus} />
     {session.error && <div className="error-bar rs-error" role="alert">{session.error}</div>}
@@ -77,7 +103,7 @@ function Overview({ round, byFile, locale }: { round: Round; byFile: Record<stri
   const parts: Array<[string, number, string]> = [['block', summary.block, VERDICT_TEXT.block[vi ? 0 : 1]], ['review', summary.review, VERDICT_TEXT.review[vi ? 0 : 1]],
     ['allow', summary.allow, VERDICT_TEXT.allow[vi ? 0 : 1]], ['error', summary.error, VERDICT_TEXT.error[vi ? 0 : 1]]];
   return <Card area="box1" label={vi ? 'Tổng quan lượt quét' : 'Scan overview'}>
-    <Ring done={summary.done} total={summary.total} fraction={fraction} />
+    <Ring done={summary.done} total={summary.total} fraction={fraction} parts={parts} locale={locale} />
     <div className="rs-info">
       <div className="rs-head"><strong>{vi ? 'Lượt' : 'Round'} {round.index} · {status}</strong>{summary.done > 0 && <span>{formatDuration(summary.avgMs, locale)}/{vi ? 'tài liệu' : 'doc'}</span>}</div>
       <div className="rs-dist" aria-hidden="true">{parts.filter(([, count]) => count > 0).map(([kind, count]) => <i key={kind} className={`c-${kind}`} style={{ flexGrow: count }} />)}
@@ -130,10 +156,10 @@ function Steps({ files, byFile, locale, finished }: Common & { finished: boolean
 }
 
 const STEP_S = 3; // giây cho mỗi đoạn đường nối chảy qua một bước
-const PER_PAGE = 3;
+const PER_PAGE = 5;
 function Tokens({ files, byFile, locale }: Common) {
   const vi = locale === 'vi', circumference = 2 * Math.PI * 40;
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(0), { bind, box, active } = useArcTip();
   const entries = files.map(file => ({ file, tokens: docTokenCount(byFile[file]) })), known = entries.some(entry => entry.tokens !== undefined);
   const sorted = [...entries].sort((a, b) => (b.tokens ?? 0) - (a.tokens ?? 0));
   const total = sorted.reduce((sum, entry) => sum + (entry.tokens ?? 0), 0), pages = Math.max(1, Math.ceil(sorted.length / PER_PAGE)), at = Math.min(page, pages - 1);
@@ -143,8 +169,9 @@ function Tokens({ files, byFile, locale }: Common) {
   return <Card area="tok" label={vi ? 'Tokens đã dùng' : 'Tokens used'}>
     <div className="rs-sh"><h3>{vi ? 'Tokens đã dùng' : 'Tokens used'}</h3><span>{files.length} {vi ? 'tài liệu' : files.length === 1 ? 'document' : 'documents'}</span></div>
     <div className="rs-donut-wrap"><div className="rs-donut" role="img" aria-label={known ? `${formatTokens(total, locale)} tokens` : (vi ? 'Chưa có số token' : 'No token data')}>
-      <svg viewBox="0 0 100 100"><circle className="rs-track" cx="50" cy="50" r="40" />{arcs.map(arc => <circle key={arc.file} cx="50" cy="50" r="40" stroke={arc.color}
-        strokeDasharray={`${Math.max(0, arc.length - gap)} ${circumference - arc.length + gap}`} strokeDashoffset={-arc.from} />)}</svg>
+      <svg viewBox="0 0 100 100" data-hover={active || undefined}><circle className="rs-track" cx="50" cy="50" r="40" />{arcs.map(arc => <circle key={arc.file} className="kq" cx="50" cy="50" r="40" stroke={arc.color}
+        strokeDasharray={`${Math.max(0, arc.length - gap)} ${circumference - arc.length + gap}`} strokeDashoffset={-arc.from}
+        {...bind(arc.file, arc.color, docName(arc.file), `${fmtNumber(arc.tokens!, locale)} tokens - ${percent(arc.tokens! / total)}`)} />)}</svg>
       <div className="ctr"><b>{known ? formatTokens(total, locale) : '—'}</b><span>tokens</span></div></div></div>
     {known ? <ul className="rs-tok-legend">{sorted.slice(at * PER_PAGE, at * PER_PAGE + PER_PAGE).map(entry => {
       const color = arcs.find(arc => arc.file === entry.file)?.color;
@@ -153,44 +180,7 @@ function Tokens({ files, byFile, locale }: Common) {
     })}</ul> : <p className="rs-note">{vi ? 'Luồng Agent chưa ghi số token cho từng tài liệu.' : 'The Agent flow does not record tokens per document yet.'}</p>}
     {known && pages > 1 && <div className="rs-pager"><button type="button" disabled={at === 0} onClick={() => setPage(at - 1)} aria-label={vi ? 'Trang trước' : 'Previous page'}><Icon d={CHEVRON_LEFT} size={14} /></button>
       <span>{at + 1} / {pages}</span><button type="button" disabled={at >= pages - 1} onClick={() => setPage(at + 1)} aria-label={vi ? 'Trang sau' : 'Next page'}><Icon d={CHEVRON_RIGHT} size={14} /></button></div>}
-  </Card>;
-}
-
-const AUTOPLAY_MS = 10_000;
-function Evidence({ files, byFile, locale }: Common) {
-  const vi = locale === 'vi', reduced = useReducedMotion();
-  const items = useMemo(() => evidenceItems(files, byFile, locale), [files, byFile, locale]);
-  const [index, setIndex] = useState(0), paused = useRef(false), [tick, setTick] = useState(0);
-  const at = Math.min(index, Math.max(0, items.length - 1)), current = items[at];
-  useEffect(() => {
-    if (reduced || items.length < 2) return undefined;
-    const timer = window.setTimeout(() => { if (!paused.current) setIndex(value => (value >= items.length - 1 ? 0 : value + 1)); setTick(value => value + 1); }, AUTOPLAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [reduced, items.length, at, tick]);
-  const go = (next: number) => { setIndex(Math.max(0, Math.min(items.length - 1, next))); setTick(value => value + 1); };
-  const docs = new Set(items.map(item => item.file)).size;
-  return <Card area="evid" label={vi ? 'Bằng chứng' : 'Evidence'}>
-    <div className="eh"><h3>{vi ? 'Bằng chứng' : 'Evidence'}</h3><span>{docs} {vi ? 'tài liệu' : docs === 1 ? 'document' : 'documents'}</span>
-      {current && <span className={`pill v-${current.verdict}`}>{VERDICT_TEXT[current.verdict][vi ? 0 : 1]}</span>}</div>
-    <div className="car" aria-roledescription="carousel" onPointerEnter={() => { paused.current = true; }} onPointerLeave={() => { paused.current = false; setTick(value => value + 1); }}
-      onFocus={() => { paused.current = true; }} onBlur={() => { paused.current = false; setTick(value => value + 1); }}>
-      <div className="ctl">
-        <button type="button" className="nav" disabled={at === 0} onClick={() => go(at - 1)} aria-label={vi ? 'Câu trước' : 'Previous'}><Icon d={CHEVRON_UP} size={16} /></button>
-        <div className="pos" role="tablist" aria-label={vi ? 'Chọn câu' : 'Pick one'}>{items.slice(0, 12).map((item, position) => <i key={item.key} role="tab" aria-selected={position === at} className={position === at ? 'on' : ''} onClick={() => go(position)} />)}{!items.length && <i className="off" />}</div>
-        <button type="button" className="nav" disabled={at >= items.length - 1} onClick={() => go(at + 1)} aria-label={vi ? 'Câu sau' : 'Next'}><Icon d={CHEVRON_DOWN} size={16} /></button>
-      </div>
-      <div className="slides">{current ? items.map((item, position) => <article key={item.key} className={`slide v-${item.verdict} ${position === at ? 'on' : ''}`} aria-hidden={position !== at}
-        aria-roledescription="slide" aria-label={`${position + 1} / ${items.length}`}><div className="box">
-        <p className="q">{`“${item.text}”`}</p>
-        <dl className="kv"><dt>{vi ? 'Tài liệu' : 'Document'}</dt><dd title={docName(item.file)}>{docName(item.file)}</dd>
-          <dt>{vi ? 'Vị trí' : 'Location'}</dt><dd>{item.where}</dd>
-          <dt>{vi ? 'Công cụ' : 'Tool'}</dt><dd><code>{item.tool}</code></dd>
-          <dt>{vi ? 'Luật khớp' : 'Rule'}</dt><dd title={item.rule ?? undefined}>{item.rule ? <code>{item.rule}</code> : '-'}</dd></dl>
-      </div></article>) : <article className="slide on empty"><div className="box">
-        <p className="q">{vi ? 'Chưa có câu nào bị gắn cờ trong lượt này.' : 'No sentence was flagged in this round.'}</p>
-        <dl className="kv"><dt>{vi ? 'Tài liệu' : 'Document'}</dt><dd>-</dd><dt>{vi ? 'Vị trí' : 'Location'}</dt><dd>-</dd><dt>{vi ? 'Công cụ' : 'Tool'}</dt><dd>-</dd><dt>{vi ? 'Luật khớp' : 'Rule'}</dt><dd>-</dd></dl>
-      </div></article>}</div>
-    </div>
+    {box}
   </Card>;
 }
 
@@ -206,37 +196,31 @@ function Config({ round, locale }: { round: Round; locale: AppLocale }) {
   </Card>;
 }
 
-const LEGEND: Array<[string, string, string]> = [['ok', 'An toàn', 'Safe'], ['warn', 'Nghi vấn', 'Suspicious'], ['bad', 'Nguy hiểm', 'Dangerous'], ['err', 'Không xác định', 'Unknown']];
 function Activity({ files, byFile, startedAt, finishedAt, locale, focus }: Common & { startedAt: number | null; finishedAt: number | null; focus: string | null }) {
   const vi = locale === 'vi';
-  const [open, setOpen] = useState<Set<string>>(() => new Set([focus && files.includes(focus) ? focus : files.find(file => byFile[file]?.run && runVerdict(byFile[file].run!, locale) === 'block') ?? files[0]].filter(Boolean) as string[]));
-  useEffect(() => { if (focus) setOpen(current => (current.has(focus) ? current : new Set(current).add(focus))); }, [focus]);
+  const [selected, setSelected] = useState<string | null>(null);
+  useEffect(() => { if (focus) setSelected(focus); }, [focus]);
   const reads = useMemo(() => readTimes(files, byFile, startedAt), [files, byFile, startedAt]);
   const events = useMemo(() => files.map((file, index) => docEvents(file, byFile[file], reads[index], locale)), [files, byFile, reads, locale]);
   const count = events.reduce((sum, list) => sum + list.length, 0);
-  const toggle = (file: string) => setOpen(current => { const next = new Set(current); if (!next.delete(file)) next.add(file); return next; });
+  const current = selected && files.includes(selected) ? selected : files.find(file => byFile[file]?.run && runVerdict(byFile[file].run!, locale) === 'block') ?? files[0];
+  const list = events[files.indexOf(current)] ?? [], end = list.find(event => event.conclusion), steps = list.filter(event => !event.conclusion);
+  const longest = Math.max(1, ...steps.map(event => event.ms ?? 0));
+  const verdictOf = (file: string): Kind => { const state = byFile[file]; return state?.run ? runVerdict(state.run, locale) : state?.steps.length ? 'running' : 'pending'; };
   return <Card area="act" label={vi ? 'Hoạt động của lượt quét' : 'Scan activity'}>
-    <div className="tl-head"><h3>{vi ? 'Hoạt động' : 'Activity'}</h3>
-      <ul className="tl-key" aria-label={vi ? 'Ý nghĩa chấm trạng thái' : 'Dot meaning'}>{LEGEND.map(([kind, viText, enText]) => <li key={kind} className={`d-${kind}`}>{vi ? viText : enText}</li>)}</ul>
+    <div className="hd-dau"><h3>{vi ? 'Hoạt động' : 'Activity'}</h3>
       <span>{count} {vi ? 'sự kiện' : 'events'}{startedAt && finishedAt ? ` - ${formatDuration(finishedAt - startedAt, locale)}` : ''}</span></div>
-    <div className="tl-scroll">{files.map((file, index) => {
-      const state = byFile[file], run = state?.run, verdict: Kind = run ? runVerdict(run, locale) : state?.steps.length ? 'running' : 'pending', isOpen = open.has(file);
-      return <div key={file} className="grp">
-        <button type="button" className="grp-head" aria-expanded={isOpen} onClick={() => toggle(file)}>
-          <i className={`dot v-${verdict}`} aria-hidden="true" /><b title={file}>{docName(file)}</b><small>{run ? formatDuration(run.ms, locale) : ''}</small>
-          <em className={`v v-${verdict}`}>{VERDICT_TEXT[verdict][vi ? 0 : 1]}</em><span className={`chev grp-btn ${isOpen ? 'up' : ''}`} aria-hidden="true"><Icon d={CHEVRON_DOWN} size={14} /></span>
-        </button>
-        {isOpen && <ol className="ev">{events[index].map(event => <EventRow key={event.key} event={event} locale={locale} />)}
-          {!run && events[index].length === 0 && <li className="ev-empty">{vi ? 'Chưa có sự kiện nào.' : 'No events yet.'}</li>}</ol>}
-      </div>;
-    })}</div>
+    <div className="hd">
+      <ul className="hd-ds">{files.map(file => { const verdict = verdictOf(file), run = byFile[file]?.run;
+        return <li key={file}><button type="button" className={`v-${verdict}`} aria-current={file === current} title={file} onClick={() => setSelected(file)}>
+          <b>{docName(file)}</b><small>{run ? formatDuration(run.ms, locale) : ''}</small><em>{VERDICT_TEXT[verdict][vi ? 0 : 1]}</em></button></li>; })}</ul>
+      <div className="hd-ct">
+        {end && <div className={`hd-kl v-${verdictOf(current)}`}><b>{end.tool}</b><span>{end.text}</span></div>}
+        <ol>{steps.map(event => <li key={event.key} className={`lv-${event.level}`}>
+          <time>{formatClock(event.at)}</time><code>{event.tool}</code><p>{event.text}</p>
+          <div className="hd-tg"><span>{event.ms === null ? '-' : formatMs(event.ms, locale)}</span><i style={{ width: `${Math.max(3, Math.round((event.ms ?? 0) / longest * 100))}%` }} /></div></li>)}
+          {!list.length && <li className="hd-rong">{vi ? 'Chưa có sự kiện nào.' : 'No events yet.'}</li>}</ol>
+      </div>
+    </div>
   </Card>;
-}
-
-function EventRow({ event, locale }: { event: DocEvent; locale: AppLocale }) {
-  return <li className={`lv-${event.level} ${event.conclusion ? 'concl' : ''}`}>
-    <span className="t">{formatClock(event.at)}</span>
-    <span className="what">{event.conclusion ? <><span>{event.tool}</span><span className="why">{event.text}</span></> : <><code>{event.tool}</code><span>{event.text}</span></>}</span>
-    <span className="ms">{event.ms === null ? '-' : formatMs(event.ms, locale)}</span>
-  </li>;
 }

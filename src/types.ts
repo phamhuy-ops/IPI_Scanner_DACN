@@ -272,6 +272,7 @@ declare global {
         requestId?: string;
       }) => Promise<{ ok: boolean; status: number; body: string; error?: string }>;
       aiAbort?: (requestId: string) => Promise<{ ok: boolean }>;
+      docPreview?: (filePath: string) => Promise<{ ext: string; text: string; data?: Uint8Array } | null>;
       saveReport?: (payload: { format: 'pdf' | 'html' | 'json'; defaultName: string; content: string; footer: string; pageWord: string }) => Promise<{ ok: boolean; filePath?: string; canceled?: boolean; error?: string }>;
       saveCleanFile: (payload: { defaultFilename?: string; content: string; originalPath?: string }) => Promise<{ ok: boolean; filePath?: string; canceled?: boolean; error?: string }>;
       onScanProgress: (callback: (event: unknown) => void) => unknown;
