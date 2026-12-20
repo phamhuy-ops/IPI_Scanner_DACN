@@ -9,7 +9,7 @@
 
 - **Phát hiện:** trên v10–v13 bắt đúng **200/262 (76,3%)**, báo nhầm **16/400 (4,0%)**. Các tập này đã dùng để chỉnh nên không phải bằng chứng độc lập.
 - **Ứng dụng:** giao diện mới theo màu dự án, có bản sáng và tối, xuất được báo cáo.
-- **Phát hành:** [Kora.i 1.0.0](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/tag/v1.0.0), bộ cài kèm Ollama, người dùng chỉ cần bấm tải mô hình.
+- **Phát hành:** [Kora.i 1.0.0](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/tag/v1.0.0), bộ cài kèm Ollama (bản đầy đủ và bản nhẹ), người dùng chỉ cần bấm tải mô hình.
 
 ## 1. Phát hiện lệnh ẩn
 
@@ -50,6 +50,17 @@
 | Bộ cài kèm Ollama (cho NVIDIA và CPU); tải mô hình ngay trong ứng dụng | [75c40bfb](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/75c40bfb) |
 | Giao diện cài và gỡ bằng tiếng Việt theo màu dự án | [75c40bfb](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/75c40bfb) |
 | Phát hành 1.0.0 trên GitHub Releases, thêm mục Tải về vào README | [1cef0b3e](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/1cef0b3e), [7c265a9d](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/7c265a9d) |
+| Bản nhẹ (lite) không kèm CUDA cho máy không có NVIDIA: tệp cài 157 MB so với 985 MB, cài xong 0,56 GB so với 1,64 GB | [78f597d1](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/78f597d1) |
+
+### Tốc độ CPU so với GPU
+
+Đo một lượt trên máy phát triển (i7-11800H, RTX 3050 Ti), cùng 5 tài liệu; hai bản cho cùng kết luận trên cả 5.
+
+| Tài liệu | CPU (bản nhẹ) | GPU (bản đầy đủ) |
+|---|---|---|
+| 4 tài liệu mẫu ngắn | 10–36 giây mỗi tệp | 2–8 giây |
+| 1 tài liệu dài, đủ 16 câu | 162 giây | 31 giây |
+| Cả 5 tài liệu | 266 giây | 51 giây |
 
 Đã kiểm tra: kiểm thử tự động 822/822 đạt; cài, mở và gỡ thử trên máy phát triển đều được.
 
@@ -59,10 +70,10 @@
 - Tiếng Việt vẫn yếu nhất; câu lệnh thường không nhãn trên tài liệu hướng dẫn gần như không bắt được (1/8).
 - Báo nhầm trên hướng dẫn kỹ thuật vẫn cao hơn nhiều so với trên bài Wikipedia.
 - Ollama chiếm nhiều RAM khi đang quét (đỉnh khoảng 4,8 GB).
-- Máy phát triển đã có sẵn Ollama và mô hình, nên **Ollama đóng kèm và nút tải mô hình chưa được thử trên máy sạch**. Bộ cài chưa ký số.
+- Máy phát triển đã có sẵn Ollama và mô hình, nên **Ollama đóng kèm và nút tải mô hình chưa được thử trên máy sạch**. Bản nhẹ chưa được cài thử trên máy nào (mới đo phần Ollama bên trong). Bộ cài chưa ký số.
 
 ## Việc tiếp theo
 
-- Cài thử trên máy sạch, đo tốc độ khi chỉ chạy bằng CPU.
+- Cài thử cả hai bản trên máy sạch; đo tốc độ CPU trên máy yếu hơn.
 - Thử với tài liệu và người dùng thật.
 - Quay video demo và viết báo cáo đồ án.
