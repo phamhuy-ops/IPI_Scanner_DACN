@@ -180,6 +180,34 @@ FunctionEnd
 ; khỏi bộ gỡ bằng cách tạm khai báo INSTALL_MODE_PER_ALL_USERS; customUninstallPage gỡ khai báo ngay sau.
 ; Chế độ cài cho riêng người dùng vẫn được initMultiUser chọn trong un.onInit.
 !macro customUnWelcomePage
+  ; Ô "Xóa cả mô hình AI", đánh dấu sẵn. Chỉ ghi "1" vào korGiuMoHinh khi người dùng bỏ dấu,
+  ; nên gỡ ở chế độ im lặng (không qua màn này) vẫn xóa mô hình.
+  Var korOXoa
+  Var korGiuMoHinh
+  !define MUI_WELCOMEPAGE_TITLE "Gỡ bỏ Kora.i"
+  !define MUI_WELCOMEPAGE_TEXT "Ứng dụng và lối tắt sẽ được gỡ khỏi máy. Lịch sử quét được giữ lại.$\r$\n$\r$\nHãy đóng Kora.i trước khi tiếp tục."
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW un.korHienOXoa
+  !define MUI_PAGE_CUSTOMFUNCTION_LEAVE un.korDocOXoa
+  Function un.korHienOXoa
+    ${NSD_CreateCheckbox} 120u 110u 200u 12u "Xóa cả mô hình AI Qwen3 (khoảng 2,5 GB)"
+    Pop $korOXoa
+    ; Khung chữ của màn này phủ cả phần dưới, phải đưa ô lên trên cùng.
+    System::Call 'user32::SetWindowPos(p $korOXoa, p 0, i 0, i 0, i 0, i 0, i 0x3)'
+    ; Tắt kiểu Windows thì ô đánh dấu mới nhận được nền trắng.
+    System::Call 'uxtheme::SetWindowTheme(p $korOXoa, w " ", w " ")'
+    SetCtlColors $korOXoa "111111" "FFFFFF"
+    ${if} $korGiuMoHinh != "1"
+      ${NSD_Check} $korOXoa
+    ${endif}
+  FunctionEnd
+  Function un.korDocOXoa
+    ${NSD_GetState} $korOXoa $0
+    ${if} $0 == ${BST_CHECKED}
+      StrCpy $korGiuMoHinh ""
+    ${else}
+      StrCpy $korGiuMoHinh "1"
+    ${endif}
+  FunctionEnd
   !insertmacro MUI_UNPAGE_WELCOME
   !define INSTALL_MODE_PER_ALL_USERS
   !define MUI_PAGE_HEADER_TEXT "Đang gỡ bỏ Kora.i"
@@ -204,15 +232,20 @@ FunctionEnd
 ; bộ cài mới chạy bộ gỡ cũ kèm --updated, lúc đó phải giữ mô hình.
 !macro customUnInstall
   ${ifNot} ${isUpdated}
-    InitPluginsDir
-    File "/oname=$PLUGINSDIR\go-mo-hinh.ps1" "${BUILD_RESOURCES_DIR}\go-mo-hinh.ps1"
-    nsExec::Exec 'powershell -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\go-mo-hinh.ps1" -Ollama "$INSTDIR\resources\ollama\ollama.exe"'
-    Pop $R8
-    FindWindow $0 "#32770" "" $HWNDPARENT
-    ${if} $R8 == 0
-      !insertmacro korThe 1 "   Xóa mô hình AI Qwen3" "✓ Xong" "1E7B34"
+    ${if} $korGiuMoHinh == "1"
+      FindWindow $0 "#32770" "" $HWNDPARENT
+      !insertmacro korThe 1 "   Xóa mô hình AI Qwen3" "Giữ lại" "1E7B34"
     ${else}
-      !insertmacro korThe 1 "   Xóa mô hình AI Qwen3" "Chưa xóa được" "C2461C"
+      InitPluginsDir
+      File "/oname=$PLUGINSDIR\go-mo-hinh.ps1" "${BUILD_RESOURCES_DIR}\go-mo-hinh.ps1"
+      nsExec::Exec 'powershell -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\go-mo-hinh.ps1" -Ollama "$INSTDIR\resources\ollama\ollama.exe"'
+      Pop $R8
+      FindWindow $0 "#32770" "" $HWNDPARENT
+      ${if} $R8 == 0
+        !insertmacro korThe 1 "   Xóa mô hình AI Qwen3" "✓ Xong" "1E7B34"
+      ${else}
+        !insertmacro korThe 1 "   Xóa mô hình AI Qwen3" "Chưa xóa được" "C2461C"
+      ${endif}
     ${endif}
     !insertmacro korThe 2 "   Gỡ tệp ứng dụng và lối tắt" "Đang làm" "C2461C"
   ${endif}
