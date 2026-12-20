@@ -194,10 +194,28 @@ FunctionEnd
     !insertmacro korDungThe
     GetDlgItem $1 $0 1006
     SendMessage $1 0x000C 0 "STR:Đang gỡ Kora.i, vui lòng chờ một chút."
-    !insertmacro korThe 1 "   Gỡ tệp ứng dụng và lối tắt" "Đang làm" "C2461C"
-    !insertmacro korThe 2 "   Hoàn tất" "Chờ" "9A9A9A"
-    !insertmacro korThe 3 "   Dữ liệu ứng dụng và mô hình AI" "Giữ lại" "1E7B34"
+    !insertmacro korThe 1 "   Xóa mô hình AI Qwen3" "Đang làm" "C2461C"
+    !insertmacro korThe 2 "   Gỡ tệp ứng dụng và lối tắt" "Chờ" "9A9A9A"
+    !insertmacro korThe 3 "   Dữ liệu ứng dụng (lịch sử quét)" "Giữ lại" "1E7B34"
   FunctionEnd
+!macroend
+
+; Xóa mô hình Qwen3 trước khi gỡ tệp (còn cần ollama.exe đóng kèm). Bỏ qua khi đang cập nhật:
+; bộ cài mới chạy bộ gỡ cũ kèm --updated, lúc đó phải giữ mô hình.
+!macro customUnInstall
+  ${ifNot} ${isUpdated}
+    InitPluginsDir
+    File "/oname=$PLUGINSDIR\go-mo-hinh.ps1" "${BUILD_RESOURCES_DIR}\go-mo-hinh.ps1"
+    nsExec::Exec 'powershell -NoProfile -ExecutionPolicy Bypass -File "$PLUGINSDIR\go-mo-hinh.ps1" -Ollama "$INSTDIR\resources\ollama\ollama.exe"'
+    Pop $R8
+    FindWindow $0 "#32770" "" $HWNDPARENT
+    ${if} $R8 == 0
+      !insertmacro korThe 1 "   Xóa mô hình AI Qwen3" "✓ Xong" "1E7B34"
+    ${else}
+      !insertmacro korThe 1 "   Xóa mô hình AI Qwen3" "Chưa xóa được" "C2461C"
+    ${endif}
+    !insertmacro korThe 2 "   Gỡ tệp ứng dụng và lối tắt" "Đang làm" "C2461C"
+  ${endif}
 !macroend
 
 ; Lời ở màn hoàn tất gỡ bỏ. Macro này được chèn ngay trước màn đó.
