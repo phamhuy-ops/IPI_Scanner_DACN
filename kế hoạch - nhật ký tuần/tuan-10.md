@@ -63,7 +63,7 @@
 | 1 tài liệu dài, đủ 16 câu | 162 giây | 31 giây |
 | Cả 5 tài liệu | 266 giây | 51 giây |
 
-Đã kiểm tra: kiểm thử tự động 822/822 đạt; cài, mở và gỡ thử bản 1.0.0 trên máy phát triển đều được. Với 1.0.1, phần xóa mô hình mới thử trên kho mô hình giả (mô hình khác được giữ nguyên); **chưa chạy gỡ thật**.
+Đã kiểm tra: kiểm thử tự động 822/822 đạt; cài, mở và gỡ thử bản 1.0.0 trên máy phát triển đều được. Với 1.0.1, đã gỡ thật trên máy phát triển (để nguyên dấu tick): mô hình Qwen3 bị xóa, các mô hình Ollama khác còn nguyên. Trường hợp bỏ dấu tick chưa chạy thử.
 
 ## Khó khăn và hạn chế
 
