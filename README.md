@@ -4,12 +4,17 @@
 
 ## Tải về
 
-**[Tải Kora.i 1.0.0 cho Windows](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/download/v1.0.0/Kora.i-Setup.exe)** (khoảng 985 MB) · [Ghi chú phát hành](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/tag/v1.0.0)
+| Bản | Dành cho | Tải về |
+|---|---|---|
+| Đầy đủ | Máy có card NVIDIA, quét nhanh | [Kora.i-Setup.exe](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/download/v1.0.0/Kora.i-Setup.exe) (khoảng 985 MB) |
+| Nhẹ (lite) | Máy không có NVIDIA hoặc ít dung lượng. Chỉ chạy bằng CPU, chậm hơn GPU khoảng 5 lần | [Kora.i-Setup-lite.exe](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/download/v1.0.0/Kora.i-Setup-lite.exe) (khoảng 157 MB) |
+
+[Ghi chú phát hành](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/tag/v1.0.0)
 
 1. Mở tệp vừa tải. Nếu Windows báo "Windows protected your PC" (bộ cài chưa ký số), bấm **More info** rồi **Run anyway**.
 2. Mở Kora.i và bấm **Tải mô hình** (khoảng 2,5 GB, chỉ lần đầu). Không cần cài Ollama riêng.
 
-Cần Windows 10/11 64-bit, còn trống khoảng 7 GB, RAM từ 8 GB. Nên có card NVIDIA; máy không có vẫn chạy bằng CPU nhưng chậm hơn.
+Cần Windows 10/11 64-bit, RAM từ 8 GB, còn trống khoảng 7 GB cho bản đầy đủ (bản nhẹ cần ít hơn).
 
 ## Dự án này làm gì?
 
@@ -52,7 +57,7 @@ npm install
 npm run dev
 ```
 
-Đóng gói bộ cài Windows: `npm run dist`, kết quả là `dist/Kora.i-Setup.exe`. Bộ cài kèm Ollama (chỉ phần cho NVIDIA và CPU), không kèm model; lệnh này chép Ollama đã cài trên máy đóng gói.
+Đóng gói bộ cài Windows: `npm run dist`, kết quả là `dist/Kora.i-Setup.exe`. Bộ cài kèm Ollama (chỉ phần cho NVIDIA và CPU), không kèm model; lệnh này chép Ollama đã cài trên máy đóng gói. Bản nhẹ: sau `npm run dist`, chạy `npx electron-builder --win nsis --publish never --config scripts/dev/electron-builder-nhe.js`, kết quả ở `dist/nhe/`.
 
 ## Kết quả đo được
 
