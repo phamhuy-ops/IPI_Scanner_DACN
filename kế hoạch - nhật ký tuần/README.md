@@ -4,7 +4,7 @@
 
 ## Danh sách tuần
 
-Mới nhất: [Tuần 10 — Bắt thêm câu lệnh ẩn, làm lại giao diện và phát hành bản 1.0.0](./tuan-10.md). Tuần 10 đã hoàn thành: thêm cổng cho câu lệnh không có từ khóa, giao diện mới và bộ cài Kora.i 1.0.0.
+Mới nhất: [Tuần 10 — Bắt thêm câu lệnh ẩn, làm lại giao diện và phát hành bản 1.0.1](./tuan-10.md). Tuần 10 đã hoàn thành: thêm cổng cho câu lệnh không có từ khóa, giao diện mới và bộ cài Kora.i 1.0.1.
 
 | Tuần | Công việc đã thực hiện | Commit chính | Kết quả (ảnh) | Ghi chú |
 |:---:|---|---|---|---|
