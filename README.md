@@ -2,7 +2,7 @@
 
 **Phát hiện lệnh ẩn trong tài liệu** trước khi bạn đưa tài liệu cho AI. Chạy ngay trên máy của bạn.
 
-**[Tải bản đầy đủ](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/download/v1.0.1/Kora.i-Setup.exe)** · **[Tải bản nhẹ](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/download/v1.0.1/Kora.i-Setup-lite.exe)** · [Ghi chú phát hành](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/tag/v1.0.1)
+**[Tải bản đầy đủ](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/download/v1.0.2/Kora.i-Setup.exe)** · **[Tải bản nhẹ](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/download/v1.0.2/Kora.i-Setup-lite.exe)** · [Ghi chú phát hành](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases/tag/v1.0.2)
 
 ![Trang kết quả quét của Kora.i](docs/anh-giao-dien/2026-12-19-giao-dien-moi/toi/03-trang-ket-qua.png)
 
