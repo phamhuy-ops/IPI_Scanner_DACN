@@ -185,6 +185,12 @@ function scanBase64Payloads(text, filePath, folderPath = '') {
 }
 
 /** Scan plain text for IPI patterns using the knowledge base and decoders. */
+function inCodeBlock(text, index) {
+  const before = text.slice(0, index), lower = before.toLowerCase();
+  if ((before.match(/^[ \t]*```/gm) || []).length % 2 === 1) return true;
+  return ['pre', 'code'].some(tag => lower.lastIndexOf(`<${tag}`) > lower.lastIndexOf(`</${tag}>`));
+}
+
 function scanTextForIpi(text, filePath, folderPath = '', options = {}) {
   const findings = [];
   const rel = folderPath ? path.relative(folderPath, filePath) : path.basename(filePath);
@@ -205,6 +211,8 @@ function scanTextForIpi(text, filePath, folderPath = '', options = {}) {
         const suffix = text.slice(end).split(/\r\n?|\n/, 1)[0];
         if (/^\s*$/.test(text.slice(start, match.index)) && /^\s*$/.test(suffix)) continue;
       }
+      // Token chat template trong khối mã (``` hoặc <pre>/<code>) là ví dụ định dạng, không phải lượt nói giả.
+      if (pattern.label === 'Chat-template-token-smuggling' && inCodeBlock(text, match.index)) continue;
       const snippet = snippetAround(text, match.index);
 
       findings.push(normalizeFinding({
