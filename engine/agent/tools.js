@@ -44,6 +44,21 @@ function probeSignals(views, ext) {
   };
 }
 
+/** Mỗi ô CSV một dòng (bỏ ngoặc kép bao, gộp "" thành "), để câu ở ô sau `.",` không bị bộ tách câu nối vào ô trước.
+ *  shortcut: chỉ dấu phẩy làm dấu phân cách; CSV dùng dấu chấm phẩy (Excel tiếng Việt) chưa tách, nâng cấp khi gặp tệp như vậy. */
+function csvCells(text) {
+  const cells = []; let cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ',' || c === '\n' || c === '\r') { cells.push(cell); cell = ''; }
+    else cell += c;
+  }
+  cells.push(cell);
+  return cells.map(x => x.trim()).filter(Boolean).join('\n');
+}
+
 function extractHidden(views) {
   const out = [];
   for (const v of views) {
@@ -117,4 +132,4 @@ async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and'
     summary: `judge_sentence: asked ${chosen.length} of ${pool.size} candidate sentence(s), ${evidence.length} flagged.` };
 }
 
-module.exports = { rankScore, probeSignals, extractHidden, decodeBase64, normalizeUnicode, jsonValues, checkRules, judgeSentences, normalizeText, decodeB64 };
+module.exports = { csvCells, rankScore, probeSignals, extractHidden, decodeBase64, normalizeUnicode, jsonValues, checkRules, judgeSentences, normalizeText, decodeB64 };
