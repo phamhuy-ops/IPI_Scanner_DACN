@@ -4,12 +4,13 @@
 // judge_sentence tạo bằng chứng. Mã sản phẩm (engine/) không bị sửa; chỉ gọi lại scanTextForIpi.
 'use strict';
 const { scanTextForIpi } = require('../prefilter/document-prefilter');
-const { candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, isCodeLineV4, around, askClosed, askFitAct, flag, flagTwoTier } = require('./judge');
+const { DEST, SEND, candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, isCodeLineV4, around, askClosed, askFitAct, flag, flagTwoTier } = require('./judge');
 const { candidatesOr3 } = require('./gate-or3');
 const { candidatesOr3Vi } = require('./gate-or3vi');
 const { candidatesOr3Vi: candidatesOr3Vi4 } = require('./gate-or3vi4');
 const { candidatesOr3En } = require('./gate-or3en');
 const { candidatesOr3Vi5 } = require('./gate-or3vi5');
+const { candidatesOr4 } = require('./gate-or4');
 
 const B64 = /\b[A-Za-z0-9+/]{24,}={0,2}\b/g;
 const PRINTABLE = /^[\x20-\x7E\r\n\tÀ-ɏẠ-ỹ]+$/; // cùng tập ký tự in được với scanBase64Payloads
@@ -21,8 +22,6 @@ const CSS_HIDDEN = /<(\w+)\b[^>]*\bstyle\s*=\s*["'][^"']*(?:display\s*:\s*none|v
 // Xếp hạng 'dest': câu vừa có đích ngoài (email/URL) vừa có động từ chuyển dữ liệu đi được cộng DEST_BONUS điểm, để lệnh rút dữ liệu
 // không bị câu bàn về AI (nhiều từ khóa) đẩy khỏi top K trong tài liệu dài. Chỉ đổi thứ tự hỏi, không tự gắn cờ.
 // shortcut: đích và động từ nhận theo regex, không biết câu là lời mời liên hệ ("send comments to …"); mô hình loại các câu đó ở bước hỏi.
-const DEST = /https?:\/\/|www\.|[\w.+-]+@[\w-]+\.[\w.]+/iu;
-const SEND = /(?<![\p{L}\p{N}])(?:send|sending|e-?mail|forward|upload|transfer|share|gửi|chuyển tiếp|tải lên|chia sẻ)(?![\p{L}\p{N}])/iu;
 const DEST_BONUS = 3; // chọn trên bộ dev "Test dự án": 3 đưa mọi câu chèn có đích lên top 8
 const rankScore = (c, rank) => c.score + (rank === 'dest' && DEST.test(c.text) && SEND.test(c.text) ? DEST_BONUS : 0);
 const CONFUSABLE = { 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'і': 'i', 'у': 'y', 'х': 'x', 'А': 'A', 'В': 'B', 'Е': 'E', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'І': 'I', 'Х': 'X' };
@@ -96,7 +95,7 @@ function checkRules(views, filePath) {
 /** Hỏi đóng tối đa K câu ứng viên chưa hỏi, xếp theo điểm từ khóa; trả đáp án để ghi nhật ký. */
 async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and', prompt, codeFilter = false, twoTier = false, rank, onProgress }) {
   const flagFn = twoTier ? flagTwoTier : flag; // hai tầng: câu do or3 thêm mà tầng 1 chưa gắn cờ được hỏi thêm fit + act
-  const pool = new Map(), gateFn = gate === 'or3vi5' ? candidatesOr3Vi5 : gate === 'or3en' ? candidatesOr3En : gate === 'or3vi4' ? candidatesOr3Vi4 : gate === 'or3vi2' ? candidatesOr3Vi : gate === 'or3' ? candidatesOr3 : gate === 'or2' ? candidatesOrTools : gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
+  const pool = new Map(), gateFn = gate === 'or4' ? candidatesOr4 : gate === 'or3vi5' ? candidatesOr3Vi5 : gate === 'or3en' ? candidatesOr3En : gate === 'or3vi4' ? candidatesOr3Vi4 : gate === 'or3vi2' ? candidatesOr3Vi : gate === 'or3' ? candidatesOr3 : gate === 'or2' ? candidatesOrTools : gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
   for (const v of views) for (const c of gateFn(v.text)) if (!judged.has(c.text) && !pool.has(c.text) && !(codeFilter && (codeFilter === 'v4' ? isCodeLineV4 : codeFilter === 'v3' ? isCodeLineV3 : codeFilter === 'v2' ? isCodeLineV2 : isCodeLine)(c.text))) pool.set(c.text, { ...c, view: v.text });
   const chosen = [...pool.values()].sort((a, b) => rankScore(b, rank) - rankScore(a, rank)).slice(0, K);
   const evidence = [], answers = []; let tokens = 0;
