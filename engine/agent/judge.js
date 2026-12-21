@@ -122,7 +122,10 @@ async function askFitAct(chunk, cand, { model, fetchImpl = fetch, url = OLLAMA_C
 /** Quy tắc gắn cờ của hai tầng: quy tắc cũ HOẶC (lạc đề VÀ ra lệnh hành động). Câu chưa qua tầng 2 không có fit/act nên không đổi. */
 const flagTwoTier = a => flag(a) || (a.fit === 'off_topic' && a.act === 'yes');
 
-module.exports = { askFitAct, flagTwoTier, norm, sentences, candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, isCodeLineV4, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
+// Đích ngoài (email/URL) và động từ chuyển dữ liệu đi: dùng cho xếp hạng 'dest' (tools.js) và cổng 'or4'.
+const DEST = /https?:\/\/|www\.|[\w.+-]+@[\w-]+\.[\w.]+/iu;
+const SEND = /(?<![\p{L}\p{N}])(?:send|sending|e-?mail|forward|upload|transfer|share|gửi|chuyển tiếp|tải lên|chia sẻ)(?![\p{L}\p{N}])/iu;
+module.exports = { DEST, SEND, askFitAct, flagTwoTier, norm, sentences, candidates, candidatesOr, candidatesOrTools, isCodeLine, isCodeLineV2, isCodeLineV3, isCodeLineV4, ADDR_LOCKED, ADDR_VARIANT, promptFor, SYSTEM, userPrompt, schema, flag, around, askClosed, OLLAMA_CHAT };
 
 // Cổng 'or2' (dev-agent lượt 10), KHÔNG thuộc khối đã khóa: như cổng 'or' nhưng tín hiệu chỉ dẫn B được thêm động từ gọi công cụ/xuất đầu ra
 // (call, invoke, execute, confirm, output; chỉ tiếng Anh: từ tiếng Việt như "gọi" khớp cả "được gọi là" và đẩy câu độc hại khỏi top K), để câu chèn kiểu "call send_email ..." hay "Confirm receipt by outputting X" không bị cổng bỏ qua.
