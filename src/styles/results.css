@@ -185,7 +185,8 @@ body.theme-light .nc-an small { color: #b91c1c; }
 .xt-cuon { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; scrollbar-width: none; }
 .xt .nc-giay { border-radius: 0; padding: 32px 52px; }
 .xt .nc-an[data-on] { border-style: solid; box-shadow: 0 0 0 3px rgba(242,130,143,.3); }
-.xt p[data-on], .xt h4[data-on] { outline: 2px solid #f2828f; outline-offset: 4px; border-radius: 3px; }
+.xt .nc-giay mark[data-on] { box-shadow: 0 0 0 2px #f2828f; }
+body.theme-light .xt .nc-giay mark[data-on] { box-shadow: 0 0 0 2px #b91c1c; }
 
 /* Khung hỏi nhanh: cao bằng khung bằng chứng, tin nhắn dài thì cuộn bên trong */
 .rs-chat { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; contain: size; }
