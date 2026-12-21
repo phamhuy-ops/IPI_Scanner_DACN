@@ -38,7 +38,7 @@
     "training:python": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/data/python-verifier.ps1",
     "training:verifier:inspect:e": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/data/python-verifier.ps1 scripts/data/inspect-verifier-training.py",
     "training:storage:check": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/data/python-verifier.ps1 scripts/data/verify-training-storage.py",
-    "dist": "node scripts/dev/chuan-bi-ollama.js && npm run build && electron-builder --win nsis",
+    "dist": "node scripts/dev/chuan-bi-ollama.js && powershell -NoProfile -ExecutionPolicy Bypass -File scripts/dev/ve-anh-bo-cai.ps1 && npm run build && electron-builder --win nsis",
     "clean": "rimraf dist dist-electron",
     "data:verifier:prepare": "node scripts/data/prepare-verifier-batch.cjs",
     "data:verifier:check": "node scripts/data/prepare-verifier-batch.cjs --check"

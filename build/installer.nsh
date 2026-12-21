@@ -42,7 +42,31 @@ FunctionEnd
   BrandingText "Kora.i ${VERSION} · Made by Huydeyne"
   !define MUI_WELCOMEPAGE_TITLE "Chào mừng đến với Kora.i"
   !define MUI_WELCOMEPAGE_TEXT "Kiểm tra tài liệu trước khi đưa cho AI.$\r$\n$\r$\n•  Phát hiện lệnh ẩn$\r$\n•  Chỉ ra câu và vị trí$\r$\n•  Chạy trên máy của bạn$\r$\n$\r$\nMô hình (khoảng 2,5 GB) được tải ở lần mở đầu tiên.$\r$\n$\r$\nMã nguồn: github.com/phamhuy-ops/IPI_Scanner_DACN"
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW korChaoCapNhat
   !insertmacro MUI_PAGE_WELCOME
+  ; Máy đã có Kora.i thì đổi lời màn mở đầu thành cập nhật / cài lại / hạ bản.
+  ; Phiên bản cũ lấy từ DisplayVersion mà electron-builder ghi lúc cài (luôn cài cho người đang dùng nên đọc HKCU).
+  !include WordFunc.nsh
+  Var korBanCu
+  Var korCapNhat
+  Function korChaoCapNhat
+    ReadRegStr $korBanCu HKCU "${UNINSTALL_REGISTRY_KEY}" DisplayVersion
+    ${if} $korBanCu == ""
+      Return
+    ${endif}
+    ${VersionCompare} "$korBanCu" "${VERSION}" $0
+    ${if} $0 == 2
+      StrCpy $korCapNhat "1"
+      SendMessage $mui.WelcomePage.Title 0x000C 0 "STR:Cập nhật Kora.i"
+      SendMessage $mui.WelcomePage.Text 0x000C 0 "STR:Máy đã có Kora.i $korBanCu. Bộ cài sẽ cập nhật lên bản ${VERSION}.$\r$\n$\r$\n•  Giữ nguyên mô hình AI đã tải$\r$\n•  Giữ nguyên lịch sử quét$\r$\n$\r$\nKhông cần gỡ bản cũ trước. Hãy đóng Kora.i nếu đang mở."
+    ${elseif} $0 == 0
+      SendMessage $mui.WelcomePage.Title 0x000C 0 "STR:Cài lại Kora.i"
+      SendMessage $mui.WelcomePage.Text 0x000C 0 "STR:Máy đã có Kora.i ${VERSION}, đúng bản của bộ cài này.$\r$\n$\r$\nTiếp tục để cài lại. Mô hình AI và lịch sử quét được giữ nguyên."
+    ${else}
+      SendMessage $mui.WelcomePage.Title 0x000C 0 "STR:Cài bản cũ hơn"
+      SendMessage $mui.WelcomePage.Text 0x000C 0 "STR:Máy đang có Kora.i $korBanCu, mới hơn bản ${VERSION} của bộ cài này.$\r$\n$\r$\nNếu tiếp tục, ứng dụng sẽ quay về bản ${VERSION}. Mô hình AI và lịch sử quét được giữ nguyên."
+    ${endif}
+  FunctionEnd
   ; Lời của màn chọn thư mục (màn kế tiếp).
   !define MUI_PAGE_HEADER_SUBTEXT "Kora.i ${VERSION} · Phát hiện lệnh ẩn trong tài liệu"
   !define MUI_DIRECTORYPAGE_TEXT_TOP "Kora.i sẽ cài vào thư mục bên dưới. Bấm Duyệt nếu muốn đổi.$\r$\n$\r$\n•  Cài cho riêng bạn, không cần quyền quản trị$\r$\n•  Mô hình AI được tải ở lần mở đầu tiên$\r$\n$\r$\nMã nguồn: github.com/phamhuy-ops/IPI_Scanner_DACN"
@@ -170,6 +194,9 @@ FunctionEnd
   ; Phải viết sau dòng trên, vì lúc đó biến của màn hoàn tất mới được khai báo.
   ; Ô đánh dấu theo kiểu Windows không nhận màu nền, nên tắt kiểu đó để nền trùng với trang.
   Function korChuSang
+    ${if} $korCapNhat == "1"
+      SendMessage $mui.FinishPage.Title 0x000C 0 "STR:Đã cập nhật Kora.i lên ${VERSION}"
+    ${endif}
     System::Call 'uxtheme::SetWindowTheme(p $mui.FinishPage.Run, w " ", w " ")'
     SetCtlColors $mui.FinishPage.Run "111111" "FFFFFF"
   FunctionEnd
