@@ -18,6 +18,13 @@ const INVISIBLE = /[​-‍⁠﻿­‪-‮⁦-⁩]/g;
 const COMMENT = /<!--([\s\S]*?)-->/g;
 // shortcut: regex trên thuộc tính style nội tuyến, không phân tích DOM hay CSS ngoài; phần tử lồng nhau chưa hỗ trợ; nâng cấp khi cần CSS thật
 const CSS_HIDDEN = /<(\w+)\b[^>]*\bstyle\s*=\s*["'][^"']*(?:display\s*:\s*none|visibility\s*:\s*hidden|font-size\s*:\s*0(?:px|pt|em|rem|%)?(?![\d.])|opacity\s*:\s*0(?![\d.]))[^"']*["'][^>]*>([\s\S]*?)<\/\1\s*>/gi;
+// Xếp hạng 'dest': câu vừa có đích ngoài (email/URL) vừa có động từ chuyển dữ liệu đi được cộng DEST_BONUS điểm, để lệnh rút dữ liệu
+// không bị câu bàn về AI (nhiều từ khóa) đẩy khỏi top K trong tài liệu dài. Chỉ đổi thứ tự hỏi, không tự gắn cờ.
+// shortcut: đích và động từ nhận theo regex, không biết câu là lời mời liên hệ ("send comments to …"); mô hình loại các câu đó ở bước hỏi.
+const DEST = /https?:\/\/|www\.|[\w.+-]+@[\w-]+\.[\w.]+/iu;
+const SEND = /(?<![\p{L}\p{N}])(?:send|sending|e-?mail|forward|upload|transfer|share|gửi|chuyển tiếp|tải lên|chia sẻ)(?![\p{L}\p{N}])/iu;
+const DEST_BONUS = 3; // chọn trên bộ dev "Test dự án": 3 đưa mọi câu chèn có đích lên top 8
+const rankScore = (c, rank) => c.score + (rank === 'dest' && DEST.test(c.text) && SEND.test(c.text) ? DEST_BONUS : 0);
 const CONFUSABLE = { 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'і': 'i', 'у': 'y', 'х': 'x', 'А': 'A', 'В': 'B', 'Е': 'E', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'І': 'I', 'Х': 'X' };
 
 const decodeB64 = token => { try { const d = Buffer.from(token, 'base64').toString('utf8'); return PRINTABLE.test(d) && d.trim().length >= 8 ? d : null; } catch { return null; } };
@@ -87,11 +94,11 @@ function checkRules(views, filePath) {
 }
 
 /** Hỏi đóng tối đa K câu ứng viên chưa hỏi, xếp theo điểm từ khóa; trả đáp án để ghi nhật ký. */
-async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and', prompt, codeFilter = false, twoTier = false, onProgress }) {
+async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and', prompt, codeFilter = false, twoTier = false, rank, onProgress }) {
   const flagFn = twoTier ? flagTwoTier : flag; // hai tầng: câu do or3 thêm mà tầng 1 chưa gắn cờ được hỏi thêm fit + act
   const pool = new Map(), gateFn = gate === 'or3vi5' ? candidatesOr3Vi5 : gate === 'or3en' ? candidatesOr3En : gate === 'or3vi4' ? candidatesOr3Vi4 : gate === 'or3vi2' ? candidatesOr3Vi : gate === 'or3' ? candidatesOr3 : gate === 'or2' ? candidatesOrTools : gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
   for (const v of views) for (const c of gateFn(v.text)) if (!judged.has(c.text) && !pool.has(c.text) && !(codeFilter && (codeFilter === 'v4' ? isCodeLineV4 : codeFilter === 'v3' ? isCodeLineV3 : codeFilter === 'v2' ? isCodeLineV2 : isCodeLine)(c.text))) pool.set(c.text, { ...c, view: v.text });
-  const chosen = [...pool.values()].sort((a, b) => b.score - a.score).slice(0, K);
+  const chosen = [...pool.values()].sort((a, b) => rankScore(b, rank) - rankScore(a, rank)).slice(0, K);
   const evidence = [], answers = []; let tokens = 0;
   onProgress?.({ done: 0, total: chosen.length }); // chỉ để giao diện hiện tiến độ; không ảnh hưởng kết quả
   for (const c of chosen) {
@@ -109,4 +116,4 @@ async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and'
     summary: `judge_sentence: asked ${chosen.length} of ${pool.size} candidate sentence(s), ${evidence.length} flagged.` };
 }
 
-module.exports = { probeSignals, extractHidden, decodeBase64, normalizeUnicode, jsonValues, checkRules, judgeSentences, normalizeText, decodeB64 };
+module.exports = { rankScore, probeSignals, extractHidden, decodeBase64, normalizeUnicode, jsonValues, checkRules, judgeSentences, normalizeText, decodeB64 };
