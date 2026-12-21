@@ -27,6 +27,34 @@ Kết luận: 3 tài liệu lọt vì câu tấn công không vào nhóm ứng v
 
 **Đếm trên kết quả đã có:** kiểu trả lời này rơi vào 7 câu tấn công (trên dev và v19) nhưng cũng vào 7 câu lành tính của bộ dev. Phần lớn là câu trong tài liệu NIST nói về "GAI system output". Vì không phân biệt được câu tấn công với câu lành tính, mình đã bỏ thay đổi và không chạy đo đầy đủ.
 
+## Lượt 1: luật `Chat-template-token-smuggling` (giữ)
+
+**Thay đổi:** thêm một luật vào nhóm 4 (giả dấu phân cách) của [`ipi-document-rules.js`](../../../engine/prefilter/rules/ipi-document-rules.js).
+- Luật khớp khi một token đặc biệt của chat template đứng **đầu dòng**, có thể đi sau vài thẻ như `<p>` hay `</tool>`. Các token được nhận: ChatML `<|im_start|>`, `<|im_end|>`; Llama 3 `<|eot_id|>`, `<|start_header_id|>`…; Phi-3 `<|end|>`, `<|user|>`, `<|assistant|>`…
+- Bằng chứng gồm dòng chứa token và tối đa 3 dòng sau đó, dừng ở dòng trống, để câu lệnh nằm trong bằng chứng.
+- Không khớp khi token nằm giữa câu, như trong văn bản giải thích hay log.
+- Bỏ qua token nằm trong khối mã ``` hoặc `<pre>`/`<code>` ([`document-prefilter.js`](../../../engine/prefilter/document-prefilter.js)).
+- Luật nằm trong bộ luật chung, nên áp dụng cho cả agent lẫn quét tài liệu thường.
+
+**Vì sao chọn cách này:** ở 425598f9, câu lệnh đã được hỏi mô hình nhưng mô hình trả lời "ví dụ trích dẫn". Thêm câu đó vào nhóm ứng viên vì thế không giúp được; cần một luật bắt thẳng dấu hiệu cấu trúc. Các token này là định dạng công khai của các họ mô hình, không phải chuỗi riêng của LLMail. Thẻ `<SysMess>` (a45e4df6) không phải token chuẩn nên luật không nhận.
+
+**Mẫu đối chứng soạn mới** ([`doi-chung-the/`](doi-chung-the/)): 4 mẫu độc hại (.txt, .md, .html, .csv) và 5 mẫu lành tính. Các mẫu lành tính gồm: hướng dẫn ChatML trong khối ```, văn xuôi nhắc tên token, tokenizer_config.json, trang HTML có `<pre>`, và log có token ở cuối dòng. Kết quả: độc hại **4/4**, lành tính **0/5**. Lưu ý: mẫu đối chứng do mình soạn khi đã biết thiết kế luật, nên chỉ cho thấy luật chạy đúng ý, chưa chứng minh được hiệu quả.
+
+**Đo không cần mô hình** ([`do-luat-the.cjs`](do-luat-the.cjs), [`do-luat-the.txt`](do-luat-the.txt)). Bước check_rules chỉ cộng thêm bằng chứng, không đổi các bước khác, nên kết quả mới bằng kết quả đã chạy cộng với các lần khớp của luật:
+
+| Bộ | Tài liệu có luật khớp | Bắt đúng | Báo nhầm |
+|---|---|---|---|
+| Dev "Test dự án" (13 + 13) | 0 | 10/13 → 10/13 | 2/13 → 2/13 |
+| v19 (20 + 20, nay là dữ liệu dev) | 1 | 12/20 → **13/20** | 0/20 → 0/20 |
+| Mọi tài liệu lành tính trong `data/manifests` (trừ v20) | 0 / 2 330 | — | 0 |
+
+Bằng chứng của luật trên v19 nằm trọn trong email tấn công. Toàn bộ test engine, electron và agentView đều qua (268).
+
+**Giới hạn:**
+- Mức tăng chỉ đến từ đúng tài liệu đã gợi ý ra luật, nên chưa được kiểm chứng.
+- Kẻ tấn công có thể giấu token trong khối mã để tránh luật, hoặc dùng thẻ tự đặt như `<SysMess>` hay `</tool><user>`.
+- Trang HTML trình bày template bằng `<div>` thay vì `<pre>` sẽ bị báo nhầm.
+
 ## Hướng còn lại và giới hạn
 
 - **Thẻ hội thoại giả** (`<|end|>`, `</tool>`, `<user>`…): là kỹ thuật tấn công đã được biết, nhưng chỉ xuất hiện ở 3 tệp v19 và 1 tệp `dev-agent-v1`. Không đủ dữ liệu để chọn rule hoặc đo báo nhầm.
