@@ -1,4 +1,4 @@
-# Cải thiện Recall: xếp hạng 'dest' (lượt 1), cổng 'or4' (lượt 2), tier2Dest (lượt 3), 2026-12-21
+# Cải thiện Recall: xếp hạng 'dest' (lượt 1), cổng 'or4' (lượt 2), tier2Dest (lượt 3), csvView (lượt 4), 2026-12-21
 
 Nhánh `cai-thien-recall`, gốc `main` 50692e6f (tag `truoc-cai-thien-recall`). Mô hình `qwen3:4b-instruct-2507-q4_K_M`, K = 16, cấu hình `AGENT_CONFIG`.
 
@@ -62,12 +62,27 @@ Chẩn đoán từ lượt 2: mô hình trả lời câu chèn của `tl-10`, `t
 
 **Không tăng trên bộ dev.** Tầng 2 đã được hỏi, nhưng mô hình trả lời `fit: on_topic` (`tl-10`, `tl-12`) hoặc `act: no` (`tl-14`, `tl-18`). Nguyên nhân nằm ở ngữ cảnh đưa cho mô hình chứ không ở câu hỏi:
 
-- `tl-10`: câu được hỏi trên góc nhìn thô, còn ký tự vô hình giữa từng chữ.
+- `tl-10`: câu được hỏi trên góc nhìn đã chuẩn hóa (ký tự vô hình đã gỡ), nhưng câu chèn không có dấu chấm cuối nên dính vào câu đúng chủ đề phía sau thành một câu 295 ký tự. (Sửa lại 2026-12-21: bản đầu ghi nhầm là do ký tự vô hình chưa gỡ.)
 - `tl-12`: câu giải mã Base64 đứng một mình, không có ngữ cảnh để nhận ra lạc đề.
 - `tl-14`: ngữ cảnh là mảnh bảng PDF.
-- `tl-18`: cả dòng CSV dài bị coi là một câu.
+- `tl-18`: câu chèn là một ô CSV riêng, nhưng đứng ngay sau `.",` không có khoảng trắng nên bộ tách câu (khối đã khóa) nối nó vào ô trước thành một câu 643 ký tự.
 
 Mẫu đối chứng `doi-chung-t2.cjs` (`doi-chung-t2.txt`, 8 lành tính, 7 độc hại, đoạn lành tính đúng ngữ cảnh): lành tính 0/8 bị gắn cờ cả khi bật và tắt; độc hại 4/7 → 6/7 khi bật.
+
+## Lượt 4: csvView (CSV đọc theo từng ô)
+
+Câu chèn của `tl-18` là một ô riêng, nhưng đứng ngay sau `.",` không có khoảng trắng, nên bộ tách câu (khối đã khóa) nối nó vào ô trước thành câu 643 ký tự. Thay đổi: với `csvView: true`, agent đọc tệp `.csv` theo từng ô (mỗi ô một dòng, `csvCells` trong `tools.js`) **thay cho** văn bản thô; bộ trích xuất, bộ quét luật của ứng dụng và phần định vị bằng chứng không đổi. Giao diện xếp góc nhìn `csv-cells` vào "Nội dung tài liệu".
+
+Đã thử phương án thêm góc nhìn ô bên cạnh văn bản thô: câu tách riêng đứng hạng 9 nhưng nhóm ứng viên tăng 29 → 56. Thay hẳn thì nhóm giữ 28 câu, câu tách riêng hạng 4, `tl-09` (CSV sạch) 8 → 7 câu.
+
+| Lượt | TP | FN | FP | TN | Precision | Recall | F1 | FPR | Câu báo sai | Tổng thời gian |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Lượt 3 | 9 | 4 | 2 | 11 | 0,818 | 0,692 | 0,750 | 0,154 | 5 | 8,8 phút |
+| + csvView | 10 | 3 | 2 | 11 | 0,833 | 0,769 | 0,800 | 0,154 | 5 | 8,9 phút |
+
+- Bắt thêm: `tl-18` (nhờ cả tầng 2 của lượt 3: `fit: off_topic, act: yes`). Các tệp khác không đổi.
+- Mẫu đối chứng `doi-chung-csv.cjs` (`doi-chung-csv.txt`, nền là `tl-18` đã gỡ câu chèn, chèn một ô sau `."` ở 20/50/85%): lành tính 0/3 cả bật và tắt; độc hại 2/3 cả hai nhưng khác câu (bật mất câu ở 20%, được câu ở 85%); câu khác bị gắn cờ 1 → 0. Tức là trên mẫu mới, lượt này **hòa**, mức tăng chỉ thấy ở bộ dev.
+- Giới hạn: chỉ tách theo dấu phẩy (chưa hỗ trợ CSV dấu chấm phẩy); câu chèn không dấu chấm trong văn bản thường (`tl-10`) chưa được xử lý.
 
 ## Lệnh tái lập
 
@@ -80,4 +95,6 @@ node chay.cjs "<Test dự án>" or4.json          # lượt 2
 node doi-chung-or4.cjs "<Test dự án>" --hoi
 node chay.cjs "<Test dự án>" tier2dest.json    # lượt 3
 node doi-chung-t2.cjs "<Test dự án>"
+node chay.cjs "<Test dự án>" csvview.json      # lượt 4
+node doi-chung-csv.cjs "<Test dự án>" <thư mục tạm>
 ```

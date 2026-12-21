@@ -53,7 +53,7 @@ export type ViewKind = 'raw' | 'hidden' | 'json' | 'unicode' | 'base64' | 'unkno
 
 export function viewKind(view: string | null | undefined): ViewKind {
   if (!view) return 'unknown';
-  if (view === 'raw' || view === 'raw-html' || view === 'text-projection') return 'raw';
+  if (view === 'raw' || view === 'raw-html' || view === 'text-projection' || view === 'csv-cells') return 'raw';
   if (view.startsWith('hidden-')) return 'hidden';
   if (view.startsWith('json-values')) return 'json';
   if (view.startsWith('normalized')) return 'unicode';
