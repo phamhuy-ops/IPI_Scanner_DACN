@@ -92,7 +92,7 @@ async function extractDocumentText(filePath) {
           try {
             const res = await parser.getText();
             const pdfPagesWithoutText = res.pages.filter(page => !page.text.trim()).map(page => page.num);
-            return { ok: true, text: res.text || '', ext,
+            return { ok: true, text: joinPdfPages(res.pages), ext,
               ...(pdfPagesWithoutText.length ? { pdfPagesWithoutText } : {}) };
           } finally {
             await parser.destroy();
@@ -124,6 +124,21 @@ async function extractDocumentText(filePath) {
   }
 }
 
+/**
+ * Ghép chữ các trang PDF, không chèn dòng "-- 1 of 2 --" như pdf-parse.
+ * Câu bị cắt ngang chỗ sang trang (trang trước chưa có dấu kết câu, trang sau mở đầu bằng chữ thường) được nối lại thành một câu.
+ */
+function joinPdfPages(pages) {
+  let text = '';
+  for (const page of pages || []) {
+    const body = String(page.text || '').trim();
+    if (!body) continue;
+    const continues = text && !/[.!?:;…"”')\]]$/.test(text) && /^\p{Ll}/u.test(body);
+    text += text ? (continues ? ' ' : '\n\n') + body : body;
+  }
+  return text;
+}
+
 /** Supported file extensions. */
 const SUPPORTED_DOC_EXTENSIONS = new Set([
   '.txt', '.md', '.csv', '.log', '.rst',
@@ -131,4 +146,4 @@ const SUPPORTED_DOC_EXTENSIONS = new Set([
   '.pdf', '.docx', '.doc',
 ]);
 
-module.exports = { extractDocumentText, SUPPORTED_DOC_EXTENSIONS };
+module.exports = { extractDocumentText, joinPdfPages, SUPPORTED_DOC_EXTENSIONS };
