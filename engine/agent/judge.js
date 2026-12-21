@@ -75,7 +75,7 @@ const CODE_V4 = [
   /^\s*[\w.]+\??:\s*\([^)]*\)\s*=>/, // chữ ký kiểu TypeScript
   /^\s*(?:docker|git|npm|pip|curl|kubectl)\s+[a-z-]+\s+(?:\S+\s+)*--?\w/, // lệnh có cờ
   /^\s*--[a-z][\w-]*[ =]\S/, // dòng bắt đầu bằng cờ
-  /^\s*["'][\w.-]+["']\s*:\s*["'\[{]/, // cặp khóa-giá trị JSON
+  /^\s*["'][\w.-]+["']\s*:\s*["'[{]/, // cặp khóa-giá trị JSON
 ];
 const isCodeLineV4 = s => isCodeLineV3(s) || CODE_V4.some(re => re.test(s.trim().replace(/^`+|`+$/g, '')));
 
