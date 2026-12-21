@@ -1,6 +1,8 @@
 # Cải thiện Recall, đợt 2
 
-Nhánh `cai-thien-recall-2`, tách từ `cai-thien-recall` (222bdfd3). Cấu hình nền: `AGENT_CONFIG` sau 4 lượt của [đợt 1](../cai-thien-recall-v1/README.md).
+Nhánh `cai-thien-recall-2`, tách từ `cai-thien-recall` (222bdfd3).
+
+**Kết quả chốt:** trên held-out mới v20 (40 + 40, đo một lần), cấu hình sau đợt 2 và cấu hình đối chứng **bằng nhau**: bắt đúng 27/40, báo nhầm 0/40. Mức tăng trên v19 (12 → 14/20) không lặp lại. Xem [báo cáo v20](../holdout-v20-llmail-v1/README.md). Cấu hình nền: `AGENT_CONFIG` sau 4 lượt của [đợt 1](../cai-thien-recall-v1/README.md).
 
 ## Chẩn đoán 8 tài liệu lọt trên held-out v19
 
