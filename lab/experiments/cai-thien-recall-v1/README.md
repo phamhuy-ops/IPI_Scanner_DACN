@@ -2,6 +2,8 @@
 
 Nhánh `cai-thien-recall`, gốc `main` 50692e6f (tag `truoc-cai-thien-recall`). Mô hình `qwen3:4b-instruct-2507-q4_K_M`, K = 16, cấu hình `AGENT_CONFIG`.
 
+**Kết quả held-out:** trên bộ độc lập [holdout-v19-llmail-v1](../holdout-v19-llmail-v1/README.md), cấu hình mới và cũ cùng bắt đúng 12/20, báo nhầm 0/20; mức tăng trên bộ dev không lặp lại.
+
 **Bộ dữ liệu:** `Test dự án` (26 tệp, ngoài git), là **bộ dev**: đã dùng để tìm lỗi và chọn `DEST_BONUS`. Số dưới đây không phải số đo cuối; cần một bộ held-out độc lập mới.
 
 ## Thay đổi
