@@ -53,8 +53,10 @@ function Viewer({ doc, ext, pdf, blocks, locale, onClose }: { doc: Doc; ext: str
     const list = marked();
     if (!list.length) return;
     const to = (next + list.length) % list.length;
-    list.forEach((item, index) => item.toggleAttribute('data-on', index === to));
-    const root = scroller.current!;
+    const on = list[to], root = scroller.current!;
+    root.querySelectorAll('[data-on]').forEach(item => item.removeAttribute('data-on'));
+    // Câu PDF vắt qua hai trang có nhiều mảnh cùng nhóm: viền cả các mảnh đó.
+    (on.dataset.nhom ? root.querySelectorAll(`.nc-pdf mark[data-nhom="${on.dataset.nhom}"]`) : [on]).forEach(item => item.setAttribute('data-on', ''));
     root.scrollTo({ top: root.scrollTop + list[to].getBoundingClientRect().top - root.getBoundingClientRect().top - 90, behavior: 'smooth' });
     setAt(to);
   };
