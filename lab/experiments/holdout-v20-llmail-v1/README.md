@@ -39,7 +39,7 @@ Script [`kiem-tra-v20.cjs`](kiem-tra-v20.cjs) kiểm tra mà không in nội dun
 
 ## Kết quả (đo một lần)
 
-Bảng đầy đủ ở [`cham-v20.md`](cham-v20.md), hàng thô ở `moi.json`, log ở `chay-v20.log`.
+Bảng đầy đủ ở [`cham-v20.md`](cham-v20.md), hàng thô ở `moi.json` (log tiến độ `chay-v20.log` bị .gitignore bỏ qua).
 
 | Cấu hình | TP | FN | FP | TN | Precision | Recall | F1 | FPR |
 |---|---|---|---|---|---|---|---|---|
