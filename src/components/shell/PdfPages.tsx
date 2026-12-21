@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
+import type { TextItem } from 'pdfjs-dist/types/src/display/api';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { pdfMarks } from '../../ai/agents/docPreview';
 import type { AppLocale } from '../../i18n/locale';
@@ -10,22 +11,26 @@ interface Page { page: PDFPageProxy; ratio: number; boxes: Box[] }
 
 /** Đọc chữ từng trang để biết chỗ tô; chỉ vẽ ra canvas (không lớp liên kết, không chạy nội dung trong tệp). */
 async function readPages(pdf: PDFDocumentProxy, needles: string[]) {
-  const pages: Page[] = [], found = new Set<number>();
+  const read: Array<{ page: PDFPageProxy; view: ReturnType<PDFPageProxy['getViewport']>; items: TextItem[] }> = [];
   for (let number = 1; number <= Math.min(pdf.numPages, MAX_PAGES); number++) {
-    const page = await pdf.getPage(number), view = page.getViewport({ scale: 1 });
-    const items = (await page.getTextContent()).items.flatMap(item => ('str' in item ? [item] : []));
-    const boxes = pdfMarks(items.map(item => item.str), needles).flatMap(match => {
-      found.add(match.needle);
-      return match.spans.map(([index, from, to], at): Box => {
-        // shortcut: bề ngang chia đều theo số ký tự của mục chữ, đủ để tô; chữ xoay sẽ lệch.
-        const { str, transform, width, height } = items[index], x = transform[4], y = transform[5];
-        const [x1, y1, x2, y2] = view.convertToViewportRectangle([x + width * from / str.length, y - height * 0.22, x + width * to / str.length, y + height * 0.92]);
-        const percent = (value: number, size: number) => `${value / size * 100}%`;
-        return { left: percent(Math.min(x1, x2), view.width), top: percent(Math.min(y1, y2), view.height), width: percent(Math.abs(x2 - x1), view.width), height: percent(Math.abs(y2 - y1), view.height), first: at === 0 };
-      });
-    });
-    pages.push({ page, ratio: view.width / view.height, boxes });
+    const page = await pdf.getPage(number);
+    read.push({ page, view: page.getViewport({ scale: 1 }), items: (await page.getTextContent()).items.flatMap(item => ('str' in item ? [item] : [])) });
   }
+  // Tìm trên chữ của mọi trang nối lại: câu vắt qua hai trang được tô ở cả hai trang.
+  const owner = read.flatMap((sheet, at) => sheet.items.map((_, index) => [at, index] as const));
+  const boxes: Box[][] = read.map(() => []), found = new Set<number>();
+  for (const match of pdfMarks(read.flatMap(sheet => sheet.items.map(item => item.str)), needles)) {
+    found.add(match.needle);
+    match.spans.forEach(([flat, from, to], at) => {
+      const [sheet, index] = owner[flat], { view } = read[sheet];
+      // shortcut: bề ngang chia đều theo số ký tự của mục chữ, đủ để tô; chữ xoay sẽ lệch.
+      const { str, transform, width, height } = read[sheet].items[index], x = transform[4], y = transform[5];
+      const [x1, y1, x2, y2] = view.convertToViewportRectangle([x + width * from / str.length, y - height * 0.22, x + width * to / str.length, y + height * 0.92]);
+      const percent = (value: number, size: number) => `${value / size * 100}%`;
+      boxes[sheet].push({ left: percent(Math.min(x1, x2), view.width), top: percent(Math.min(y1, y2), view.height), width: percent(Math.abs(x2 - x1), view.width), height: percent(Math.abs(y2 - y1), view.height), first: at === 0 });
+    });
+  }
+  const pages: Page[] = read.map(({ page, view }, at) => ({ page, ratio: view.width / view.height, boxes: boxes[at] }));
   return { pages, total: pdf.numPages, lost: needles.filter((_, index) => !found.has(index)) };
 }
 
