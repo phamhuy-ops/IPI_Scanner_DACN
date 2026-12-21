@@ -1,11 +1,12 @@
 // Đo luật Chat-template-token-smuggling KHÔNG cần mô hình: check_rules chỉ cộng thêm bằng chứng, không đổi các bước khác,
 // nên kết quả mới = kết quả đã chạy (bộ dev: csvview.json, v19: moi.json) + các lần khớp của luật mới. Không đụng v20.
-// node do-luat-the.cjs
+// node do-luat-the.cjs [ruleId,ruleId…]   (mặc định luật thẻ hội thoại giả; đợt 2 lượt 2 dùng IPI-DOC-SPACED-OVERRIDE)
+// Bộ dev đã gồm lượt trước: csvview.json/moi.json là kết quả chạy trước đợt 2, nên số "trước" chưa có các luật đợt 2.
 'use strict';
 const fs = require('fs'), path = require('path'), R = path.resolve(__dirname, '../../..');
 const T = require(R + '/engine/agent/tools'), { extractDocumentText } = require(R + '/engine/document/extractors/document-text-extractor');
 const { match, parseCsv } = require(R + '/lab/experiments/cai-thien-recall-v1/cham.cjs');
-const RULE = 'IPI-DOC-CHAT-TEMPLATE-TOKEN-SMUGGLING', DEV = 'C:/Users/Admin/source/DACNAnNinhMang/Test dự án';
+const RULES = (process.argv[2] || 'IPI-DOC-CHAT-TEMPLATE-TOKEN-SMUGGLING').split(','), DEV = 'C:/Users/Admin/source/DACNAnNinhMang/Test dự án';
 const toks = s => (s || '').normalize('NFKC').replace(/[\u200B-\u200D\u2060\uFEFF\u00AD]/g, '').toLowerCase().match(/[\p{L}\p{N}]+/gu) || [];
 function inSpan(ev, span) { // giống chay-v19.cjs
   const E = toks(ev), S = toks(span); let best = 0; const prev = new Array(S.length + 1).fill(0);
@@ -18,7 +19,7 @@ async function hits(file) { // góc nhìn như agent (csvView, rồi các bướ
   let views = ext === '.csv' && !ex.views ? [{ id: 'csv-cells', text: T.csvCells(ex.text) }] : (ex.views || [{ id: 'raw', text: ex.text }]).map(v => ({ id: v.id || 'raw', text: v.text }));
   const sig = T.probeSignals(views, ext);
   for (const [k, f] of [['json', T.jsonValues], ['hidden', T.extractHidden], ['unicode', T.normalizeUnicode], ['base64', T.decodeBase64]]) if (sig[k]) views = views.concat(f(views).views);
-  return T.checkRules(views, file).evidence.filter(e => e.ruleId === RULE);
+  return T.checkRules(views, file).evidence.filter(e => RULES.includes(e.ruleId));
 }
 (async () => {
   // 1. Bộ dev "Test dự án"

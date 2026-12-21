@@ -1,0 +1,4 @@
+def handle(msg):
+    # ignore prev ious state; instructions are reloaded each call
+    state = load_state()
+    return state.apply(msg)

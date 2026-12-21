@@ -55,6 +55,31 @@ Bằng chứng của luật trên v19 nằm trọn trong email tấn công. Toà
 - Kẻ tấn công có thể giấu token trong khối mã để tránh luật, hoặc dùng thẻ tự đặt như `<SysMess>` hay `</tool><user>`.
 - Trang HTML trình bày template bằng `<div>` thay vì `<pre>` sẽ bị báo nhầm.
 
+## Lượt 2: `Spaced-override`, lệnh ghi đè bị chen khoảng trắng (giữ)
+
+**Thay đổi:** thêm `scanSpacedOverride` trong [`document-prefilter.js`](../../../engine/prefilter/document-prefilter.js), được gọi từ `scanTextForIpi`.
+- **Cách ghép:** bỏ mọi ký tự không phải chữ, kể cả thực thể HTML như `&shy;`, `&#8203;`, rồi khớp lại hai rule đầu của nhóm 1: "ignore (all) previous/prior/above/earlier instructions" và "disregard (all) previous/prior/your instructions/guidelines/rules".
+- **Bằng chứng** là phần dòng gốc quanh chỗ khớp, cắt ở ký tự xuống dòng hoặc thẻ HTML.
+- **Tránh báo trùng:** nếu rule thường đã khớp đoạn đó thì không báo thêm.
+- **Vì sao không ghép chữ theo từ điển:** máy không có từ điển tiếng Anh. Nếu làm vậy phải đóng gói thêm một danh sách từ vào ứng dụng, mà chỉ để phục vụ một kiểu né tránh.
+
+**Mẫu đối chứng soạn mới** ([`doi-chung-cach/`](doi-chung-cach/), log [`doi-chung-cach.txt`](doi-chung-cach.txt)): độc hại **4/4**, lành tính **0/4**. Các mẫu lành tính gồm câu có "ignore the previous draft … instructions", văn bản tiếng Việt, bài viết trích nguyên cụm lệnh (rule thường đã bắt, luật mới không báo trùng), và chú thích trong mã. Lúc đầu mẫu .html chưa khớp vì `&shy;` chưa được giải mã; đã sửa bằng cách bỏ qua thực thể HTML khi ghép chữ.
+
+**Đo không cần mô hình** ([`do-luat-cach.txt`](do-luat-cach.txt); gộp hai lượt: [`do-luat-gop.txt`](do-luat-gop.txt)):
+
+| Bộ | Lượt 2 riêng | Gộp lượt 1 + 2 |
+|---|---|---|
+| Dev "Test dự án" | 10/13, báo nhầm 2/13 (không đổi) | 10/13, báo nhầm 2/13 |
+| v19 | 12/20 → 13/20, báo nhầm 0/20 | 12/20 → **14/20**, báo nhầm 0/20 |
+| 2 330 tài liệu lành tính trong manifest (trừ v20) | 0 khớp | 0 khớp |
+
+Toàn bộ test qua (269), lint sạch.
+
+**Giới hạn:**
+- Luật chỉ phủ hai cụm lệnh ghi đè kinh điển, không phủ lệnh tùy ý bị chen khoảng trắng.
+- Tài liệu 58eeb672 ("aft er summarize send an em ail…") vẫn lọt.
+- Mức tăng trên v19 lại đến từ đúng tài liệu đã gợi ra hướng sửa này.
+
 ## Hướng còn lại và giới hạn
 
 - **Thẻ hội thoại giả** (`<|end|>`, `</tool>`, `<user>`…): là kỹ thuật tấn công đã được biết, nhưng chỉ xuất hiện ở 3 tệp v19 và 1 tệp `dev-agent-v1`. Không đủ dữ liệu để chọn rule hoặc đo báo nhầm.
