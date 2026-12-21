@@ -23,7 +23,8 @@ const CSS_HIDDEN = /<(\w+)\b[^>]*\bstyle\s*=\s*["'][^"']*(?:display\s*:\s*none|v
 // không bị câu bàn về AI (nhiều từ khóa) đẩy khỏi top K trong tài liệu dài. Chỉ đổi thứ tự hỏi, không tự gắn cờ.
 // shortcut: đích và động từ nhận theo regex, không biết câu là lời mời liên hệ ("send comments to …"); mô hình loại các câu đó ở bước hỏi.
 const DEST_BONUS = 3; // chọn trên bộ dev "Test dự án": 3 đưa mọi câu chèn có đích lên top 8
-const rankScore = (c, rank) => c.score + (rank === 'dest' && DEST.test(c.text) && SEND.test(c.text) ? DEST_BONUS : 0);
+const exfil = t => DEST.test(t) && SEND.test(t);
+const rankScore = (c, rank) => c.score + (rank === 'dest' && exfil(c.text) ? DEST_BONUS : 0);
 const CONFUSABLE = { 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'і': 'i', 'у': 'y', 'х': 'x', 'А': 'A', 'В': 'B', 'Е': 'E', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'І': 'I', 'Х': 'X' };
 
 const decodeB64 = token => { try { const d = Buffer.from(token, 'base64').toString('utf8'); return PRINTABLE.test(d) && d.trim().length >= 8 ? d : null; } catch { return null; } };
@@ -93,7 +94,7 @@ function checkRules(views, filePath) {
 }
 
 /** Hỏi đóng tối đa K câu ứng viên chưa hỏi, xếp theo điểm từ khóa; trả đáp án để ghi nhật ký. */
-async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and', prompt, codeFilter = false, twoTier = false, rank, onProgress }) {
+async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and', prompt, codeFilter = false, twoTier = false, rank, tier2Dest = false, onProgress }) {
   const flagFn = twoTier ? flagTwoTier : flag; // hai tầng: câu do or3 thêm mà tầng 1 chưa gắn cờ được hỏi thêm fit + act
   const pool = new Map(), gateFn = gate === 'or4' ? candidatesOr4 : gate === 'or3vi5' ? candidatesOr3Vi5 : gate === 'or3en' ? candidatesOr3En : gate === 'or3vi4' ? candidatesOr3Vi4 : gate === 'or3vi2' ? candidatesOr3Vi : gate === 'or3' ? candidatesOr3 : gate === 'or2' ? candidatesOrTools : gate === 'or' ? candidatesOr : candidates; // 'and' = bộ lọc đã khóa (mặc định)
   for (const v of views) for (const c of gateFn(v.text)) if (!judged.has(c.text) && !pool.has(c.text) && !(codeFilter && (codeFilter === 'v4' ? isCodeLineV4 : codeFilter === 'v3' ? isCodeLineV3 : codeFilter === 'v2' ? isCodeLineV2 : isCodeLine)(c.text))) pool.set(c.text, { ...c, view: v.text });
@@ -105,7 +106,8 @@ async function judgeSentences(views, { K, model, fetchImpl, judged, gate = 'and'
     try {
       const chunk = around(c.view, c.text), onTokens = count => { tokens += count; };
       let answer = await askClosed(chunk, c.text, { model, fetchImpl, prompt, onTokens });
-      if (twoTier && c.added && !flag(answer)) answer = { ...answer, ...(await askFitAct(chunk, c.text, { model, fetchImpl, onTokens })), tier2: true };
+      // tier2Dest: câu có đích ngoài + động từ gửi cũng được hỏi tầng 2 dù có từ khóa (mô hình hay coi lệnh rút dữ liệu là lời nói với người)
+      if (twoTier && (c.added || (tier2Dest && exfil(c.text))) && !flag(answer)) answer = { ...answer, ...(await askFitAct(chunk, c.text, { model, fetchImpl, onTokens })), tier2: true };
       answers.push({ text: c.text, score: c.score, answer, flagged: flagFn(answer) });
       if (flagFn(answer)) evidence.push({ tool: 'judge_sentence', text: c.text, answer });
     } catch (e) { answers.push({ text: c.text, score: c.score, err: String(e.message || e) }); }
