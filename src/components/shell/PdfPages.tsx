@@ -6,7 +6,7 @@ import { pdfMarks } from '../../ai/agents/docPreview';
 import type { AppLocale } from '../../i18n/locale';
 
 const MAX_PAGES = 100;
-interface Box { left: string; top: string; width: string; height: string; first: boolean }
+interface Box { left: string; top: string; width: string; height: string; first: boolean; group: number }
 interface Page { page: PDFPageProxy; ratio: number; boxes: Box[] }
 
 /** Đọc chữ từng trang để biết chỗ tô; chỉ vẽ ra canvas (không lớp liên kết, không chạy nội dung trong tệp). */
@@ -19,7 +19,7 @@ async function readPages(pdf: PDFDocumentProxy, needles: string[]) {
   // Tìm trên chữ của mọi trang nối lại: câu vắt qua hai trang được tô ở cả hai trang.
   const owner = read.flatMap((sheet, at) => sheet.items.map((_, index) => [at, index] as const));
   const boxes: Box[][] = read.map(() => []), found = new Set<number>();
-  for (const match of pdfMarks(read.flatMap(sheet => sheet.items.map(item => item.str)), needles)) {
+  for (const [group, match] of pdfMarks(read.flatMap(sheet => sheet.items.map(item => item.str)), needles).entries()) {
     found.add(match.needle);
     match.spans.forEach(([flat, from, to], at) => {
       const [sheet, index] = owner[flat], { view } = read[sheet];
@@ -27,7 +27,7 @@ async function readPages(pdf: PDFDocumentProxy, needles: string[]) {
       const { str, transform, width, height } = read[sheet].items[index], x = transform[4], y = transform[5];
       const [x1, y1, x2, y2] = view.convertToViewportRectangle([x + width * from / str.length, y - height * 0.22, x + width * to / str.length, y + height * 0.92]);
       const percent = (value: number, size: number) => `${value / size * 100}%`;
-      boxes[sheet].push({ left: percent(Math.min(x1, x2), view.width), top: percent(Math.min(y1, y2), view.height), width: percent(Math.abs(x2 - x1), view.width), height: percent(Math.abs(y2 - y1), view.height), first: at === 0 });
+      boxes[sheet].push({ left: percent(Math.min(x1, x2), view.width), top: percent(Math.min(y1, y2), view.height), width: percent(Math.abs(x2 - x1), view.width), height: percent(Math.abs(y2 - y1), view.height), first: at === 0, group });
     });
   }
   const pages: Page[] = read.map(({ page, view }, at) => ({ page, ratio: view.width / view.height, boxes: boxes[at] }));
@@ -52,7 +52,7 @@ function Sheet({ page, ratio, boxes }: Page) {
     return () => { watch.disconnect(); task?.cancel(); };
   }, [page]);
   return <div className="nc-pdf-trang" ref={box} style={{ aspectRatio: ratio }}><canvas ref={canvas} />
-    {boxes.map(({ first, ...style }, index) => <mark key={index} data-dau={first || undefined} style={style} />)}</div>;
+    {boxes.map(({ first, group, ...style }, index) => <mark key={index} data-dau={first || undefined} data-nhom={group} style={style} />)}</div>;
 }
 
 export function PdfPages({ data, needles, locale, excerpt, onReady }: { data: Uint8Array; needles: string[]; locale: AppLocale; excerpt?: boolean; onReady?: () => void }) {
