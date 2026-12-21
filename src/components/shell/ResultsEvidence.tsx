@@ -48,7 +48,7 @@ function Viewer({ doc, ext, pdf, blocks, locale, onClose }: { doc: Doc; ext: str
   const vi = locale === 'vi';
   const box = useRef<HTMLDivElement>(null), scroller = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0), [count, setCount] = useState(0);
-  const marked = () => [...new Set([...(scroller.current?.querySelectorAll('mark') ?? [])].flatMap(mark => (mark.closest('.nc-pdf') ? (mark.dataset.dau ? [mark] : []) : [mark.closest('.nc-an') ?? mark.parentElement!])))] as HTMLElement[];
+  const marked = () => [...new Set([...(scroller.current?.querySelectorAll('mark') ?? [])].flatMap(mark => (mark.closest('.nc-pdf') ? (mark.dataset.dau ? [mark] : []) : [mark.closest('.nc-an') ?? mark])))] as HTMLElement[];
   const go = (next: number) => {
     const list = marked();
     if (!list.length) return;
