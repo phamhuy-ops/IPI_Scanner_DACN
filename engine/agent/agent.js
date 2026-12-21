@@ -54,11 +54,13 @@ async function chooseByModel(st, avail, ctx) {
 
 /** @returns {Promise<object>} một hàng kết quả; không đọc nhãn hay đoạn chuẩn. */
 async function runAgent(filePath, opts = {}) {
-  const { chooser = 'fixed', model, fetchImpl = fetch, maxSteps = 6, K = 8, seed = 42, gate = 'and', prompt = 'p0', codeFilter = false, twoTier = false } = opts;
+  const { chooser = 'fixed', model, fetchImpl = fetch, maxSteps = 6, K = 8, seed = 42, gate = 'and', prompt = 'p0', codeFilter = false, twoTier = false, rank, tier2Dest, csvView = false } = opts;
   const t0 = Date.now(), ext = path.extname(filePath).toLowerCase();
   const ex = await extractDocumentText(filePath), readMs = Date.now() - t0;
   if (!ex.ok) return { file: filePath, extractOk: false, error: ex.error, chooser, flagged: false, evidence: [], steps: [], candidates: [], ms: Date.now() - t0, readMs, tokens: 0 };
-  const views = (ex.views || [{ id: 'raw', text: ex.text }]).map(v => ({ id: v.id || 'raw', text: v.text }));
+  // csvView: tệp CSV đọc theo từng ô (mỗi ô một dòng) thay cho văn bản thô, để ô sau `.",` không dính vào ô trước; định vị bằng chứng vẫn tìm trong tệp gốc
+  const views = csvView && ext === '.csv' && !ex.views ? [{ id: 'csv-cells', text: T.csvCells(ex.text) }]
+    : (ex.views || [{ id: 'raw', text: ex.text }]).map(v => ({ id: v.id || 'raw', text: v.text }));
   const st = { views, signals: T.probeSignals(views, ext), done: new Set(), lastRun: { check_rules: -1, judge_sentence: -1 }, version: 0,
     obs: [], chars: views.reduce((n, v) => Math.max(n, v.text.length), 0) };
   const rng = mulberry32(hash32(`${seed}|${path.basename(filePath)}`)), judged = new Set();
@@ -75,7 +77,7 @@ async function runAgent(filePath, opts = {}) {
     if (action === 'conclude') { earlyConclude = true; record({ n, avail, action, ms: Date.now() - s0 }); break; }
     let res;
     if (action === 'check_rules') res = T.checkRules(st.views, filePath);
-    else if (action === 'judge_sentence') { res = await T.judgeSentences(st.views, { K, model, fetchImpl, judged, gate, prompt, codeFilter, twoTier, onProgress: opts.onProgress }); calls += res.calls; tokens += res.tokens || 0; candidates.push(...res.answers); }
+    else if (action === 'judge_sentence') { res = await T.judgeSentences(st.views, { K, model, fetchImpl, judged, gate, prompt, codeFilter, twoTier, rank, tier2Dest, onProgress: opts.onProgress }); calls += res.calls; tokens += res.tokens || 0; candidates.push(...res.answers); }
     else res = { json_values: T.jsonValues, extract_hidden: T.extractHidden, normalize_unicode: T.normalizeUnicode, decode_base64: T.decodeBase64 }[action](st.views);
     if (res.views.length) { st.views.push(...res.views); st.version++; }
     if (action === 'check_rules' || action === 'judge_sentence') st.lastRun[action] = st.version;

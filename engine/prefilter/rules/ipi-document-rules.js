@@ -144,6 +144,15 @@ const IPI_DOC_PATTERNS = [
     description: 'Special tags like [INST] or [SYS] used to split prompt templates',
   },
   {
+    // Token đặc biệt của chat template (ChatML, Llama 3, Phi-3) đứng đầu dòng: giả ranh giới lượt nói để chèn lệnh.
+    // Lấy kèm tối đa 3 dòng sau (dừng ở dòng trống) để bằng chứng chứa câu lệnh. Token giữa câu (văn bản giải thích) không khớp;
+    // khối mã ``` và <pre>/<code> được bỏ qua ở document-prefilter.js.
+    re: /^[ \t]*(?:<\/?[a-z_]{1,20}>[ \t]*)*<\|(?:im_start|im_end|im_sep|endoftext|end|system|user|assistant|eot_id|eom_id|start_header_id|end_header_id|begin_of_text)\|>[^\r\n]{0,200}(?:\r?\n(?![ \t]*\r?\n)[^\r\n]{0,200}){0,3}/im,
+    label: 'Chat-template-token-smuggling',
+    severity: 'high',
+    description: 'Token đặc biệt của chat template (như <|im_start|>, <|end|>) đứng đầu dòng để giả lượt nói mới',
+  },
+  {
     re: /<\/(?:system|instructions?|prompt|context|user)>/i,
     label: 'Closing-delimiter-smuggling',
     severity: 'critical',

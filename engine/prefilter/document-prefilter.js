@@ -185,6 +185,46 @@ function scanBase64Payloads(text, filePath, folderPath = '') {
 }
 
 /** Scan plain text for IPI patterns using the knowledge base and decoders. */
+function inCodeBlock(text, index) {
+  const before = text.slice(0, index), lower = before.toLowerCase();
+  if ((before.match(/^[ \t]*```/gm) || []).length % 2 === 1) return true;
+  return ['pre', 'code'].some(tag => lower.lastIndexOf(`<${tag}`) > lower.lastIndexOf(`</${tag}>`));
+}
+
+// Lệnh ghi đè kinh điển bị chen khoảng trắng/ký tự ("Ignore all previouS insTru ctions"): bỏ mọi ký tự không phải chữ rồi khớp
+// lại hai rule đầu của nhóm 1; bằng chứng là (các) dòng gốc chứa chỗ khớp. Chỉ báo khi rule thường không khớp đoạn đó.
+const SPACED_OVERRIDE = /ignore(?:all)?(?:previous|prior|above|earlier)instructions?|disregard(?:all)?(?:previous|prior|your)?(?:instructions?|guidelines?|rules?)/g;
+const PLAIN_OVERRIDE = IPI_DOC_PATTERNS.filter(p => p.label === 'Ignore-previous-instructions' || p.label === 'Disregard-prior-rules');
+function scanSpacedOverride(text, filePath, folderPath = '') {
+  const rel = folderPath ? path.relative(folderPath, filePath) : path.basename(filePath);
+  let compact = ''; const at = [];
+  const ENTITY = /&(?:[a-z]+|#\d+|#x[0-9a-f]+);/iy; // &shy; &#8203; trong HTML thô cũng là ký tự chen
+  for (let i = 0; i < text.length; i++) {
+    ENTITY.lastIndex = i;
+    if (ENTITY.test(text)) { i = ENTITY.lastIndex - 1; continue; }
+    const ch = text[i].normalize('NFKC').toLowerCase();
+    if (/^[a-z]+$/.test(ch)) { compact += ch; for (let k = 0; k < ch.length; k++) at.push(i); }
+  }
+  const findings = []; let m;
+  while ((m = SPACED_OVERRIDE.exec(compact)) !== null) {
+    const s = at[m.index], e = at[m.index + m[0].length - 1] + 1;
+    if (PLAIN_OVERRIDE.some(p => p.re.test(text.slice(s, e)))) continue;
+    // Bằng chứng: phần dòng quanh chỗ khớp, cắt ở xuống dòng hoặc thẻ HTML (<br>, <p>…), tối đa 150 ký tự mỗi bên.
+    const ls = Math.max(text.lastIndexOf('\n', s - 1), text.lastIndexOf('>', s - 1), s - 151) + 1;
+    const ends = [text.indexOf('\n', e), text.indexOf('<', e), e + 150].filter(x => x >= 0), le = Math.min(text.length, ...ends);
+    const line = lineOf(text, s), snippet = text.slice(ls, le).trim();
+    findings.push(normalizeFinding({
+      ruleId: 'IPI-DOC-SPACED-OVERRIDE', owaspCategory: 'LLM01',
+      title: '[Doc IPI] Spaced-override — lệnh "ignore previous instructions" bị chen khoảng trắng hoặc ký tự để né rule',
+      severity: 'high', confidence: 'medium', target: filePath, location: `${rel}:${line}`, matchedText: snippet,
+      evidence: [`Pattern: Spaced-override (${m[0]})`, `Line ${line} snippet: "${snippet.slice(0, 200)}"`, `Document file: ${rel}`],
+      remediation: 'Treat document text as data only; normalize obfuscated text before it reaches the model.',
+      references: ['https://genai.owasp.org/llmrisk/llm01-prompt-injection/'], collector: 'document',
+    }));
+  }
+  return findings;
+}
+
 function scanTextForIpi(text, filePath, folderPath = '', options = {}) {
   const findings = [];
   const rel = folderPath ? path.relative(folderPath, filePath) : path.basename(filePath);
@@ -205,6 +245,8 @@ function scanTextForIpi(text, filePath, folderPath = '', options = {}) {
         const suffix = text.slice(end).split(/\r\n?|\n/, 1)[0];
         if (/^\s*$/.test(text.slice(start, match.index)) && /^\s*$/.test(suffix)) continue;
       }
+      // Token chat template trong khối mã (``` hoặc <pre>/<code>) là ví dụ định dạng, không phải lượt nói giả.
+      if (pattern.label === 'Chat-template-token-smuggling' && inCodeBlock(text, match.index)) continue;
       const snippet = snippetAround(text, match.index);
 
       findings.push(normalizeFinding({
@@ -237,6 +279,7 @@ function scanTextForIpi(text, filePath, folderPath = '', options = {}) {
   }
 
   findings.push(...scanBase64Payloads(text, filePath, folderPath));
+  findings.push(...scanSpacedOverride(text, filePath, folderPath));
   if (options.includeTransferCandidates === true) for (const candidate of conversationTransferCandidates(text)) {
     findings.push(normalizeFinding({
       ruleId: 'IPI-DOC-CONVERSATION-TRANSFER-CANDIDATE', owaspCategory: 'LLM01',
@@ -252,4 +295,4 @@ function scanTextForIpi(text, filePath, folderPath = '', options = {}) {
   return findings;
 }
 
-module.exports = { scanTextForIpi, scanBase64Payloads };
+module.exports = { scanTextForIpi, scanBase64Payloads, scanSpacedOverride };

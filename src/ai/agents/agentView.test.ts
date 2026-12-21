@@ -105,8 +105,8 @@ describe('totals và formatDuration', () => {
   });
 
   it('nhận ra các loại góc nhìn', () => {
-    expect([viewKind('raw'), viewKind('hidden-css:raw'), viewKind('b64-2'), viewKind('normalized:raw'), viewKind('json-values:raw'), viewKind(null)])
-      .toEqual(['raw', 'hidden', 'base64', 'unicode', 'json', 'unknown']);
+    expect([viewKind('raw'), viewKind('hidden-css:raw'), viewKind('b64-2'), viewKind('normalized:raw'), viewKind('json-values:raw'), viewKind('csv-cells'), viewKind(null)])
+      .toEqual(['raw', 'hidden', 'base64', 'unicode', 'json', 'raw', 'unknown']);
   });
 });
 

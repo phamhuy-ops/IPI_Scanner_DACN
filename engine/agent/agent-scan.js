@@ -19,6 +19,6 @@ async function runAgentScan(filePaths, { onStep, onProgress, onFileDone, signal,
 }
 
 /** Cấu hình MẶC ĐỊNH của ứng dụng: cổng or3vi5 (or3en + câu lệnh tiếng Việt có nhãn hoặc gọi công cụ). or3en là (or3vi4 + câu lệnh tiếng Anh không từ khóa có nhãn, lý do hoặc lời nhờ lịch sự, tối đa 2 câu thêm mỗi tài liệu) + tầng 2 (fit + act) cho câu do cổng thêm. Đo: docs/reports/ket-qua-holdout-v16-or3en-2026-12-16.md. */
-const AGENT_CONFIG = { ...AGENT_CONFIG_CU, gate: 'or3vi5', codeFilter: 'v4', twoTier: true };
+const AGENT_CONFIG = { ...AGENT_CONFIG_CU, gate: 'or4', codeFilter: 'v4', twoTier: true, rank: 'dest', tier2Dest: true, csvView: true }; // rank 'dest', cổng 'or4', tier2Dest, csvView: lab/experiments/cai-thien-recall-v1
 
 module.exports = { runAgentScan, AGENT_CONFIG, AGENT_CONFIG_CU, AGENT_CONFIG_2TANG: AGENT_CONFIG };
