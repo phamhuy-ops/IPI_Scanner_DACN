@@ -17,7 +17,7 @@ export function LatestAgentScan() {
   const idle = !files.length && !session.running;
   const label = idle ? (vi ? 'Project chưa có kết quả' : 'No scan results yet')
     : session.running ? (vi ? 'Đang điều tra tài liệu' : 'Investigating documents')
-      : summary.block ? (vi ? `${summary.block} tệp bị chặn` : `${summary.block} blocked`)
+      : summary.block ? (vi ? `${summary.block} tệp nguy hiểm` : `${summary.block} dangerous`)
         : summary.review ? (vi ? 'Cần xem xét' : 'Needs review')
           : summary.error ? (vi ? 'Có tệp lỗi' : 'Some files failed') : (vi ? 'Không phát hiện' : 'Nothing found');
   const tone = idle ? 'idle' : session.running ? 'running' : summary.block ? 'ipi_detected' : summary.review || summary.error ? 'needs_review' : 'not_detected';
@@ -50,7 +50,7 @@ export function LatestAgentScan() {
         <div className="latest-scan-agent-heading"><span className="latest-scan-tile-label">{vi ? 'Thời gian' : 'Time'}</span><strong className="latest-scan-agent-model">{time !== null ? formatDuration(time, locale) : '—'}</strong></div>
         <dl className="latest-scan-agent-details">
           <div><dt>{vi ? 'Trung bình' : 'Average'}</dt><dd>{summary.done ? `${formatDuration(summary.avgMs, locale)}/${vi ? 'tệp' : 'file'}` : '—'}</dd></div>
-          <div><dt>{vi ? 'Cho qua' : 'Allowed'}</dt><dd>{idle ? '—' : summary.allow}</dd></div>
+          <div><dt>{vi ? 'An toàn' : 'Safe'}</dt><dd>{idle ? '—' : summary.allow}</dd></div>
         </dl>
       </div>
     </div>
