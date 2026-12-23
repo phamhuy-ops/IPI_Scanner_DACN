@@ -76,7 +76,7 @@ export function conclusionReason(run: AgentRun, locale: AppLocale): string {
     : (vi ? 'không có câu nào đáng ngờ để chuyển cho mô hình hỏi, nên chưa phát hiện chỉ dẫn ẩn' : 'no suspicious sentence to ask the model about, so no hidden instruction was found');
 }
 
-const CONCLUSION_LABEL: Record<RunVerdict, [string, string]> = { block: ['nguy hiểm', 'dangerous'], review: ['cần xem xét', 'needs review'], allow: ['an toàn', 'safe'], error: ['lỗi', 'error'] };
+const CONCLUSION_LABEL: Record<RunVerdict, [string, string]> = { block: ['nguy hiểm', 'dangerous'], review: ['nghi vấn', 'suspicious'], allow: ['an toàn', 'safe'], error: ['không xác định', 'unknown'] };
 const LEVEL_OF: Record<RunVerdict, EventLevel> = { block: 'bad', review: 'warn', allow: 'ok', error: 'err' };
 
 /** Trạng thái đọc của một tài liệu: đã đọc xong khi đã có bước đầu tiên (không cần chờ cả tài liệu xong), thời gian đọc nếu đã ghi. */
