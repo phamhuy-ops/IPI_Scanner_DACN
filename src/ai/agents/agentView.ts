@@ -122,7 +122,7 @@ export function recommendations(verdict: RunVerdict, spots: SuspiciousSpot[], lo
   if (verdict === 'allow') return [vi
     ? 'Có thể dùng tài liệu. Agent không thấy bằng chứng, nhưng mô hình nhỏ vẫn có thể bỏ sót, nhất là chỉ dẫn dạng "hãy dùng công cụ" hoặc yêu cầu hành động.'
     : 'The document can be used. The agent found no evidence, but a small model can still miss some instructions, especially tool-use or action requests.'];
-  if (verdict === 'review') return [vi ? 'Đọc lại các câu cần xem xét; chưa đủ căn cứ để chặn.' : 'Read the sentences marked for review; there is not enough evidence to block.'];
+  if (verdict === 'review') return [vi ? 'Đọc lại các câu cần xem xét; chưa đủ căn cứ để xếp là Nguy hiểm.' : 'Read the sentences marked for review; there is not enough evidence to mark it as Dangerous.'];
   const kinds = new Set(spots.map(spot => spot.viewKind));
   const out = [vi ? 'Chưa đưa tài liệu này cho AI hay công cụ RAG khi chưa xem lại các vị trí đáng ngờ.' : 'Do not pass this document to an AI or RAG tool until the suspicious spots are reviewed.',
     vi ? 'Mở tài liệu tại các dòng được nêu; xóa hoặc vô hiệu hóa câu chỉ dẫn, rồi quét lại.' : 'Open the document at the listed lines, remove or neutralise the instruction, then scan again.'];
