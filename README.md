@@ -35,6 +35,7 @@ Trên 5 tập thử: bắt đúng **200/262 lệnh ẩn (76,3%)**, báo nhầm *
 - **Kết quả chỉ để tham khảo:** có thể bỏ sót hoặc báo nhầm. "Chưa phát hiện" **không** có nghĩa tài liệu an toàn. Không dùng làm lớp bảo vệ duy nhất.
 - **Trách nhiệm người dùng:** tự kiểm tra trước khi quyết định, chỉ quét tài liệu bạn được phép dùng. Tác giả không chịu trách nhiệm cho thiệt hại phát sinh từ việc dùng ứng dụng.
 - **Dữ liệu:** ứng dụng không thu thập hay gửi tài liệu đi. Cần mạng để tải mô hình lần đầu.
+- **Giấy phép:** mã nguồn của dự án theo [MIT](LICENSE). Dữ liệu bên thứ ba trong `data/` giữ giấy phép riêng của từng nguồn.
 - **Thành phần bên thứ ba:** Ollama (MIT), Qwen3 (Apache 2.0), thư viện NVIDIA CUDA trong bản đầy đủ (theo điều khoản của NVIDIA).
 - **Bộ cài:** chưa ký số. Chỉ tải từ [trang phát hành chính thức](https://github.com/phamhuy-ops/IPI_Scanner_DACN/releases).
 
