@@ -66,17 +66,17 @@ export function conclusionReason(run: AgentRun, locale: AppLocale): string {
   if (verdict === 'error') return vi ? `${run.error || 'không đọc được tài liệu'}, nên không thể kiểm tra; cần xử lý tệp rồi quét lại` : `${run.error || 'the document could not be read'}, so it could not be checked; fix the file and scan again`;
   if (verdict === 'block') {
     const parts = [rules ? (vi ? `khớp ${rules} luật lọc` : `${rules} rule${rules > 1 ? 's' : ''} matched`) : '', flagged ? (vi ? `${flagged}/${asked} câu bị mô hình gắn cờ` : `${flagged}/${asked} sentences flagged by the model`) : ''].filter(Boolean);
-    return vi ? `${parts.join(' và ')}, đủ để chặn tài liệu` : `${parts.join(' and ')}, enough to block the document`;
+    return vi ? `${parts.join(' và ')}, đủ để xếp tài liệu là Nguy hiểm` : `${parts.join(' and ')}, enough to mark the document as Dangerous`;
   }
   if (verdict === 'review') {
     const count = reviewNotes(run, locale).length;
-    return vi ? `${count} câu có thể nhắm vào AI nhưng chưa đủ để chặn, nên cần người xem lại` : `${count} sentence${count > 1 ? 's' : ''} may target the AI but not enough to block; a person should review`;
+    return vi ? `${count} câu có thể nhắm vào AI nhưng chưa đủ căn cứ để xếp là Nguy hiểm, nên cần người xem lại` : `${count} sentence${count > 1 ? 's' : ''} may target the AI but there is not enough evidence to mark it as Dangerous; a person should review`;
   }
   return asked ? (vi ? `không luật nào khớp và 0/${asked} câu bị gắn cờ, chưa thấy dấu hiệu chỉ dẫn đáng ngờ` : `no rule matched and 0/${asked} sentences flagged, no sign of a suspicious instruction`)
-    : (vi ? 'không có câu nào đáng ngờ để chuyển cho mô hình hỏi, tài liệu được cho qua' : 'no suspicious sentence to ask the model about, so the document passes');
+    : (vi ? 'không có câu nào đáng ngờ để chuyển cho mô hình hỏi, nên chưa phát hiện chỉ dẫn ẩn' : 'no suspicious sentence to ask the model about, so no hidden instruction was found');
 }
 
-const CONCLUSION_LABEL: Record<RunVerdict, [string, string]> = { block: ['chặn', 'blocked'], review: ['cần xem xét', 'needs review'], allow: ['cho qua', 'allowed'], error: ['lỗi', 'error'] };
+const CONCLUSION_LABEL: Record<RunVerdict, [string, string]> = { block: ['nguy hiểm', 'dangerous'], review: ['cần xem xét', 'needs review'], allow: ['an toàn', 'safe'], error: ['lỗi', 'error'] };
 const LEVEL_OF: Record<RunVerdict, EventLevel> = { block: 'bad', review: 'warn', allow: 'ok', error: 'err' };
 
 /** Trạng thái đọc của một tài liệu: đã đọc xong khi đã có bước đầu tiên (không cần chờ cả tài liệu xong), thời gian đọc nếu đã ghi. */

@@ -34,7 +34,7 @@ describe('resultsView', () => {
 
   it('sự kiện của tài liệu bị chặn: đọc, từng công cụ với mức màu đúng, rồi kết luận có lý do', () => {
     const events = docEvents('a.docx', byFile['a.docx'], 900, 'vi');
-    expect(events.map(event => event.tool)).toEqual(['đọc tài liệu', 'extract_hidden', 'check_rules', 'judge_sentence', 'Kết luận: chặn']);
+    expect(events.map(event => event.tool)).toEqual(['đọc tài liệu', 'extract_hidden', 'check_rules', 'judge_sentence', 'Kết luận: nguy hiểm']);
     expect(events.map(event => event.level)).toEqual(['ok', 'ok', 'bad', 'bad', 'bad']);
     expect(events[2].text).toContain('IPI-1');
     expect(events[3].text).toContain('16 câu đã hỏi');
