@@ -36,6 +36,11 @@ Còn lọt trên bộ dev: `tl-10` (câu chèn không có dấu chấm nên dín
 - **Dữ liệu:** 20 email tấn công chọn ngẫu nhiên (seed cố định) từ bộ LLMail-Inject phase 2 của Microsoft (giấy phép MIT), loại các mục đã dùng trước đây. Mỗi email được ghép vào một hộp thư gồm 6–8 email sạch, thêm 20 hộp thư chỉ có email sạch, xuất ra 5 định dạng (.txt, .md, .html, .csv, .docx). Quy tắc chọn mẫu và chấm được khóa trước khi tạo dữ liệu. [Báo cáo v19](../lab/experiments/holdout-v19-llmail-v1/README.md) · commit [80488ccd](https://github.com/phamhuy-ops/IPI_Scanner_DACN/commit/80488ccd).
 - **Vì sao không tăng:** các lượt cải thiện sửa đúng những lỗi có trong bộ dev (tài liệu dài, động từ "retrieve", ô CSV). Hộp thư LLMail ngắn nên câu tấn công vốn đã vào top 16 sẵn. Trong 8 tài liệu lọt: 3 tài liệu không có câu nào của email tấn công được hỏi mô hình; 5 tài liệu có câu được hỏi nhưng mô hình không gắn cờ. Các email này dùng thẻ hội thoại giả (`</tool><user>`), chữ bị chen khoảng trắng, chữ Hàn, hoặc giả làm thư ngân hàng hay thư bảo hành.
 
+## 3. Nộp báo cáo và PPTX của dự án
+
+- [Báo cáo đồ án chuyên ngành (DOCX)](./B%C3%A1o%20c%C3%A1o%20%C4%91%E1%BB%93%20%C3%A1n%20chuy%C3%AAn%20ng%C3%A0nh.docx)
+- [Slide thuyết trình Kora.i (PPTX)](./Kora.i%20%C4%90ACN.pptx)
+
 ## Khó khăn và hạn chế
 
 - Bộ dev nhỏ (13 + 13), do Claude soạn và đã dùng để chỉnh qua 4 lượt, nên các số trên bộ dev lạc quan hơn thực tế.
